@@ -34,6 +34,7 @@ from iltero_schemas.models.iac.scanner_evidence_reading import (
 )
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_report_evidence import UNREADABLE, digest_or_none, observations_problem
+from iltero_schemas.models.iac.scanner_results_not_required import miscounted_from_the_kept_mappings
 from iltero_schemas.models.iac.scanner_scope import PlanScope, exclusion_holds, left_out_of_scope, plan_scope
 from iltero_schemas.models.iac.scanner_verdicts import ScannerVerdict, scanner_verdicts
 from iltero_schemas.models.iac.stage_assertions import stage_targets
@@ -272,6 +273,7 @@ def _stage_problems(car: CAR, stage: Stage, scanners: Scanners, files: KeptFiles
     except ValueError as refused:
         problems.append((f"{where}.scanner_check_mappings", str(refused)))
         return
+    problems.extend(miscounted_from_the_kept_mappings(car, scanner_check_mappings))
     kept_plan = redacted_plan_entry(car, stage)
     if kept_plan is None:
         problems.append((where, "keeps no one plan its scanner reports can be read against"))

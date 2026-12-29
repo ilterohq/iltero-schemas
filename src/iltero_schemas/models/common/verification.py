@@ -29,10 +29,11 @@ from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import Digest, Identifier, Timestamp, Uuid, plain_text
 from iltero_schemas.models.common.report_trust import (
     AssignedTrustLevel,
+    ReportedSigningKeysFile,
     RunStatementFindings,
     StatementTrustRoot,
-    trust_level_problem,
 )
+from iltero_schemas.models.common.report_trust_agreement import trust_level_problem
 from iltero_schemas.models.common.report_trust_unit_records import unit_records_trust_problem
 from iltero_schemas.models.common.report_unit_records import UnitRecordsFinding
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
@@ -42,9 +43,9 @@ from iltero_schemas.models.common.verification_states import INTEGRITY_FAILED as
 from iltero_schemas.models.common.verification_states import (
     LATER_RECORD_HOLDS_THE_LATER_STAGES as LATER_RECORD_HOLDS_THE_LATER_STAGES,
 )
+from iltero_schemas.models.common.verification_states import NOT_GIVEN_RESULTS
 from iltero_schemas.models.common.verification_states import REFUSED_BY_SERVER as REFUSED_BY_SERVER
 from iltero_schemas.models.common.verification_states import RUN_STATEMENT as RUN_STATEMENT
-from iltero_schemas.models.common.verification_states import RUNTIME_FILES_NOT_GIVEN as RUNTIME_FILES_NOT_GIVEN
 from iltero_schemas.models.common.verification_states import SERVED_PART_DIFFERS as SERVED_PART_DIFFERS
 from iltero_schemas.models.common.verification_states import VerificationState as VerificationState
 
@@ -61,8 +62,7 @@ __all__ = [
 
 KIND = "VerificationReport"
 # Long enough for a sentence about what the verifier found, and for the longest ``bundle_signature`` detail: four
-# operator-listed keys, one stage each, a key id of 128 characters, a server name and an operator name of 253
-# characters each: 2,954 characters.
+# stages, each with a key of its own whose id has 128 characters, and each naming another signing keys file.
 RESULT_DETAIL_MAX_LENGTH = 3072
 
 
@@ -119,9 +119,10 @@ class Properties(StrictModel):
     """Whether every scanner result comes from a report of the pinned scanner the server required, run on the plan the
     record evaluated."""
     policy_results: PropertyResult
-    """Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server
-    from the inputs it held for them (an image stage's are worked out from the record and the parts the server served),
-    with the same results."""
+    """Whether the server decided again every evaluation the Open Policy Agent (OPA) evaluator ran over an input, and
+    found no difference. It uses the inputs it held for them; an image stage's are worked out from the record and the
+    parts the server served. Where the record states that the evaluator's process failed, a pass or not-applicable
+    answer counts as no difference."""
     plan_age: PropertyResult
     """Whether no more than the server's limit passed between the server receiving the plan-stage record that counts
     and issuing the apply job's details; the times and the limit are all the server's own."""
@@ -170,9 +171,9 @@ class ReportMetadata(StrictModel):
 
 class VerificationReport(StrictModel):
     """What one verifier found about one record: the trust level it assigns the record, the key that signed the run
-    statement that level rests on (null when no statement verified), what reading that statement found (null when none
-    was given), the digest of the trust data each stage names (null for a stage that loaded its project's own
-    assertions), and the properties."""
+    statement that level rests on (null when no statement verified), the signing keys file the verifier was given (null
+    when it was given none), what reading the statement found (null when none was given), the digest of the signing
+    keys file each stage names (null for a stage that loaded no bundle from the server), and the properties."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
     """Always ``iltero.com/v1``, the version of the document format."""
@@ -186,11 +187,15 @@ class VerificationReport(StrictModel):
     """The trust level the verifier assigns the record, and the reason for it."""
     trust_root: StatementTrustRoot | None
     """The key that signed the run statement the trust level rests on; null when no run statement was verified."""
+    signing_keys_file: ReportedSigningKeysFile | None
+    """The signing keys file the verifier was given to check signatures with; null when it was given none, so no
+    signature could be verified. A file named here does not mean that a signature verified."""
     run_statement: RunStatementFindings | None
     """What the verifier found reading the run statement it was given; null when none was given."""
-    stage_trust_data_digests: Annotated[dict[StageValue, Digest | None], Field(max_length=len(Stage))]
-    """For each stage of the record, the digest of the trust data the stage names: the signing keys it checked its
-    assertion bundle against; null for a stage that loaded its project's own assertions."""
+    stage_signing_keys_file_digests: Annotated[dict[StageValue, Digest | None], Field(max_length=len(Stage))]
+    """For each stage of the record, the digest of the signing keys file the stage says it checked its assertion bundle
+    against, which may be another file than ``signing_keys_file``; null for a stage that loaded its project's own
+    assertions, or no assertions at all."""
     properties: Properties
     """The verifier's result for each property it reports on."""
     unit_records: UnitRecordsFinding | None
@@ -200,17 +205,21 @@ class VerificationReport(StrictModel):
     @model_validator(mode="after")
     def _results(self) -> VerificationReport:
         results = {name: (result.state, result.reason) for name, result in self.properties}
+        if self.signing_keys_file is None and (
+            self.trust_root is not None or results["bundle_signature"] == BUNDLE_SIGNATURE_CHECKED
+        ):
+            raise ValueError("a report with a verified signature names the signing keys file it was checked with")
         if results["integrity"] == INTEGRITY_FAILED:
             if any(result != COULD_NOT_DECIDE for name, result in results.items() if name != "integrity"):
                 raise ValueError(
                     "when a record's integrity is not established, every other property is could_not_decide with the "
                     "reason integrity_failed"
                 )
-        elif results["integrity"] == RUNTIME_FILES_NOT_GIVEN:
-            if any(result != RUNTIME_FILES_NOT_GIVEN for result in results.values()):
+        elif results["integrity"] in NOT_GIVEN_RESULTS.values():
+            if any(result != results["integrity"] for result in results.values()):
                 raise ValueError(
-                    "when a file the record lists is not given, every property is could_not_decide with "
-                    "the reason runtime_files_not_given"
+                    "when a file the record lists or the key that signed its bundle is not given, every property is "
+                    f"could_not_decide with the reason {results['integrity'][1]}"
                 )
         else:
             for name, result in results.items():

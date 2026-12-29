@@ -39,9 +39,10 @@ from iltero_schemas.ast.nodes import (
 )
 from iltero_schemas.ast.roots import ITEM_ROOT, allowed_roots
 from iltero_schemas.canonical import INT_MAX, INT_MIN
+from iltero_schemas.canonical.common.encoding import is_written_as_a_refused_integer
 from iltero_schemas.models.common.assertion import (
     CONTROL_CHARACTERS,
-    KindSelector,
+    CategorySelector,
     TargetKind,
     TechnicalAssertion,
     ToolSelector,
@@ -253,6 +254,9 @@ class _ExpressionParser:
             if not math.isfinite(value):
                 self.fail(at, "must be a finite number")
                 return None
+            if is_written_as_a_refused_integer(value):
+                self.fail(at, f"number that canonical JSON would write as an integer outside [{INT_MIN}, {INT_MAX}]")
+                return None
             return int(value) if value.is_integer() and INT_MIN <= value <= INT_MAX else value
         if isinstance(value, str):
             if len(value) > MAX_STRING_LITERAL:
@@ -316,11 +320,16 @@ def _model_issues(document: dict[str, Any], error: ValidationError) -> list[Issu
     return issues
 
 
-def _selector(selector: KindSelector | ToolSelector) -> Selector:
-    if isinstance(selector, KindSelector):
-        return Selector(provider=selector.provider, kinds=tuple(sorted(selector.kinds)), tool=None, resource_types=())
+def _selector(selector: CategorySelector | ToolSelector) -> Selector:
+    if isinstance(selector, CategorySelector):
+        return Selector(
+            provider=selector.provider, categories=tuple(sorted(selector.categories)), tool=None, resource_types=()
+        )
     return Selector(
-        provider=selector.provider, kinds=(), tool=selector.tool, resource_types=tuple(sorted(selector.resource_types))
+        provider=selector.provider,
+        categories=(),
+        tool=selector.tool,
+        resource_types=tuple(sorted(selector.resource_types)),
     )
 
 

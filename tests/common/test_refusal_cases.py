@@ -23,11 +23,14 @@ from tests.refusal_vector_texts import CROSS_FOLDER_WORDS, held_in_full, vector_
 LISTS = Path(__file__).parent
 # How many messages the list of messages without a case holds. It goes down when a message gets a case: the entry is
 # deleted from the list and from its frozen copy, and this number goes down in the same change. Adding an entry is a
-# reviewed change to this number, with its reason written here. The newest is the size limit of an unsigned audit
-# package statement, whose case would hold a payload of more than 23 MB.
-FROZEN_ENTRIES = 1569
-# How many messages the list of not reachable messages holds. A new entry is a reviewed change to this number.
-FROZEN_NOT_REACHABLE_ENTRIES = 223
+# reviewed change to this number, with its reason written here. The size limit of an unsigned audit
+# package statement is one: its case would hold a payload of more than 23 MB. The newest are the evidence
+# sentences of a check no scanner decided and of a check whose own condition was not evaluated, which valid records
+# hold.
+FROZEN_ENTRIES = 1553
+# How many messages the list of not reachable messages holds. A new entry is a reviewed change to this number. The
+# newest are those of a plan, or of a reading of a plan, that cannot be read, for which the recount gives its own.
+FROZEN_NOT_REACHABLE_ENTRIES = 244
 NEW_FOLDER = "new: "
 
 

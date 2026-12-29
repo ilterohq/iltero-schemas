@@ -1203,10 +1203,10 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-      "applies": true,
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
+      "applies": false,
       "applies_at": {
-        "plan": true,
+        "plan": false,
         "pre_deploy": false,
         "post_deploy": false,
         "post_verify": false,
@@ -1215,127 +1215,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
-      "applies": true,
-      "applies_at": {
-        "plan": true,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-      "applies": true,
-      "applies_at": {
-        "plan": true,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -1343,6 +1223,186 @@
         "post_deploy": false,
         "post_verify": false,
         "runtime": true
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
       }
     },
     {

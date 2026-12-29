@@ -152,9 +152,11 @@ def test_a_drifted_address_the_readings_did_not_read_is_a_problem() -> None:
     assert body.drift_check is not None
     drifted = body.drift_check.differences[0].model_copy(update={"address": "aws_s3_bucket.logs"})
     found = _problems(body, differences=[drifted])
-    assert [what for _, what in found] == ["names as drifted only resources the readings read"]
+    assert [what for _, what in found] == ["names as different only resources the readings read"]
     first_only = _problems(body, first_reading_only_differences=[drifted])
-    assert [what for _, what in first_only] == ["names as drifted only resources the readings read"]
+    assert [what for _, what in first_only] == ["names as different only resources the readings read"]
+    empty_tags_only = _problems(body, empty_tags_only_differences=["aws_s3_bucket.logs"])
+    assert [what for _, what in empty_tags_only] == ["names as different only resources the readings read"]
 
 
 def test_a_withheld_address_counts_as_listed() -> None:
@@ -217,7 +219,7 @@ def test_a_drifted_address_listed_as_not_in_the_state_is_refused() -> None:
     assert body.drift_check is not None
     drifted = body.drift_check.differences[0].address
     found = _problems(body, addresses_not_in_the_state=[drifted], resources_read=6)
-    assert [what for _, what in found] == ["names as drifted only resources the readings read"]
+    assert [what for _, what in found] == ["names as different only resources the readings read"]
 
 
 def test_a_resource_deleted_outside_terraform_is_read_and_drifted() -> None:

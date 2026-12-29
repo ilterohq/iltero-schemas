@@ -43,6 +43,7 @@ from pydantic import (
 
 from iltero_schemas.canonical.common.change import change_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE, categories_of_digest
 from iltero_schemas.models.common.approval_authorship import check_authorship_against_commit_review
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assurance import Assurance
@@ -67,7 +68,7 @@ from iltero_schemas.models.common.context_parts import (
     RunRef,
     Source,
     Subject,
-    check_kinds,
+    check_categories,
 )
 from iltero_schemas.models.common.fields import (
     Identity,
@@ -296,12 +297,17 @@ class AssuranceContext(StrictModel):
                 raise ValueError("change.digest is the digest of the change type, unit, environment and plan")
         if self.plan is not None:
             change_resources = self.change.resources if isinstance(self.change, ProposedChange) else []
-            check_kinds(self.plan.tool, self.plan.resources + change_resources)
+            categories = categories_of_digest(self.plan.resource_categories_digest)
+            check_categories(categories, self.plan.tool, self.plan.resources + change_resources)
             if self.resource is not None:
+                check_categories(categories, self.plan.tool, [self.resource])
                 check_tool_data(self.plan.tool, [self.resource.tool_data], "resource.tool_data")
             deployment = self.deployment if isinstance(self.deployment, Deployment) else None
             check_superseded(self.plan.digest, deployment)
             check_tool(self.plan.tool, deployment)
+        elif self.resource is not None:
+            # An input without a plan names no digest, so its resource is compared with this release's categories.
+            check_categories(SHIPPED_CATEGORY_TABLE, self.resource.tool_data.tool, [self.resource])
         if isinstance(self.drift_check, DriftCheck) and isinstance(self.deployment, Deployment):
             if not self.deployment.apply.state_read:
                 raise ValueError(NO_DRIFT_CHECK_WITHOUT_THE_STATE)

@@ -36,7 +36,7 @@ from iltero_schemas.models.image.attached_build_record import (
     read_attached_build_record,
 )
 from iltero_schemas.statement.verify import VerifiedRunStatement
-from iltero_schemas.trust import OperatorSigningKeys, SignatureCheck, SigningKey, TrustedKey, trusted_keys
+from iltero_schemas.trust import SignatureCheck, SigningKey
 
 __all__ = ["ADMISSION_REASONS", "AdmissionDecision", "AdmissionReason", "SENTENCES", "admit_image"]
 
@@ -47,6 +47,8 @@ AdmissionReason = Literal[
     "not_an_image_build",
     "run_statement_does_not_hold",
     "not_the_record_that_counts",
+    "bundle_signing_key_not_held",
+    "bundle_signing_key_revoked",
     "another_server",
     "another_organization",
     "run_abandoned",
@@ -87,9 +89,9 @@ class AdmissionDecision:
     ``image_digest`` is the digest asked about, and ``expectations_digest`` the digest of the expectations the decision
     was made against (``expectations.expectations_digest``). Once the run statement's signature held, ``run_id``,
     ``record_digest``, ``key_id`` and ``run_ended_at`` (by the server's clock) name the run, the record, the key and the
-    time; before that they are None. ``matched`` says whether an admitted image is the build's ``image``, its index or
-    single manifest, or one of its ``platform_image`` digests; None when not admitted. A decision is about one image
-    at the moment it is made, and nothing keeps it.
+    time; before that they are None. A refusal for a bundle key names that key in ``sentence``. ``matched`` says
+    whether an admitted image is the build's ``image``, its index or single manifest, or one of its ``platform_image``
+    digests; None when not admitted. A decision is about one image at the moment it is made, and nothing keeps it.
     """
 
     admitted: bool
@@ -124,8 +126,8 @@ def _read_manifest(manifest: bytes, image_digest: str) -> AttachedBuildRecord:
         raise _RefusedError("attached_record_unreadable", str(error)) from None
 
 
-def _check_run(verified: VerifiedRunStatement[TrustedKey], expectations: AdmissionExpectations) -> None:
-    """Checks 7 to 9: the server and organization are those expected, and the run closed."""
+def _check_run(verified: VerifiedRunStatement, expectations: AdmissionExpectations) -> None:
+    """Checks 9 to 11: the server and organization are those expected, and the run closed."""
     run = verified.statement.predicate.run
     if run.server != expectations.server:
         raise _refuse("another_server")
@@ -135,8 +137,8 @@ def _check_run(verified: VerifiedRunStatement[TrustedKey], expectations: Admissi
         raise _refuse("run_abandoned")
 
 
-def _check_gaps(car: CAR, verified: VerifiedRunStatement[TrustedKey]) -> None:
-    """Check 10: for the record's unit the run left no required result unanswered and no document unaccepted. The other
+def _check_gaps(car: CAR, verified: VerifiedRunStatement) -> None:
+    """Check 12: for the record's unit the run left no required result unanswered and no document unaccepted. The other
     lists of gaps do not bear on an accepted record: a build has one stage, where the record that counts is the
     subject, and refused records, refused uploads and records not checked are other uploads."""
     gaps = verified.statement.predicate.gaps
@@ -148,11 +150,11 @@ def _check_gaps(car: CAR, verified: VerifiedRunStatement[TrustedKey]) -> None:
 
 def _check_plan_stage(
     car: CAR,
-    verified: VerifiedRunStatement[TrustedKey],
+    verified: VerifiedRunStatement,
     record_digest: str,
     expectations: AdmissionExpectations,
 ) -> None:
-    """Checks 11 to 14, about the plan stage the build's one record counts at: the CI job's repository and pipeline
+    """Checks 13 to 16, about the plan stage the build's one record counts at: the CI job's repository and pipeline
     definition, the assertions it was required to evaluate, and what the server says of its policy results."""
     stage, counting = plan_stage_of(car, verified, record_digest)
     job = stage.ci_job
@@ -179,7 +181,7 @@ def _decision(
     sentence: str,
     image_digest: str,
     asked: str,
-    stated: tuple[VerifiedRunStatement[TrustedKey], str] | None,
+    stated: tuple[VerifiedRunStatement, str] | None,
     matched: Literal["image", "platform_image"] | None,
 ) -> AdmissionDecision:
     """The decision ``reason`` and ``sentence`` give; ``stated`` is the run statement whose signature held and the
@@ -202,13 +204,13 @@ def _decision(
 
 def _the_build(
     car: CAR,
-    verified: VerifiedRunStatement[TrustedKey],
+    verified: VerifiedRunStatement,
     record_digest: str,
     image_digest: str,
     expectations: AdmissionExpectations,
     keys: Mapping[str, SigningKey],
 ) -> Literal["image", "platform_image"]:
-    """Checks 4 to 17, once the run statement's signature holds: which of the build's images ``image_digest`` is."""
+    """Checks 4 to 19, once the run statement's signature holds: which of the build's images ``image_digest`` is."""
     build = check_build_listed(car, verified, keys, record_digest)
     _check_run(verified, expectations)
     _check_gaps(car, verified)
@@ -231,19 +233,17 @@ def admit_image(
     statement: bytes,
     expectations: AdmissionExpectations,
     *,
-    iltero: Mapping[str, SigningKey],
-    operator: OperatorSigningKeys | None,
+    keys: Mapping[str, SigningKey],
     signature_check: SignatureCheck,
 ) -> AdmissionDecision:
     """Whether to admit the image ``image_digest``, given the ``manifest`` of the build's record attached to it, the
     ``record`` and the run statement's envelope ``statement`` the manifest names as its two layers, and what the check
-    ``expectations`` expect. ``iltero`` is Iltero's published trust set (``SIGNING_KEYS``), ``operator`` an operator's
-    trust file or None, and ``signature_check`` the reader's own signature check.
+    ``expectations`` expect. ``keys`` are the keys of the server's signing keys file (``trust.SigningKeysFile``);
+    admission is a live decision, so the caller first refuses a file that has expired (``has_expired``).
+    ``signature_check`` is the reader's own signature check.
 
-    The first check that fails decides (``AdmissionReason``). Raises ``TrustFileError`` when ``operator`` is not a
-    file the trust set accepts; a caller treats any exception as not admitted.
+    The first check that fails decides (``AdmissionReason``). A caller treats any exception as not admitted.
     """
-    keys = trusted_keys(iltero, operator)
     asked = expectations_digest(expectations)
     try:
         layers = _read_manifest(manifest, image_digest)

@@ -1,0 +1,21 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "SigningKeys",
+  "operator": "Example Operator",
+  "server": "iltero.operator.example",
+  "issued_at": "2026-01-01T00:00:00Z",
+  "expires_at": null,
+  "keys": [
+    {
+      "key_id": "dev-operator-signing-key",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEnU+7LQ0w77VsxARoWgsPqBv515095p46rGkJwBQVPHPnFFKUJyPGbDg2L11oz927c/wElm4/jl8zBpNFTi1Q1g==",
+      "spki_sha256": "sha256:0d458b47a0c024b1c5fab8d26a90f0ebf858da103a88ed3978227d745eedfa26",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    }
+  ]
+}

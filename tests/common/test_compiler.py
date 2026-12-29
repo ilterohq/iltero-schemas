@@ -136,10 +136,10 @@ def _change_source(target: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_a_change_target_with_selectors_is_in_scope_only_when_the_change_touches_one() -> None:
-    target = {"kind": "change", "resources": [{"provider": "aws", "kinds": ["kms_key"]}]}
+    target = {"kind": "change", "resources": [{"provider": "aws", "categories": ["kms_key"]}]}
     rules = _rules(compile(parse_document(_change_source(target))))
     assert "_has_when := true\n" in rules
-    assert '"change.resources"' in rules and '"item.kind"' in rules and '"kms_key"' in rules
+    assert '"change.resources"' in rules and '"item.category"' in rules and '"kms_key"' in rules
     assert "_has_when := false\n" in _rules(compile(parse_document(_change_source({"kind": "change"}))))
 
 

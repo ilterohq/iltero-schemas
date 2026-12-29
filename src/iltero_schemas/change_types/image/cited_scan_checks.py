@@ -15,6 +15,8 @@ of them again: the server holds them. What the cited files show is ``cited_scan_
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.scanner_requirements import check_scanner_requirements
@@ -34,7 +36,13 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.record_files import EvidenceRef
 
-__all__ = ["NOT_IN_THE_REGISTER", "check_cited_scans", "recorded_cited_scanner_runs", "register_entry"]
+__all__ = [
+    "NOT_IN_THE_REGISTER",
+    "check_cited_scans",
+    "recorded_cited_scanner_runs",
+    "register_entry",
+    "scanner_pin_of_the_cited_scans",
+]
 
 NOT_IN_THE_REGISTER = (
     "every file the vulnerability scans of the accepted build or scan run cite is an entry of the record's evidence "
@@ -93,9 +101,9 @@ def check_cited_scans(car: CAR, deploy: ImageDeploy, activity: Activity) -> None
 
 def recorded_cited_scanner_runs(deploy: ImageDeploy) -> tuple[RecordedScannerRun, ...]:
     """The run details of each scan ``deploy``'s accepted build or scan run cites, each a scan of a container image,
-    when it ran them under the scanner pin this package ships (``SCANNER_PIN_DIGEST``). Scans run under another pin were
-    checked against it when their record was read, and the run statement signs the acceptance that names it, so they
-    are not compared with this one."""
+    when it ran them under the scanner pin this package ships (``SCANNER_PIN_DIGEST``). Scans run under another pin are
+    not compared with this one, which is not the pin they ran under: the ``scanner_reports`` result says so
+    (``scanner_pin_of_the_cited_scans``)."""
     accepted = accepted_image_scans(deploy)
     if accepted is None or accepted.scanner_pin_digest != SCANNER_PIN_DIGEST:
         return ()
@@ -110,3 +118,14 @@ def recorded_cited_scanner_runs(deploy: ImageDeploy) -> tuple[RecordedScannerRun
         )
         for where, _, scan in cited_scans(scans or [])
     )
+
+
+def scanner_pin_of_the_cited_scans(deploy: ImageDeploy) -> Mapping[Stage, str]:
+    """The scanner pin the scans ``deploy``'s accepted build or scan run cites ran under, for the pre-deploy stage,
+    which reads them; none when it cites no scan that kept a report."""
+    accepted = accepted_image_scans(deploy)
+    if accepted is None or accepted.scanner_pin_digest is None:
+        return MappingProxyType({})
+    if not any(True for _ in cited_scans(accepted.vulnerability_scans or [])):
+        return MappingProxyType({})
+    return MappingProxyType({Stage.PRE_DEPLOY: accepted.scanner_pin_digest})

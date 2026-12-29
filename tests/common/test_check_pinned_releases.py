@@ -275,3 +275,58 @@ def test_a_pin_file_that_lacks_a_section_is_an_error_and_never_skipped(
     monkeypatch.setattr(script, "SCANNER_PIN_FILE", pin)
     code, written = _run(script, upstream, tmp_path, monkeypatch)
     assert code == 1 and written == "" and upstream.requests == []
+
+
+def _check_opa_time(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch, answer: dict[str, Any] | None = None
+) -> tuple[int, Upstream]:
+    """The exit code of ``--opa-published-at`` when GitHub gives the pin's own values, changed by ``answer``."""
+    pin = _pins(script)[0]
+    upstream = Upstream(script)
+    given = {"tag_name": pin["release_tag"], "published_at": pin["published_at"], **(answer or {})}
+    url = f"https://api.github.com/repos/open-policy-agent/opa/releases/tags/{pin['release_tag']}"
+    upstream.override[url] = json.dumps(given).encode()
+    monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
+    code = script.main(["check_pinned_releases.py", "--opa-published-at"], open_url=upstream, now=NOW)
+    return code, upstream
+
+
+def test_an_opa_pin_with_the_time_github_gives_passes_after_one_request(
+    script: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    code, upstream = _check_opa_time(script, monkeypatch)
+    assert (code, len(upstream.requests)) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"published_at": "2026-12-20T00:00:00Z"}, "but GitHub says 2026-12-20T00:00:00Z"),
+        ({"tag_name": "v9.9.9"}, "GitHub answered with OPA 9.9.9, not the pinned"),
+        ({"published_at": None}, "published_at: not a UTC time"),
+    ],
+    ids=["another time", "another release", "no time"],
+)
+def test_an_opa_pin_github_does_not_confirm_is_an_error(
+    script: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    answer: dict[str, Any],
+    message: str,
+) -> None:
+    code, _ = _check_opa_time(script, monkeypatch, answer)
+    assert code == 1
+    assert message in capsys.readouterr().err
+
+
+def test_an_opa_pin_whose_release_tag_is_not_its_version_is_refused(script: ModuleType) -> None:
+    pin = {**_pins(script)[0], "release_tag": "v0.0.1"}
+    with pytest.raises(script.ReleaseCheckError, match="release_tag is not the letter v followed by its version"):
+        script.check_opa_published_at(pin, TOKEN, open_url=Upstream(script))
+
+
+def test_a_report_and_the_opa_time_are_not_asked_for_together(script: ModuleType, tmp_path: Path) -> None:
+    arguments = ["check_pinned_releases.py", "--opa-published-at", "--report", str(tmp_path / "report.md")]
+    with pytest.raises(SystemExit) as refused:
+        script.main(arguments, open_url=Upstream(script), now=NOW)
+    assert refused.value.code == 2

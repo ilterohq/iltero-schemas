@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.bundle.check import read_tarball
-from iltero_schemas.bundle.read_back import ReadBackBundle
+from iltero_schemas.bundle.read_back import BundleContents
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_bundles import (
@@ -80,6 +80,24 @@ def test_a_tarball_the_bundle_reader_refuses_is_listed_not_raised() -> None:
 
 def test_a_tarball_pinned_with_a_key_the_trust_set_does_not_hold_is_listed() -> None:
     assert _whats("tarball_pinned_with_a_key_not_in_the_trust_set") == {KEY_NOT_IN_THE_TRUST_SET}
+
+
+def test_a_stage_naming_another_key_than_the_one_its_tarball_is_signed_under_is_a_changed_record() -> None:
+    assert _whats("stage_naming_a_key_its_tarball_was_not_signed_under") == {SIGNATURE_NOT_COVERING_THE_FILES}
+
+
+def test_what_needs_no_key_is_still_checked_when_the_key_is_not_held() -> None:
+    document = json.loads((VECTORS / "records" / "iac" / "tracked_run_deployed.json").read_text(encoding="utf-8"))
+    bundles = kept_served_bundles(document, kept_files_of("iac/tracked_run_deployed"))
+    car = CAR.model_validate(document)
+    results = served_bundle_results(car, bundles, {}, verify_es256)
+    assert {what for _, what in results.problems} == {
+        KEY_NOT_IN_THE_TRUST_SET
+    } and results.verified_stages == frozenset()
+    document["events"][0]["assertion"]["digest"] = "sha256:" + "0" * 64
+    edited = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    found = served_bundle_results(edited, bundles, {}, verify_es256).problems
+    assert ("events.0.assertion.digest", ANOTHER_MANIFEST_ENTRY) in found
 
 
 def test_a_tarball_pinned_with_a_revoked_key_is_listed() -> None:
@@ -190,9 +208,8 @@ def test_a_manifest_entry_naming_another_digest_than_its_module_is_a_bundle_prob
     assert problems[0][0].startswith("evidence_refs.")
 
 
-def _read_of(files: dict[str, bytes]) -> ReadBackBundle:
-    key = next(iter(KEYS.values()))
-    return ReadBackBundle(key, b"", b"", files, "sha256:" + "0" * 64)
+def _read_of(files: dict[str, bytes]) -> BundleContents:
+    return BundleContents(b"", b"", files, "sha256:" + "0" * 64)
 
 
 def test_a_signed_manifest_that_does_not_list_exactly_its_modules_is_not_its_modules() -> None:

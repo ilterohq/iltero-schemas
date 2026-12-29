@@ -252,6 +252,10 @@ def test_ordering_operators_refuse_booleans() -> None:
 
 def test_numbers_and_strings_are_bounded() -> None:
     assert _issues(_document({"path": "resource.x", "equal": INT_MAX + 1})) == ["spec.assert.equal"]
+    for refused in (1e20, 2.0**53, -1e20):
+        assert _issues(_document({"path": "resource.x", "equal": refused})) == ["spec.assert.equal"]
+    for accepted in (float(INT_MAX), 1e21):
+        parse_document(_document({"path": "resource.x", "equal": accepted}))
     assert _issues(_document({"path": "resource.x", "equal": float("inf")})) == ["spec.assert.equal"]
     assert _issues(_document({"path": "resource.x", "equal": "x" * (MAX_STRING_LITERAL + 1)})) == ["spec.assert.equal"]
     assert _issues(_document({"path": "resource.x", "equal": "a\x00b"})) == ["spec.assert.equal"]
@@ -312,11 +316,11 @@ def test_parse_reads_yaml_text_and_reports_document_errors() -> None:
 
 
 def test_selectors_are_sorted_into_the_ast() -> None:
-    target = {"kind": "change", "resources": [{"provider": "aws", "kinds": ["kms_key", "iam_policy"]}]}
+    target = {"kind": "change", "resources": [{"provider": "aws", "categories": ["kms_key", "iam_policy"]}]}
     ast = parse_document(_document({"path": "change.digest", "equal": "x"}, stage="pre_deploy", target=target))
     assert to_json(ast)["target"] == {
         "kind": "change",
-        "resources": [{"provider": "aws", "kinds": ["iam_policy", "kms_key"]}],
+        "resources": [{"provider": "aws", "categories": ["iam_policy", "kms_key"]}],
     }
 
 

@@ -5,8 +5,10 @@
     "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
     "set": {},
     "document_kept": true,
-    "problems": [],
-    "hand_written": null
+    "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
+    "problems": []
   },
   {
     "name": "iac_record_that_checked_an_assertion_for_a_stage_its_activity_has_no_check_at",
@@ -16,6 +18,9 @@
       "/spec/stage": "runtime"
     },
     "document_kept": true,
+    "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.0.assertion.id",
@@ -25,8 +30,7 @@
         "events.2.assertion.id",
         "names an assertion that the record's activity does not evaluate at this stage"
       ]
-    ],
-    "hand_written": null
+    ]
   },
   {
     "name": "iac_record_whose_assertion_document_is_not_given",
@@ -34,6 +38,9 @@
     "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
     "set": {},
     "document_kept": false,
+    "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.0.assertion",
@@ -43,8 +50,7 @@
         "events.2.assertion",
         "names an assertion document that is not given"
       ]
-    ],
-    "hand_written": null
+    ]
   },
   {
     "name": "iac_record_whose_assertion_document_the_contract_cannot_read",
@@ -57,6 +63,9 @@
       }
     },
     "document_kept": true,
+    "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.0.assertion",
@@ -66,8 +75,7 @@
         "events.2.assertion",
         "names an assertion document the contract cannot read"
       ]
-    ],
-    "hand_written": null
+    ]
   },
   {
     "name": "iac_record_whose_hand_written_rule_its_activity_evaluates",
@@ -102,6 +110,8 @@
         "file": "manifest_id_set.rego"
       }
     },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": []
   },
   {
@@ -137,6 +147,8 @@
         "file": "manifest_id_set.rego"
       }
     },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.0.assertion",
@@ -154,12 +166,6 @@
     "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
     "set": {},
     "document_kept": true,
-    "problems": [
-      [
-        "events.0.assertion",
-        "names an assertion document that is not given"
-      ]
-    ],
     "hand_written": {
       "events": [
         0
@@ -186,6 +192,94 @@
         },
         "file": "manifest_id_set.rego"
       }
-    }
+    },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
+    "problems": [
+      [
+        "events.0.assertion",
+        "names an assertion document that is not given"
+      ]
+    ]
+  },
+  {
+    "name": "iac_record_that_says_no_scanner_decided_a_check_its_assertions_own_condition_decides",
+    "vector": "iac/local_run.json",
+    "assertion_id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "set": {},
+    "document_kept": true,
+    "hand_written": null,
+    "events_no_scanner_decided": [
+      0
+    ],
+    "events_left_out": [],
+    "problems": [
+      [
+        "events.0.evaluation",
+        "belongs to a check that the assertion's own condition, or a rule written by hand, must decide, but the record holds only a scanner's result for it or says that no scanner decided it"
+      ]
+    ]
+  },
+  {
+    "name": "iac_record_that_says_no_scanner_decided_a_check_a_hand_written_rule_decides",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": true,
+    "hand_written": {
+      "events": [
+        0
+      ],
+      "event_stage": null,
+      "entry": {
+        "title": "The manifest file has the id of what the apply wrote",
+        "assertion": {
+          "id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+          "version": "1.0.0"
+        },
+        "stage": "plan",
+        "target": {
+          "kind": "resource",
+          "resources": [
+            {
+              "tool": "terraform",
+              "provider": "local",
+              "resource_types": [
+                "local_file"
+              ]
+            }
+          ]
+        },
+        "file": "manifest_id_set.rego"
+      }
+    },
+    "events_no_scanner_decided": [
+      0
+    ],
+    "events_left_out": [],
+    "problems": [
+      [
+        "events.0.evaluation",
+        "belongs to a check that the assertion's own condition, or a rule written by hand, must decide, but the record holds only a scanner's result for it or says that no scanner decided it"
+      ]
+    ]
+  },
+  {
+    "name": "iac_record_that_keeps_a_scanners_pass_and_leaves_out_the_result_of_the_assertions_own_condition",
+    "vector": "iac/local_run_scanned_project.json",
+    "assertion_id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "set": {},
+    "document_kept": true,
+    "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [
+      5
+    ],
+    "problems": [
+      [
+        "events.4.evaluation",
+        "belongs to a check that the assertion's own condition, or a rule written by hand, must decide, but the record holds only a scanner's result for it or says that no scanner decided it"
+      ]
+    ]
   }
 ]

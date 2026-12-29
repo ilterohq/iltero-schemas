@@ -25,7 +25,7 @@
       "/run_statement/listed_as": "refused"
     },
     "remove": [],
-    "message": "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that verified, lists the record as accepted and has no problem"
+    "message": "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, one whose key the reader does not hold, or one that verified, lists the record as accepted and has no problem"
   },
   {
     "name": "unit_records_compared_record_that_counts_but_is_not_listed",
@@ -64,7 +64,7 @@
       "/trust_level/reason": "run_statement"
     },
     "remove": [],
-    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given or other_records_not_given"
+    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given, signing_key_not_held or other_records_not_given"
   },
   {
     "name": "other_record_wrong_file_when_every_given_file_is_the_record_it_was_given_for",
@@ -102,11 +102,11 @@
       "/unit_records/accepted_records_not_given": [
         {
           "stage": "post_deploy",
-          "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377"
+          "digest": "sha256:5051bc87f15ab1dd815556bb97feffcfd79e9df8f8f34b79f3c59edad2ec22f1"
         },
         {
           "stage": "pre_deploy",
-          "digest": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c"
+          "digest": "sha256:d1d62a223b320833592a12a1b127618b11011ee2a1a8771a1c76530dc62cf664"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "/unit_records/accepted_records_with_a_wrong_file": [
         {
           "stage": "post_deploy",
-          "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377"
+          "digest": "sha256:54c01a0caa0c32791797aaa5f005e17d082f329057e86e557d18892f8e1069ae"
         }
       ]
     },
@@ -134,7 +134,7 @@
       "/unit_records/accepted_records_not_given": [
         {
           "stage": "post_verify",
-          "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+          "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36"
         }
       ]
     },
@@ -169,7 +169,7 @@
             "counts_at_a_stage": true
           },
           {
-            "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+            "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36",
             "under_verification": true,
             "listed_by_the_run_statement": true,
             "counts_at_a_stage": true
@@ -240,7 +240,7 @@
       "/unit_records/accepted_records_not_read": [
         {
           "stage": "pre_deploy",
-          "digest": "sha256:0592219a43708fe0c9a43558d953a5f10d94702202e9584af605b2188578a306"
+          "digest": "sha256:490bf3215c562f6692f1e8709ab0afce14642111e97a8b0ecc3bd58640659e1d"
         }
       ]
     },
@@ -255,7 +255,7 @@
       "/trust_level/reason": "run_statement"
     },
     "remove": [],
-    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given or other_records_not_given"
+    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given, signing_key_not_held or other_records_not_given"
   },
   {
     "name": "other_records_not_given_when_no_accepted_record_was_left_unread_or_not_given",

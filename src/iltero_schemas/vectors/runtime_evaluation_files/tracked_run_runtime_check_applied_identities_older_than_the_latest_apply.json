@@ -1,9 +1,9 @@
 {
   "apiVersion": "iltero.com/v1",
-  "checks_digest": "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9",
+  "checks_digest": "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae",
   "evaluations": [
     {
-      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
       "failed_rule_ids": [],
       "result_addresses": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"

@@ -2,14 +2,13 @@
 
 The refusals of a statement fall in two groups. ``NOT_AN_AUDIT_PACKAGE``: the bytes are not an audit package statement:
 not an envelope as this contract writes one, or a payload that is not the canonical JSON of an audit package statement.
-``AUDIT_PACKAGE_DOES_NOT_HOLD``: the bytes are a signed envelope that cannot be relied on: it carries more or fewer
-than one signature, its key is not trusted, of another purpose, revoked or of another server than the package names, its
-signature does not verify, or it says it was issued before its key's status began or after its key was retired. A
-package re-issued for a revoked key is also refused when the key it replaces is not a key of the trust set for audit
-packages of the same server, was retired or revoked before the package's period ended, is not revoked, is its
-own key, or was revoked after the re-issue. The key's purpose, trust and revocation and the signature are found before
-the payload is read. A signature carries no trusted time, so the checks of the key's dates are ones of consistency
-only.
+``AUDIT_PACKAGE_DOES_NOT_HOLD``: the bytes are a signed envelope that cannot be relied on: it carries more or fewer than
+one signature, its key is not trusted, revoked or of another server than the package names, its signature does not
+verify, or it says it was issued before its key's status began or after its key was retired. A package re-issued for a
+revoked key is also refused when the key it replaces is not a key of the trust set of the same server, was retired or
+revoked before the package's period ended, is not revoked, is its own key, or was revoked after the re-issue. The key's
+trust and revocation and the signature are found before the payload is read. A signature carries no trusted time, so the
+checks of the key's dates are ones of consistency only.
 
 ``NOT_AN_UNSIGNED_AUDIT_PACKAGE`` are the ways bytes are not an unsigned audit package statement
 (``unsigned.read_unsigned_audit_package_statement``): larger than a statement can be, not the canonical JSON of an
@@ -26,10 +25,10 @@ listed file. A statement that fails its own checks is refused with the reasons a
 ``REISSUE_DIFFERENCES`` are the ways a re-issued audit package is not a re-issue of the package it replaces
 (``reissue.audit_package_reissue_differences``).
 
-``RUN_PROBLEMS`` are the ways a run's folder in a package that was read whole does not hold with the package's
-statement (``runs.run_problems``); ``CITED_FILE_PROBLEMS`` are the ways a file a record cites is not the file the record
-names (``cited_files.cited_file_problems``); ``OTHER_RECORD_PROBLEMS`` are the ways a file given for an accepted record
-of a unit is not that record (``unit_records_given.unit_records_given``).
+``RUN_PROBLEMS`` are the ways a run's folder in a package that was read whole does not hold with the package's statement
+(``runs.run_problems``); ``CITED_FILE_PROBLEMS`` are the ways a file a record cites is not the file the record names
+(``cited_files.cited_file_problems``); ``OTHER_RECORD_PROBLEMS`` are the ways a file given for an accepted record of a
+unit is not that record (``unit_records_given.unit_records_given``).
 """
 
 from __future__ import annotations
@@ -50,12 +49,10 @@ from iltero_schemas.signing.replaced_key import REISSUED_BEFORE_THE_REVOCATION a
 from iltero_schemas.signing.replaced_key import REISSUED_BY_THE_REPLACED_KEY as REISSUED_BY_THE_REPLACED_KEY
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_REVOKED as REPLACED_KEY_NOT_REVOKED
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_TRUSTED as REPLACED_KEY_NOT_TRUSTED
-from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_PURPOSE as REPLACED_KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_SERVER as REPLACED_KEY_OF_ANOTHER_SERVER
 
 # The key's refusals mean the same for an audit package as for a run statement and keep their codes.
 from iltero_schemas.statement.reasons import KEY_NOT_TRUSTED as KEY_NOT_TRUSTED
-from iltero_schemas.statement.reasons import KEY_OF_ANOTHER_PURPOSE as KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.statement.reasons import KEY_OF_ANOTHER_SERVER as KEY_OF_ANOTHER_SERVER
 from iltero_schemas.statement.reasons import KEY_REVOKED as KEY_REVOKED
 from iltero_schemas.statement.reasons import PREDICATE_DIFFERS as PREDICATE_DIFFERS
@@ -156,14 +153,12 @@ AUDIT_PACKAGE_DOES_NOT_HOLD: Final = frozenset(
     {
         NOT_EXACTLY_ONE_SIGNATURE,
         KEY_NOT_TRUSTED,
-        KEY_OF_ANOTHER_PURPOSE,
         KEY_REVOKED,
         SIGNATURE_INVALID,
         KEY_OF_ANOTHER_SERVER,
         KEY_NOT_VALID_AT_THE_ISSUE,
         REISSUED_BY_THE_REPLACED_KEY,
         REPLACED_KEY_NOT_TRUSTED,
-        REPLACED_KEY_OF_ANOTHER_PURPOSE,
         REPLACED_KEY_OF_ANOTHER_SERVER,
         REPLACED_KEY_RETIRED_BEFORE_THE_PERIOD_ENDED,
         REPLACED_KEY_NOT_REVOKED,

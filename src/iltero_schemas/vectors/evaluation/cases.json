@@ -1,7 +1,7 @@
 [
   {
     "name": "scanner_observed_starter_is_unknown_when_its_scope_admits_the_resource",
-    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
     "input": {
       "subject": {
         "kind": "resource",
@@ -14,10 +14,10 @@
         }
       },
       "resource": {
-        "id": "aws_db_instance.payments",
-        "type": "aws_db_instance",
+        "id": "aws_iam_policy.reader",
+        "type": "aws_iam_policy",
         "after": {
-          "storage_encrypted": true
+          "policy": "{}"
         }
       }
     },
@@ -2552,6 +2552,9 @@
           {
             "relation": "configures",
             "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
             "resource": {
               "after": {
                 "block_public_acls": true,
@@ -2559,6 +2562,10 @@
                 "block_public_policy": true,
                 "restrict_public_buckets": true
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -2582,6 +2589,19 @@
           "op": "exists",
           "path": "resource.related",
           "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 1,
+          "matched": 0,
+          "op": "exists",
+          "path": "resource.related",
+          "status": "false"
         }
       ]
     }
@@ -2682,6 +2702,16 @@
           "op": "exists",
           "path": "resource.related",
           "status": "unknown"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 1,
+          "matched": null,
+          "op": "exists",
+          "path": "resource.related",
+          "status": "unknown"
         }
       ]
     }
@@ -2772,10 +2802,17 @@
           {
             "relation": "configures",
             "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
             "resource": {
               "__unknown": true,
               "reason": "path_missing",
               "present": true
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -2792,7 +2829,7 @@
     }
   },
   {
-    "name": "exists_match_beats_unknown_element",
+    "name": "s3_public_access_block_beside_one_that_does_not_show_a_setting",
     "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
     "input": {
       "subject": {
@@ -2812,15 +2849,25 @@
           {
             "relation": "configures",
             "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
             "resource": {
               "__unknown": true,
               "reason": "path_missing",
               "present": true
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           },
           {
             "relation": "configures",
             "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
             "resource": {
               "after": {
                 "block_public_acls": true,
@@ -2828,15 +2875,22 @@
                 "block_public_policy": true,
                 "restrict_public_buckets": true
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
       }
     },
     "expected": {
-      "status": "pass",
-      "reason": "assert: true",
-      "unknown": null,
+      "status": "unknown",
+      "reason": "item.resource.after.block_public_acls: path_missing",
+      "unknown": {
+        "path": "item.resource.after.block_public_acls",
+        "reason": "path_missing"
+      },
       "when": null
     }
   },
@@ -3548,7 +3602,7 @@
           {
             "type": "aws_iam_policy",
             "provider": "aws",
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ]
       },
@@ -3620,7 +3674,7 @@
           {
             "type": "aws_kms_key",
             "provider": "aws",
-            "kind": "kms_key"
+            "category": "kms_key"
           }
         ]
       },
@@ -3653,7 +3707,7 @@
           {
             "type": "aws_s3_bucket",
             "provider": "aws",
-            "kind": "s3_bucket"
+            "category": "s3_bucket"
           }
         ]
       },
@@ -3690,9 +3744,9 @@
               "present": true
             },
             "provider": "aws",
-            "kind": {
+            "category": {
               "__unknown": true,
-              "reason": "kind_unmapped"
+              "reason": "resource_type_not_reviewed"
             }
           }
         ]
@@ -3701,10 +3755,10 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "item.kind: kind_unmapped",
+      "reason": "item.category: resource_type_not_reviewed",
       "unknown": {
-        "path": "item.kind",
-        "reason": "kind_unmapped"
+        "path": "item.category",
+        "reason": "resource_type_not_reviewed"
       },
       "when": "unknown"
     }
@@ -3820,6 +3874,469 @@
           "status": "false"
         }
       ]
+    }
+  },
+  {
+    "name": "access_guard_only_a_type_in_no_category",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_placement_group",
+            "provider": "aws",
+            "category": "uncategorized"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "access_guard_type_in_no_category_beside_one_nobody_reviewed",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_placement_group",
+            "provider": "aws",
+            "category": "uncategorized"
+          },
+          {
+            "type": "aws_lb",
+            "provider": "aws",
+            "category": {
+              "__unknown": true,
+              "reason": "resource_type_not_reviewed"
+            }
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.category: resource_type_not_reviewed",
+      "unknown": {
+        "path": "item.category",
+        "reason": "resource_type_not_reviewed"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "access_guard_type_in_no_category_beside_a_named_category",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_placement_group",
+            "provider": "aws",
+            "category": "uncategorized"
+          },
+          {
+            "type": "aws_iam_policy",
+            "provider": "aws",
+            "category": "iam_policy"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_guard_only_an_unmapped_load_balancer_approved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_lb",
+            "provider": "aws",
+            "category": {
+              "__unknown": true,
+              "reason": "resource_type_not_reviewed"
+            }
+          }
+        ]
+      },
+      "approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "iltero_user_id",
+            "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+            "account_kind": "user"
+          },
+          "roles": [
+            "security"
+          ],
+          "status": "approved",
+          "subject": {
+            "kind": "change",
+            "digest": "sha256:aaaa"
+          },
+          "method": "iltero_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-21T09:00:00.000Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T09:00:00.000Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "iltero_user_id",
+                  "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "released": null,
+          "bound_to": null,
+          "authorship": "not_an_author"
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.category: resource_type_not_reviewed",
+      "unknown": {
+        "path": "item.category",
+        "reason": "resource_type_not_reviewed"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "access_change_of_a_bucket_policy_approved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_s3_bucket_policy",
+            "provider": "aws",
+            "category": "resource_policy"
+          }
+        ]
+      },
+      "approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "iltero_user_id",
+            "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+            "account_kind": "user"
+          },
+          "roles": [
+            "security"
+          ],
+          "status": "approved",
+          "subject": {
+            "kind": "change",
+            "digest": "sha256:aaaa"
+          },
+          "method": "iltero_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-21T09:00:00.000Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T09:00:00.000Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "iltero_user_id",
+                  "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "released": null,
+          "bound_to": null,
+          "authorship": "not_an_author"
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_a_bucket_policy_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_s3_bucket_policy",
+            "provider": "aws",
+            "category": "resource_policy"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_a_public_access_setting_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_s3_bucket_public_access_block",
+            "provider": "aws",
+            "category": "public_access_setting"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_a_resource_sharing_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_ram_resource_share",
+            "provider": "aws",
+            "category": "resource_sharing"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_an_organization_policy_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_organizations_policy",
+            "provider": "aws",
+            "category": "organization_policy"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_a_workload_identity_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_eks_access_entry",
+            "provider": "aws",
+            "category": "workload_identity"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "access_change_of_a_login_credential_unapproved",
+    "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "change": {
+        "digest": "sha256:aaaa",
+        "resources": [
+          {
+            "type": "aws_key_pair",
+            "provider": "aws",
+            "category": "login_credential"
+          }
+        ]
+      },
+      "approvals": []
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; approvals exists is false",
+      "unknown": null,
+      "when": "true"
     }
   },
   {
@@ -4279,7 +4796,7 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_kms_key",
-            "kind": "kms_key",
+            "category": "kms_key",
             "action": "update",
             "module": null
           }
@@ -4314,7 +4831,7 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_iam_role",
-            "kind": "iam_role",
+            "category": "iam_role",
             "action": "update",
             "module": null
           }
@@ -4349,7 +4866,7 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_s3_bucket",
-            "kind": "s3_bucket",
+            "category": "s3_bucket",
             "action": "update",
             "module": null
           }
@@ -4384,9 +4901,9 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_new_thing",
-            "kind": {
+            "category": {
               "__unknown": true,
-              "reason": "kind_unmapped"
+              "reason": "resource_type_not_reviewed"
             },
             "action": "update",
             "module": null
@@ -4396,10 +4913,10 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "item.kind: kind_unmapped",
+      "reason": "item.category: resource_type_not_reviewed",
       "unknown": {
-        "path": "item.kind",
-        "reason": "kind_unmapped"
+        "path": "item.category",
+        "reason": "resource_type_not_reviewed"
       },
       "when": "unknown"
     }
@@ -4425,9 +4942,9 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_new_thing",
-            "kind": {
+            "category": {
               "__unknown": true,
-              "reason": "kind_unmapped"
+              "reason": "resource_type_not_reviewed"
             },
             "action": "update",
             "module": null
@@ -4436,7 +4953,7 @@
             "id": "r1",
             "provider": "aws",
             "type": "aws_kms_key",
-            "kind": "kms_key",
+            "category": "kms_key",
             "action": "update",
             "module": null
           }
@@ -4471,7 +4988,7 @@
             "id": "r0",
             "provider": "google",
             "type": "google_kms_crypto_key",
-            "kind": null,
+            "category": null,
             "action": "update",
             "module": null
           }
@@ -4506,7 +5023,7 @@
             "id": "r0",
             "provider": "aws",
             "type": "aws_kms_key",
-            "kind": "kms_key",
+            "category": "kms_key",
             "action": "update",
             "module": null
           }
@@ -4698,7 +5215,14 @@
           {
             "relation": "configures",
             "type": "aws_s3_bucket_public_access_block",
-            "resource": null
+            "via": [
+              "bucket"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
           }
         ]
       }
@@ -4802,6 +5326,35 @@
     }
   },
   {
+    "name": "a_resource_differs_only_by_empty_tags",
+    "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
+    "input": {
+      "subject": {
+        "kind": "deployment",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "drift_check": {
+        "differences": [],
+        "differences_count": 0,
+        "empty_tags_only_differences": [
+          "aws_iam_policy.read"
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
     "name": "a_resource_drifted_after_the_apply",
     "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
     "input": {
@@ -4871,11 +5424,11 @@
           "actual": "c84e7a1000000000000000000000000000000000",
           "clause": "assert",
           "expected": {
-            "ref": "verified_source.commit"
+            "ref": "artifact.build_commit"
           },
           "index": 0,
           "op": "equal",
-          "path": "artifact.build_commit",
+          "path": "verified_source.commit",
           "resolved": "c84e7a1000000000000000000000000000000000",
           "status": "true"
         }
@@ -4913,20 +5466,20 @@
     },
     "expected": {
       "status": "fail",
-      "reason": "assert: false; artifact.build_commit equal is false",
+      "reason": "assert: false; verified_source.commit equal is false",
       "unknown": null,
       "when": null,
       "predicates": [
         {
-          "actual": "c84e7a1000000000000000000000000000000000",
+          "actual": "dddddddddddddddddddddddddddddddddddddddd",
           "clause": "assert",
           "expected": {
-            "ref": "verified_source.commit"
+            "ref": "artifact.build_commit"
           },
           "index": 0,
           "op": "equal",
-          "path": "artifact.build_commit",
-          "resolved": "dddddddddddddddddddddddddddddddddddddddd",
+          "path": "verified_source.commit",
+          "resolved": "c84e7a1000000000000000000000000000000000",
           "status": "false"
         }
       ]
@@ -4977,12 +5530,63 @@
           "actual": null,
           "clause": "assert",
           "expected": {
-            "ref": "verified_source.commit"
+            "ref": "artifact.build_commit"
           },
           "index": 0,
           "op": "equal",
-          "path": "artifact.build_commit",
-          "resolved": "c84e7a1000000000000000000000000000000000",
+          "path": "verified_source.commit",
+          "resolved": null,
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "image_whose_build_names_no_commit_in_a_local_run",
+    "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "artifact": {
+        "repository": "ghcr.io/acme/api",
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "build_commit": {
+          "__unknown": true,
+          "reason": "not_reported_by_tool"
+        }
+      },
+      "tests": [],
+      "scans": [],
+      "verified_source": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "verified_source.commit: not_supplied_by_the_server",
+      "unknown": {
+        "path": "verified_source.commit",
+        "reason": "not_supplied_by_the_server"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "artifact.build_commit"
+          },
+          "index": 0,
+          "op": "equal",
+          "path": "verified_source.commit",
+          "resolved": null,
           "status": "unknown"
         }
       ]
@@ -5025,12 +5629,12 @@
           "actual": null,
           "clause": "assert",
           "expected": {
-            "ref": "verified_source.commit"
+            "ref": "artifact.build_commit"
           },
           "index": 0,
           "op": "equal",
-          "path": "artifact.build_commit",
-          "resolved": null,
+          "path": "verified_source.commit",
+          "resolved": "c84e7a1000000000000000000000000000000000",
           "status": "unknown"
         }
       ]
@@ -10920,7 +11524,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -10928,7 +11532,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -10951,7 +11555,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -10959,9 +11563,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -11101,7 +11706,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11109,7 +11714,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -11132,7 +11737,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11140,9 +11745,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -11282,7 +11888,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11290,7 +11896,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -11313,7 +11919,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11321,9 +11927,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -11467,7 +12074,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11475,7 +12082,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -11498,7 +12105,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11506,9 +12113,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -11659,7 +12267,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11667,7 +12275,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -11690,7 +12298,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -11698,9 +12306,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12043,7 +12652,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12051,7 +12660,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12074,7 +12683,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12082,9 +12691,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12224,7 +12834,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12232,7 +12842,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12255,7 +12865,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12263,9 +12873,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12391,7 +13002,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12399,7 +13010,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12422,7 +13033,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12430,9 +13041,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12567,7 +13179,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12575,7 +13187,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12598,7 +13210,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12606,9 +13218,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12743,7 +13356,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12751,7 +13364,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12774,7 +13387,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12782,9 +13395,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -12910,7 +13524,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12918,7 +13532,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -12941,7 +13555,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -12949,9 +13563,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -13211,7 +13826,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13219,7 +13834,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -13242,7 +13857,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13250,9 +13865,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -13387,7 +14003,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13395,7 +14011,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -13418,7 +14034,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13426,9 +14042,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -13563,7 +14180,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13571,7 +14188,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -13594,7 +14211,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13602,9 +14219,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -13744,7 +14362,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13752,7 +14370,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -13775,7 +14393,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13783,9 +14401,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -13907,7 +14526,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13915,7 +14534,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -13938,7 +14557,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -13946,9 +14565,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -14077,7 +14697,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14085,7 +14705,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -14108,7 +14728,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14116,9 +14736,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -14253,7 +14874,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14261,7 +14882,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -14284,7 +14905,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14292,9 +14913,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -14423,7 +15045,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14431,7 +15053,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -14454,7 +15076,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14462,9 +15084,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -14593,7 +15216,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14601,7 +15224,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -14624,7 +15247,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14632,9 +15255,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -14911,7 +15535,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14919,7 +15543,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -14942,7 +15566,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -14950,9 +15574,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -15065,7 +15690,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -15073,7 +15698,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -15096,7 +15721,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -15104,9 +15729,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -15327,6 +15953,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15387,6 +16016,205 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.ingress: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.ingress",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "security_group_new_group_whose_code_leaves_ingress_out",
+    "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_security_group.bare",
+        "type": "aws_security_group",
+        "after": {
+          "description": "Managed by Terraform",
+          "name": "bare",
+          "region": "us-east-1",
+          "revoke_rules_on_delete": false,
+          "tags": null,
+          "timeouts": null,
+          "arn": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "egress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "ingress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "name_prefix": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "owner_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "tags_all": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "vpc_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "tool_data": {
+          "arguments_left_out": [
+            "ingress"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "security_group_new_default_group_whose_code_leaves_ingress_out",
+    "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_default_security_group.bare",
+        "type": "aws_default_security_group",
+        "after": {
+          "description": "Managed by Terraform",
+          "name": "bare",
+          "region": "us-east-1",
+          "revoke_rules_on_delete": false,
+          "tags": null,
+          "timeouts": null,
+          "arn": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "egress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "ingress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "name_prefix": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "owner_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "tags_all": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "vpc_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "tool_data": {
+          "arguments_left_out": [
+            "ingress"
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "security_group_new_default_group_whose_ingress_is_not_known_yet",
+    "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_default_security_group.bare",
+        "type": "aws_default_security_group",
+        "after": {
+          "description": "Managed by Terraform",
+          "name": "bare",
+          "region": "us-east-1",
+          "revoke_rules_on_delete": false,
+          "tags": null,
+          "timeouts": null,
+          "arn": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "egress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "ingress": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "name_prefix": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "owner_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "tags_all": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "vpc_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15461,6 +16289,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15532,6 +16363,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15603,6 +16437,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15674,6 +16511,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -15746,6 +16586,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -16173,6 +17016,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -16244,6 +17090,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -16329,6 +17178,9 @@
             "__unknown": true,
             "reason": "known_after_deploy"
           }
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -16383,6 +17235,10 @@
                   }
                 ]
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -16392,7 +17248,7 @@
       "status": "pass",
       "reason": "assert: true",
       "unknown": null,
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -16439,6 +17295,10 @@
                   }
                 ]
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -16446,9 +17306,9 @@
     },
     "expected": {
       "status": "fail",
-      "reason": "assert: false; resource.related exists is false",
+      "reason": "assert: false; resource.related exists is true, but must be false",
       "unknown": null,
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -16483,7 +17343,7 @@
         "path": "resource.after.server_side_encryption_configuration",
         "reason": "known_after_deploy"
       },
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -16524,7 +17384,7 @@
       "status": "pass",
       "reason": "assert: true",
       "unknown": null,
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -16580,6 +17440,10 @@
                   }
                 ]
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -16587,9 +17451,9 @@
     },
     "expected": {
       "status": "fail",
-      "reason": "assert: false; resource.related exists is false",
+      "reason": "assert: false; resource.related exists is true, but must be false",
       "unknown": null,
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -20942,7 +21806,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -20950,7 +21814,7 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
         ],
         "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
@@ -20973,7 +21837,7 @@
             "type": "aws_db_instance",
             "action": "update",
             "module": null,
-            "kind": "rds_instance"
+            "category": "rds_instance"
           },
           {
             "id": "aws_iam_policy.deployer",
@@ -20981,9 +21845,10 @@
             "type": "aws_iam_policy",
             "action": "update",
             "module": null,
-            "kind": "iam_policy"
+            "category": "iam_policy"
           }
-        ]
+        ],
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "subject": {
         "kind": "change",
@@ -24150,6 +25015,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24238,6 +25106,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24326,6 +25197,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24414,6 +25288,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24502,6 +25379,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24590,6 +25470,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24678,6 +25561,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24766,6 +25652,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24854,6 +25743,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -24942,6 +25834,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -25035,6 +25930,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -25132,6 +26030,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -25223,6 +26124,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -25311,6 +26215,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -25399,6 +26306,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28143,6 +29053,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28231,6 +29144,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28319,6 +29235,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28407,6 +29326,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28495,6 +29417,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -28583,6 +29508,9 @@
               "self": false
             }
           ]
+        },
+        "tool_data": {
+          "arguments_left_out": []
         }
       }
     },
@@ -29569,6 +30497,10 @@
                   }
                 ]
               }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
             }
           }
         ]
@@ -29578,7 +30510,7 @@
       "status": "pass",
       "reason": "assert: true",
       "unknown": null,
-      "when": null
+      "when": "true"
     }
   },
   {
@@ -29619,6 +30551,4331 @@
       "status": "pass",
       "reason": "assert: true",
       "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_public_access_block_that_only_depends_on_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_whose_bucket_the_plan_does_not_show_with_a_setting_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": false,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_whose_reference_was_hidden",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              {
+                "__redacted": true,
+                "reason": "sensitive_value_reuse",
+                "present": true,
+                "type": "string"
+              }
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.via: redacted",
+      "unknown": {
+        "path": "item.via",
+        "reason": "redacted"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_the_change_removes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "before": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.block_public_acls: path_missing",
+      "unknown": {
+        "path": "item.resource.after.block_public_acls",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_kms_configuration_that_only_depends_on_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy",
+                  "present": true
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.server_side_encryption_configuration: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.server_side_encryption_configuration",
+        "reason": "known_after_deploy"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_one_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_the_change_removes_from_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "before": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.rule: path_missing",
+      "unknown": {
+        "path": "item.resource.after.rule",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_that_only_depends_on_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy",
+                  "present": true
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_of_another_bucket_that_only_depends_on_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": "another-bucket"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_naming_a_bucket_set_to_kms_by_its_known_name",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": "ilt-enc-none"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_matched_by_a_shared_key_with_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_whose_bucket_the_plan_does_not_show_beside_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_whose_bucket_the_plan_does_not_show_beside_a_bucket_set_to_aes256",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_whose_reference_was_hidden_beside_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              {
+                "__redacted": true,
+                "reason": "sensitive_value_reuse",
+                "present": true,
+                "type": "string"
+              }
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy",
+                  "present": true
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.via: redacted",
+      "unknown": {
+        "path": "item.via",
+        "reason": "redacted"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_with_no_word_on_how_it_was_matched",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: path_missing",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_public_access_block_matched_by_a_shared_key_beside_one_for_the_bucket_with_a_setting_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": false,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_for_the_bucket_with_a_setting_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": false,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_with_a_setting_off_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": false,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_the_change_removes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "before": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.block_public_acls: path_missing",
+      "unknown": {
+        "path": "item.resource.after.block_public_acls",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_kms_configuration_matched_by_a_shared_key_beside_an_aes256_one_for_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_an_aes256_one_for_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_an_aes256_one_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_of_another_bucket_beside_one_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": "another-bucket"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_that_only_depends_on_a_bucket_and_whose_bucket_was_hidden",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ],
+                "bucket": {
+                  "__redacted": true,
+                  "reason": "sensitive_value_reuse",
+                  "present": true,
+                  "type": "string"
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.bucket: redacted",
+      "unknown": {
+        "path": "item.resource.after.bucket",
+        "reason": "redacted"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_the_change_removes_that_only_depended_on_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "before": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.bucket: path_missing",
+      "unknown": {
+        "path": "item.resource.after.bucket",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_whose_values_were_not_carried_beside_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.rule: path_missing",
+      "unknown": {
+        "path": "item.resource.after.rule",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_aes256_configuration_whose_type_was_hidden_beside_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.aes",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.aes",
+            "type": {
+              "__redacted": true,
+              "reason": "sensitive_value_reuse",
+              "present": true,
+              "type": "string"
+            },
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.type: redacted",
+      "unknown": {
+        "path": "item.type",
+        "reason": "redacted"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_whose_values_were_not_carried",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.block_public_acls: path_missing",
+      "unknown": {
+        "path": "item.resource.after.block_public_acls",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_one_whose_values_were_not_carried",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.rule: path_missing",
+      "unknown": {
+        "path": "item.resource.after.rule",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_public_access_block_beside_one_with_a_setting_off_that_only_depends_on_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": false,
+                "restrict_public_buckets": true,
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy",
+                  "present": true
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.bucket: path_missing",
+      "unknown": {
+        "path": "resource.after.bucket",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_one_the_change_removes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "before": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.rule: path_missing",
+      "unknown": {
+        "path": "item.resource.after.rule",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_configuration_beside_an_aes256_one_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-kms",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_public_access_block_the_change_moves_to_another_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "organization_scope": {
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "resource": {
+        "type": "aws_s3_bucket",
+        "after": {},
+        "related": [
+          {
+            "relation": "configures",
+            "type": "aws_s3_bucket_public_access_block",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "action": "replace",
+              "before": {
+                "block_public_acls": true,
+                "ignore_public_acls": true,
+                "block_public_policy": true,
+                "restrict_public_buckets": true
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.block_public_acls: path_missing",
+      "unknown": {
+        "path": "item.resource.after.block_public_acls",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "s3_kms_configuration_the_change_moves_to_another_bucket_from_a_bucket_set_to_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.kms",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-enc-none",
+          "force_destroy": false,
+          "region": "us-east-1",
+          "tags": null,
+          "timeouts": null,
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.kms",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "action": "replace",
+              "before": {
+                "expected_bucket_owner": null,
+                "region": "us-east-1",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.rule: path_missing",
+      "unknown": {
+        "path": "item.resource.after.rule",
+        "reason": "path_missing"
+      },
+      "when": "true"
+    }
+  },
+  {
+    "name": "cloudtrail_trail_in_all_regions",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "is_multi_region_trail": true
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "cloudtrail_trail_in_one_region",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "is_multi_region_trail": false
+        }
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.is_multi_region_trail equal is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "cloudtrail_trail_whose_regions_are_known_after_the_deployment",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "is_multi_region_trail": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.is_multi_region_trail: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.is_multi_region_trail",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "cloudtrail_log_validation_on",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "enable_log_file_validation": true
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "cloudtrail_log_validation_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "enable_log_file_validation": false
+        }
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.enable_log_file_validation equal is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_of_global_resources",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": true,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_that_does_not_set_global_resources",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_of_global_resources_with_no_recording_group",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.recording_group: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.recording_group",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_by_a_status_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": false
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_with_no_status",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_that_records_some_types",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_with_no_recording_group",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.recording_group: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.recording_group",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_with_a_status_whose_recorder_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_with_a_status_that_only_depends_on_it",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_whose_status_the_change_removes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": null
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.name: path_missing",
+      "unknown": {
+        "path": "item.resource.after.name",
+        "reason": "path_missing"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_beside_a_status_that_turns_it_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_config_configuration_recorder_status.other",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": false
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_storage_encrypted",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": true,
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_storage_not_encrypted",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": false,
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.storage_encrypted equal is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_storage_encryption_not_set",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": null,
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.storage_encrypted equal is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_storage_encryption_known_after_the_deployment",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.storage_encrypted: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.storage_encrypted",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "rds_new_replica_whose_source_decides_its_encryption",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": true,
+          "replicate_source_db": "payments",
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.resource_id: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.resource_id",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "rds_existing_replica_with_encrypted_storage",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": true,
+          "replicate_source_db": "payments",
+          "restore_to_point_in_time": [],
+          "resource_id": "db-EXAMPLE"
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_new_instance_restored_to_a_point_in_time",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": true,
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [
+            {
+              "use_latest_restorable_time": true
+            }
+          ],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.resource_id: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.resource_id",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "rds_new_instance_restored_from_a_snapshot",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": true,
+          "replicate_source_db": null,
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "snapshot_identifier": "payments-copy"
+        }
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "cloudtrail_log_validation_known_after_the_deployment",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_cloudtrail.example",
+        "type": "aws_cloudtrail",
+        "after": {
+          "enable_log_file_validation": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.enable_log_file_validation: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.enable_log_file_validation",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_that_leaves_out_some_types_and_not_global_resources",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": null,
+              "resource_types": null,
+              "exclusion_by_resource_types": [
+                {
+                  "resource_types": [
+                    "AWS::EC2::Instance"
+                  ]
+                }
+              ],
+              "recording_strategy": [
+                {
+                  "use_only": "EXCLUSION_BY_RESOURCE_TYPES"
+                }
+              ]
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_that_leaves_out_iam_types_and_sets_global_resources",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": true,
+              "resource_types": null,
+              "exclusion_by_resource_types": [
+                {
+                  "resource_types": [
+                    "AWS::IAM::User"
+                  ]
+                }
+              ],
+              "recording_strategy": [
+                {
+                  "use_only": "EXCLUSION_BY_RESOURCE_TYPES"
+                }
+              ]
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_that_lists_types_and_sets_global_resources",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": true,
+              "resource_types": [
+                "AWS::EC2::Instance"
+              ]
+            }
+          ]
+        },
+        "related": []
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "rds_new_replica_that_does_not_set_storage_encryption",
+    "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_db_instance.example",
+        "type": "aws_db_instance",
+        "after": {
+          "storage_encrypted": null,
+          "replicate_source_db": "payments",
+          "restore_to_point_in_time": [],
+          "resource_id": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        }
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.storage_encrypted equal is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_that_leaves_out_some_types",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "default",
+          "recording_group": [
+            {
+              "all_supported": false,
+              "include_global_resource_types": null,
+              "resource_types": null,
+              "exclusion_by_resource_types": [
+                {
+                  "resource_types": [
+                    "AWS::EC2::Instance"
+                  ]
+                }
+              ],
+              "recording_strategy": [
+                {
+                  "use_only": "EXCLUSION_BY_RESOURCE_TYPES"
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "default",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.after.recording_group exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_beside_a_status_that_turns_on_one_named_after_it",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "main",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "main-logs",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_beside_a_status_that_turns_off_one_named_after_it",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "main",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "main",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_config_configuration_recorder_status.other",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "main-logs",
+                "is_enabled": false
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_and_its_status_whose_names_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.name: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.name",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_turned_on_beside_a_status_that_turns_off_one_whose_name_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "main",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "main",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_config_configuration_recorder_status.other",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "is_enabled": false
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.name: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.name",
+        "reason": "known_after_deploy"
+      },
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_beside_a_status_named_after_it_whose_recorder_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "main",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": "main-logs",
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": null
+    }
+  },
+  {
+    "name": "config_recorder_with_a_status_whose_name_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_config_configuration_recorder.example",
+        "type": "aws_config_configuration_recorder",
+        "after": {
+          "name": "main",
+          "recording_group": [
+            {
+              "all_supported": true,
+              "include_global_resource_types": null,
+              "resource_types": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_config_configuration_recorder_status.recorder",
+            "type": "aws_config_configuration_recorder_status",
+            "relation": "configures",
+            "via": [
+              "name"
+            ],
+            "resource": {
+              "after": {
+                "name": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "is_enabled": true
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.name: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.name",
+        "reason": "known_after_deploy"
+      },
       "when": null
     }
   }

@@ -376,8 +376,7 @@ def check_admission() -> None:
             record,
             statement,
             expectations_of(case["expectations"]),
-            iltero=trust_sets[case["trust_set"]],
-            operator=None,
+            keys=trust_sets[case["trust_set"]],
             signature_check=verify_es256,
         )
         shown = {field: getattr(decision, field) for field in fields}

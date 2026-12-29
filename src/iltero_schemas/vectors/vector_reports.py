@@ -1,25 +1,24 @@
 """The verification reports of the conformance vectors: what ``verifier.verification_report`` gives a record of the
 vectors, read with its kept files and, when a source names one, a run statement.
 
-A source names its record as ``{"vector": "<change type>/<record>.json"}``, a record of ``vectors/records``;
-``{"case": "<name>"}``, the record of a ``records_valid`` case of the source's change type; or
-``{"run_statement_case": "<change type>/<name>"}``, the record of a case of ``run_statements_valid`` or
-``run_statements_invalid``, read with that case's statement, trust set and paths before packaging. A source whose
-record is a vector may name its statement as ``"run_statement": {"vector": "<change type>/<record>.json"}``, the
-statement of ``vectors/run_statements`` of that record, or ``"operator_trust_file": true``, for a reader also given the
-sample operator's trust file ``signing_keys/operator.json``, whose trust set is then the keys of
-``signing_keys/development.json`` and that file. A source that names ``"without_evaluation_files": true`` is read
-without the files of the evaluations of its runtime check, which were not given; ``"without_resolution_files": true``
-does the same for the files of its resolutions. A source that names ``"other_records"`` gives the report the other
-records of its unit, each a ``unit_record_cases.written_record`` spec; ``"every_accepted_record_required": true``
-makes the report require every record its run statement accepts for the unit (every source names it, true or
-false), ``"records_given_with_a_wrong_file"`` lists, as ``written_record`` specs, the accepted records the reader was
-given another file for, and ``"records_not_read"`` those it left unread because it compares at most
-``MAX_UNIT_RECORDS`` other records. Every report is written at
-``REPORT_VERIFIED_AT`` by version ``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors'
-development keys (``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
-``signing_keys/development.json`` alone, the trust data the vector records name: the run statement keys are kept in a
-file of their own so that signing the statements again never changes the records.
+A source names its record as ``{"vector": "<change type>/<record>.json"}``, a record of ``vectors/records``; ``{"case":
+"<name>"}``, the record of a ``records_valid`` case of the source's change type; or ``{"run_statement_case": "<change
+type>/<name>"}``, the record of a case of ``run_statements_valid`` or ``run_statements_invalid``, read with that case's
+statement, trust set and paths before packaging. A source whose record is a vector may name its statement as
+``"run_statement": {"vector": "<change type>/<record>.json"}``, the statement of ``vectors/run_statements`` of that
+record, or ``"signing_keys_file_issued_later": true``, for a reader that holds
+``signing_keys/development_issued_later.json``, a later issue of the file the record's stages used. A source that names
+``"without_evaluation_files": true`` is read without the files of the evaluations of its runtime check, which were not
+given; ``"without_resolution_files": true`` does the same for the files of its resolutions. A source that names
+``"other_records"`` gives the report the other records of its unit, each a ``unit_record_cases.written_record`` spec;
+``"every_accepted_record_required": true`` makes the report require every record its run statement accepts for the unit
+(every source names it, true or false), ``"records_given_with_a_wrong_file"`` lists, as ``written_record`` specs, the
+accepted records the reader was given another file for, and ``"records_not_read"`` those it left unread because it
+compares at most ``MAX_UNIT_RECORDS`` other records. Every report is written at ``REPORT_VERIFIED_AT`` by version
+``REPORT_VERIFIER_VERSION`` of the verifier. The signing keys file the reader
+holds is ``signing_keys/development.json``, or the trust set of a run statement case, which may list a second server's
+keys beside it, as no real file does (``vector_reader_signing_keys_file``). A source that names
+``"no_signing_keys_file": true`` is read by a reader that was given none.
 """
 
 from __future__ import annotations
@@ -29,13 +28,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSAL_PLACES
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS, SCANNER_RESULTS_REFUSALS
-from iltero_schemas.trust.keys import SigningKey, TrustFile, read_trust_file
-from iltero_schemas.trust.operator import OperatorSigningKeys, parse_operator_signing_keys
+from iltero_schemas.trust.keys import SigningKey, SigningKeysFile, read_signing_keys_file
 from iltero_schemas.trust.signature_check import SignatureCheck
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.paths import VECTORS
@@ -44,10 +43,10 @@ from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.run_statement_case_files import run_statement_case_paths
 from iltero_schemas.vectors.unit_record_cases import written_record
 from iltero_schemas.vectors.vector_reports_approval_authorship import APPROVAL_AUTHORSHIP_REPORT_VECTORS
+from iltero_schemas.vectors.vector_reports_policy_results import POLICY_RESULTS_REPORT_VECTORS
 from iltero_schemas.vectors.vector_reports_unit_records import OTHER_PROJECT_DIRECTORY, UNIT_RECORDS_REPORT_VECTORS
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
-from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
-from iltero_schemas.vectors.vector_signing_keys import VECTOR_SIGNING_KEYS_FILE
+from iltero_schemas.vectors.vector_signing_keys import LATER_VECTOR_SIGNING_KEYS_FILE, VECTOR_SIGNING_KEYS_FILE
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from iltero_schemas.verifier.report import verification_report
 from iltero_schemas.verifier.unit_records import record_digest_of
@@ -60,7 +59,7 @@ __all__ = [
     "ReportSource",
     "report_source",
     "run_statement_case",
-    "vector_reader_trust_file",
+    "vector_reader_signing_keys_file",
     "vector_report",
 ]
 
@@ -113,9 +112,22 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "every_accepted_record_required": False,
         "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"},
     },
+    "iac/verification_report_run_statement_naming_a_key_not_held.json": {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_signed_with_a_key_not_trusted"},
+    },
     "iac/verification_report_reissued_run_statement.json": {
         "every_accepted_record_required": False,
         "record": {"run_statement_case": "iac/statement_reissued_after_its_key_was_revoked"},
+    },
+    "iac/verification_report_record_whose_assertion_bundle_key_was_revoked.json": {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_of_a_record_whose_assertion_bundle_key_was_revoked"},
+    },
+    "iac/verification_report_record_whose_assertion_bundle_key_was_revoked_failing_the_readers_checks_too.json": {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_of_a_record_whose_assertion_bundle_key_was_revoked"},
+        "readers_checks_fail": True,
     },
     "iac/verification_report_record_the_server_refused.json": {
         "every_accepted_record_required": False,
@@ -154,30 +166,6 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_run_statement_of_a_run_closed_after_its_pipeline_succeeded.json": {
         "every_accepted_record_required": False,
         "record": {"run_statement_case": "iac/statement_of_a_run_the_server_closed_after_its_pipeline_succeeded"},
-    },
-    "iac/verification_report_run_statement_saying_the_server_could_not_evaluate.json": {
-        "every_accepted_record_required": False,
-        "record": {"run_statement_case": "iac/statement_saying_the_server_could_not_evaluate"},
-    },
-    "iac/verification_report_run_statement_saying_the_record_holds_nothing_to_decide_again.json": {
-        "every_accepted_record_required": False,
-        "record": {
-            "run_statement_case": "iac/statement_saying_a_record_holds_nothing_to_decide_again_that_holds_something"
-        },
-    },
-    "iac/verification_report_run_statement_saying_the_server_did_not_decide_again.json": {
-        "every_accepted_record_required": False,
-        "record": {"run_statement_case": "iac/statement_saying_the_server_did_not_decide_again"},
-    },
-    "iac/verification_report_runtime_check_statement_not_deciding_again_a_record_that_holds_none.json": {
-        "every_accepted_record_required": False,
-        "record": {
-            "run_statement_case": "iac/statement_saying_the_server_did_not_decide_again_a_record_that_holds_none"
-        },
-    },
-    "iac/verification_report_runtime_check_statement_saying_the_server_decided_again_a_record_that_holds_none.json": {
-        "every_accepted_record_required": False,
-        "record": {"run_statement_case": "iac/statement_saying_the_server_decided_again_a_record_that_holds_none"},
     },
     "iac/verification_report_record_listed_as_an_earlier_copy_reads_its_own_entry.json": {
         "every_accepted_record_required": False,
@@ -344,6 +332,15 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "every_accepted_record_required": False,
         "record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"},
     },
+    **{
+        f"image/verification_report_{activity.removeprefix('image_')}_record_refused_for_{reason}.json": {
+            "every_accepted_record_required": False,
+            "record": {"run_statement_case": f"image/statement_listing_the_{activity}_record_as_refused_for_{reason}"},
+        }
+        for activity, (_, reasons) in SCANNER_RESULTS_REFUSAL_PLACES.items()
+        if activity != IAC_CHANGE_ACTIVITY
+        for reason in sorted(reasons)
+    },
     "image/verification_report_tracked_run_build_with_its_run_statement.json": {
         "every_accepted_record_required": False,
         "record": {"vector": "image/tracked_run_build.json"},
@@ -374,6 +371,7 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "run_statement": {"vector": "image/tracked_run_external_scan.json"},
     },
     **APPROVAL_AUTHORSHIP_REPORT_VECTORS,
+    **POLICY_RESULTS_REPORT_VECTORS,
     **UNIT_RECORDS_REPORT_VECTORS,
 }
 
@@ -382,28 +380,25 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
 class ReportSource:
     """What a report of the vectors is written from: the record, the files it kept as a reader gives them, its paths
     before packaging (None for a record not packaged), the statement's envelope (None when none is given) and the
-    reader's trust set: Iltero's keys, and the operator's trust file when the reader is given one."""
+    reader's signing keys file (None when it was given none)."""
 
     record: CAR
     files: KeptFiles
     unpackaged_paths: Mapping[str, str] | None
     statement: bytes | None
-    iltero: TrustFile
-    operator: OperatorSigningKeys | None
+    signing_keys_file: SigningKeysFile | None
     other_records: tuple[CAR, ...]
     every_accepted_record_required: bool
     records_given_with_a_wrong_file: tuple[str, ...]
     records_not_read: tuple[str, ...]
 
 
-def vector_reader_trust_file(keys: Mapping[str, SigningKey]) -> TrustFile:
-    """The trust file a reader of the vectors holds as Iltero's: ``keys`` (the keys of
-    ``signing_keys/development.json``, with the run statement keys of ``signing_keys/run_statements.json`` for a
-    reader of a statement) and the digest of ``signing_keys/development.json``, the trust data every vector record's
-    stages name. The run statement keys are
-    kept in a file of their own so that signing the statements again never changes the records; a real reader's file
-    is one file (``trust.read_trust_file``)."""
-    return TrustFile(keys, digest(VECTOR_SIGNING_KEYS_FILE.read_bytes()))
+def vector_reader_signing_keys_file(keys: Mapping[str, SigningKey] | None = None) -> SigningKeysFile:
+    """The signing keys file a reader of the vectors holds: ``signing_keys/development.json``, the one every vector
+    record's stages name. With ``keys``, the trust set of a run statement case, that file as if it listed them: they may
+    be another server's too, which ``trust.read_signing_keys_file`` never gives."""
+    file = read_signing_keys_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
+    return file if keys is None else replace(file, keys=keys)
 
 
 def run_statement_case(path: str) -> dict[str, Any]:
@@ -428,7 +423,7 @@ def _statement_case_source(path: str, unit_records: Mapping[str, Any]) -> Report
     envelope = json.dumps(case["envelope"]).encode("utf-8")
     trust = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)[case["trust_set"]]
     return ReportSource(
-        record, files, case.get("unpackaged_paths"), envelope, vector_reader_trust_file(trust), None, **unit_records
+        record, files, case.get("unpackaged_paths"), envelope, vector_reader_signing_keys_file(trust), **unit_records
     )
 
 
@@ -467,27 +462,24 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
     record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
-    if source.get("operator_trust_file"):
-        operator = parse_operator_signing_keys((VECTORS / "signing_keys" / "operator.json").read_bytes())
-        development = read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
-        return ReportSource(record, files, None, statement, development, operator, **unit_records)
-    return ReportSource(
-        record, files, None, statement, vector_reader_trust_file(run_statement_vector_keys()), None, **unit_records
-    )
+    if source.get("signing_keys_file_issued_later"):
+        later = read_signing_keys_file(LATER_VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
+        return ReportSource(record, files, None, statement, later, **unit_records)
+    reader_file = None if source.get("no_signing_keys_file") else vector_reader_signing_keys_file()
+    return ReportSource(record, files, None, statement, reader_file, **unit_records)
 
 
 def vector_report(change_type: str, source: Mapping[str, Any], signature_check: SignatureCheck) -> VerificationReport:
     """The verification report of ``source``, a source of ``change_type``, checking signatures with
-    ``signature_check``; the reader's own checks of the vector records hold."""
+    ``signature_check``; the reader's own checks of the record hold unless the source says they fail."""
     given = report_source(change_type, source)
     return verification_report(
         given.record,
         given.files,
-        reader_checks_hold=True,
+        reader_checks_hold=not source.get("readers_checks_fail", False),
         unpackaged_paths=given.unpackaged_paths,
         statement=given.statement,
-        iltero=given.iltero,
-        operator=given.operator,
+        signing_keys_file=given.signing_keys_file,
         other_records=given.other_records,
         every_accepted_record_required=given.every_accepted_record_required,
         records_given_with_a_wrong_file=given.records_given_with_a_wrong_file,

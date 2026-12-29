@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:0dc5a6c3dc7aa9e9bdeb353ddf06ed7737da1bc39e13cff970e78ad4d44605d3"
+assertion_source_digest := "sha256:1e0f5d9dc3996c8a710d6b4934ff9517702d32fa8f7d19a51ed7b0daf04378d2"
 
 _has_when := false
 
 _guard := _true
 
-_check := {"status": "unknown", "unknown": {"path": "assert", "reason": "observed_by_scanners"}, "predicates": []}
+_check := predicate("equal", lookup("resource.after.is_multi_region_trail"), literal(true))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

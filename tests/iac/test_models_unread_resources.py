@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.identity_resolution import AppliedDocument, index_applied_documents
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
@@ -42,7 +43,7 @@ def _served(*documents: tuple[str, dict[str, Any]], bound_at: str = "2026-12-03T
         )
         for unit, each in documents
     ]
-    return served, index_applied_documents(served)
+    return served, index_applied_documents(served, SHIPPED_CATEGORY_TABLE)
 
 
 def _unread(read_at: str | None, named: set[tuple[str, str, str]] | None = None, **changes: Any) -> UnreadResources:
@@ -129,7 +130,9 @@ def _unread_withholding(address: str) -> UnreadResources:
         }
     )
     served = [AppliedDocument(entry, ResourceIdentities.model_validate(document))]
-    return unread_resources(served[0], index_applied_documents(served), set(), READ_AT, [TARGET])
+    return unread_resources(
+        served[0], index_applied_documents(served, SHIPPED_CATEGORY_TABLE), set(), READ_AT, [TARGET]
+    )
 
 
 def test_a_withheld_resource_of_a_selected_type_is_counted_in_its_own_gap() -> None:

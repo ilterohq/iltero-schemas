@@ -37,6 +37,7 @@ from large_runtime_documents import (
 )
 
 from iltero_schemas.canonical import CANONICALIZATION, canonical_bytes, digest, digest_of, required_assertion_digest
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE
 from iltero_schemas.models.common.assertion import Stage, TargetKind
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources
@@ -298,7 +299,7 @@ def generate(shape: Shape, folder: Path) -> dict[str, Any]:
                         AppliedIdentities.model_validate(entry), ResourceIdentities.model_validate(json.loads(data))
                     )
                 )
-    index = index_applied_documents(documents)
+    index = index_applied_documents(documents, SHIPPED_CATEGORY_TABLE)
     read_at = reading.read_at
     # The resources the reading names that resolve to no unit: every resource of a local run, and those beyond the
     # unit's.

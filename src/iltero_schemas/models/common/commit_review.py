@@ -127,12 +127,12 @@ NotReviewedReason = Literal[
 
 class ReviewStartingPoint(StrictModel):
     """The commit an administrator recorded as the review starting point: who set it, when, and why. ``set_by`` is the
-    Iltero user who set it, by their Iltero user id in the organization."""
+    Iltero user who set it, by their user id in the organization."""
 
     commit: Commit
     """The commit an administrator recorded as the review starting point; commits before it are not checked."""
     set_by: IlteroUser
-    """The Iltero user who set the starting point, by their Iltero user id in the organization."""
+    """The Iltero user who set the starting point, by their user id in the organization."""
     set_at: Timestamp
     """When the administrator set the review starting point."""
     reason: Text

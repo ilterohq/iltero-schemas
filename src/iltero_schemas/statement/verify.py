@@ -1,26 +1,26 @@
 """Verifying a run statement: its envelope, its key, its signature and its payload.
 
-``verify_run_statement`` reads the envelope strictly, takes the key its signature names from the trust set, for the
-``run_statement`` purpose only, refuses a revoked key (a retired key still verifies what it signed), verifies the
-signature with the reader's ``SignatureCheck``, and only then reads the payload: a run statement, read strictly, whose
-bytes are exactly its canonical JSON (RFC 8785), so no two readers read different content, naming as the server that
-opened the run the server the key belongs to, and a run that ended while the key was valid: no earlier than its status
-began and, for a retired key, no later than it was retired (a signature carries no trusted time, so this is a check of
-consistency only).
+``verify_run_statement`` reads the envelope strictly, takes the key its signature names from the trust set, refuses a
+revoked key (a retired key still verifies what it signed), verifies the signature with the reader's ``SignatureCheck``,
+and only then reads the payload: a run statement, read strictly, whose bytes are exactly its canonical JSON (RFC 8785),
+so no two readers read different content, naming as the server that opened the run the server the key belongs to, and a
+run that ended while the key was valid: no earlier than its status began and, for a retired key, no later than it was
+retired (a signature carries no trusted time, so this is a check of consistency only).
 
 A re-issued statement (one that names the statement it ``replaces``) is checked against the time the server says it
 re-issued it, ``reissued_at``, in place of the run's end: no earlier than the run ended, and while its key was valid. It
-is accepted only when the key of the statement it replaces is another key of the trust set, of the run statement
-purpose and of the same server, neither retired nor revoked before the run ended, and revoked no later than the
-re-issue. A later key may then sign for an earlier run. Whether a re-issue holds what the statement it replaces held is
-``reissue.reissue_differences``; whether the statement is the one of a given record is ``differences.compare_record``.
+is accepted only when the key of the statement it replaces is another key of the trust set, of the same server, neither
+retired nor revoked before the run ended, and revoked no later than the re-issue. A later key may then sign for an
+earlier run. Whether a re-issue holds what the statement it replaces held is ``reissue.reissue_differences``; whether
+the statement is the one of a given record is ``differences.compare_record``.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Final, Generic, TypeVar, cast
+from typing import Final
 
 from pydantic import ValidationError
 
@@ -36,7 +36,6 @@ from iltero_schemas.statement.reasons import (
     KEY_NOT_TRUSTED,
     KEY_NOT_VALID_AT_THE_REISSUE,
     KEY_NOT_VALID_AT_THE_RUN_END,
-    KEY_OF_ANOTHER_PURPOSE,
     KEY_OF_ANOTHER_SERVER,
     KEY_REVOKED,
     PAYLOAD_NOT_A_RUN_STATEMENT,
@@ -46,28 +45,26 @@ from iltero_schemas.statement.reasons import (
     RunStatementError,
 )
 from iltero_schemas.trust import (
+    KEY_ID_PATTERN,
     KeyNotHeldError,
-    KeyOfAnotherPurposeError,
     SignatureCheck,
     SigningKey,
-    key_of_purpose,
+    held_key,
     key_valid_at,
 )
 
-__all__ = ["Key", "VerifiedRunStatement", "read_run_statement", "verify_run_statement"]
-
-Key = TypeVar("Key", bound=SigningKey)
+__all__ = ["VerifiedRunStatement", "read_run_statement", "verify_run_statement"]
 
 
 @dataclass(frozen=True)
-class VerifiedRunStatement(Generic[Key]):
+class VerifiedRunStatement:
     """A run statement whose signature verified: the statement, its payload bytes, its digest (the sha256 digest of
     the payload), and the key of the trust set that signed it."""
 
     statement: RunStatement
     payload: bytes
     digest: str
-    key: Key
+    key: SigningKey
 
 
 def read_run_statement(payload: bytes) -> RunStatement:
@@ -89,21 +86,22 @@ def read_run_statement(payload: bytes) -> RunStatement:
 
 
 def verify_run_statement(
-    data: bytes, keys: Mapping[str, Key], signature_check: SignatureCheck
-) -> VerifiedRunStatement[Key]:
-    """The run statement in the envelope ``data``, verified against the trust set ``keys`` (``SIGNING_KEYS``, or
-    ``trust.trusted_keys`` with an operator's file) with ``signature_check``.
+    data: bytes, keys: Mapping[str, SigningKey], signature_check: SignatureCheck
+) -> VerifiedRunStatement:
+    """The run statement in the envelope ``data``, verified against the trust set ``keys`` (the keys of a
+    ``trust.SigningKeysFile``) with ``signature_check``.
 
     Raises ``RunStatementError`` with the reason code of the first rule that fails.
     """
     envelope = read_envelope(data)
     try:
-        key = cast(Key, key_of_purpose(keys, envelope.key_id, "run_statement"))
+        key = held_key(keys, envelope.key_id)
     except KeyNotHeldError:
-        raise RunStatementError(KEY_NOT_TRUSTED, "the run statement's key is not one the trust set holds") from None
-    except KeyOfAnotherPurposeError:
+        named = f" ({envelope.key_id})" if re.fullmatch(KEY_ID_PATTERN, envelope.key_id) else ""
         raise RunStatementError(
-            KEY_OF_ANOTHER_PURPOSE, "the run statement's key is trusted for another purpose than run statements"
+            KEY_NOT_TRUSTED,
+            f"the run statement's signature was not checked: the signing keys file given does not list the key "
+            f"it names{named}, or no such file was given",
         ) from None
     if not key.can_verify:
         raise RunStatementError(
@@ -135,7 +133,6 @@ def verify_run_statement(
 _SENTENCES: Final = ReplacedKeySentences(
     signed_with_the_replaced_key="the re-issued run statement is signed with the key of the statement it replaces",
     not_trusted="the key of the run statement it replaces is not one the trust set holds",
-    of_another_purpose="the key of the run statement it replaces is trusted for another purpose than run statements",
     of_another_server="the key of the run statement it replaces belongs to another server",
     not_revoked="the key of the run statement it replaces is not revoked, so that statement still stands",
     retired_too_early="the key of the run statement it replaces was retired or revoked before the run ended",
@@ -168,7 +165,6 @@ def _check_reissue(
         replaced_key_id=replaces.key_id,
         key=key,
         keys=keys,
-        purpose="run_statement",
         must_have_signed_until=ended_at,
         issued_at=reissued_at,
         retired_code=REPLACED_KEY_RETIRED_BEFORE_THE_RUN_ENDED,

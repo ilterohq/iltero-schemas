@@ -8,7 +8,8 @@ from typing import Any
 
 from run_statement_vector_builders import DEPLOYED, OTHER_DIGEST, Case, Signer, differs, payload_of, sets
 
-from iltero_schemas.vectors.vector_run_statements import OPERATOR_RUN_STATEMENT_KEY_ID, OPERATOR_SERVER
+from iltero_schemas.vectors.vector_run_statements import OPERATOR_SERVER
+from iltero_schemas.vectors.vector_signing_keys import OPERATOR_KEY_ID
 
 PRE_DEPLOY = "/units/0/stages/1"
 
@@ -69,9 +70,7 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
         (
             "statement_signed_by_another_server_over_a_record_whose_bundle_is_the_development_servers",
             deployed,
-            operator.envelope(
-                payload_of(deployed, sets({"/run/server": OPERATOR_SERVER})), key_id=OPERATOR_RUN_STATEMENT_KEY_ID
-            ),
+            operator.envelope(payload_of(deployed, sets({"/run/server": OPERATOR_SERVER})), key_id=OPERATOR_KEY_ID),
             "development",
             differs("bundle_of_another_server", "bundle_of_another_server", "bundle_of_another_server"),
         ),
@@ -84,10 +83,10 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
         ),
         (
             "statement_whose_ci_job_ran_in_another_repository",
-            {**deployed, "record_set": {"/subject/source/repository": {"name": "example/another"}}},
-            None,
+            deployed,
+            signed(sets({f"/units/0/stages/{index}/ci_job/repository": "example/another" for index in range(3)})),
             "development",
-            differs("ci_job_differs", "ci_job_differs", "ci_job_differs"),
+            differs("ci_job_differs", "ci_job_differs", "verified_source_differs", "ci_job_differs"),
         ),
         (
             "statement_whose_pre_deploy_ci_job_ran_from_another_definition_than_its_inputs_name",

@@ -1,5 +1,5 @@
-"""The key of the statement a re-issue replaces holds only when it is another, revoked key of the same server and
-purpose that signed in time, and each refusal is the sentence and code its caller gives."""
+"""The key of the statement a re-issue replaces holds only when it is another, revoked key of the same server
+that signed in time, and each refusal is the sentence and code its caller gives."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from iltero_schemas.signing.replaced_key import (
     REISSUED_BY_THE_REPLACED_KEY,
     REPLACED_KEY_NOT_REVOKED,
     REPLACED_KEY_NOT_TRUSTED,
-    REPLACED_KEY_OF_ANOTHER_PURPOSE,
     REPLACED_KEY_OF_ANOTHER_SERVER,
     ReplacedKeySentences,
     check_replaced_key,
@@ -26,7 +25,6 @@ RETIRED_TOO_EARLY = "retired_too_early_code"
 SENTENCES = ReplacedKeySentences(
     signed_with_the_replaced_key="signed with the replaced key",
     not_trusted="not trusted",
-    of_another_purpose="of another purpose",
     of_another_server="of another server",
     not_revoked="not revoked",
     retired_too_early="retired too early",
@@ -34,13 +32,13 @@ SENTENCES = ReplacedKeySentences(
 )
 OLD, NEW = Signer(), Signer()
 REVOKED = dataclasses.replace(
-    OLD.key(key_id="old", purpose="run_list"),
+    OLD.key(key_id="old"),
     status="revoked",
     retired_at="2026-11-26T00:00:00Z",
     revoked_at="2026-11-27T00:00:00Z",
     revocation_reason="key_compromised",
 )
-SUCCESSOR = dataclasses.replace(NEW.key(key_id="new", purpose="run_list"), valid_from="2026-11-26T00:00:00Z")
+SUCCESSOR = dataclasses.replace(NEW.key(key_id="new"), valid_from="2026-11-26T00:00:00Z")
 KEYS: dict[str, SigningKey] = {"old": REVOKED, "new": SUCCESSOR}
 SIGNED_UNTIL = "2026-11-01T00:00:00Z"
 ISSUED_AT = "2026-11-27T12:00:00Z"
@@ -60,7 +58,6 @@ def _check(
         replaced_key_id=replaced,
         key=SUCCESSOR,
         keys=KEYS if keys is None else keys,
-        purpose="run_list",
         must_have_signed_until=until,
         issued_at=issued_at,
         retired_code=RETIRED_TOO_EARLY,
@@ -75,7 +72,7 @@ def _refusal(**given: object) -> tuple[str, str]:
     return refused.value.reason, str(refused.value)
 
 
-def test_a_revoked_key_of_the_same_server_and_purpose_that_signed_in_time_holds() -> None:
+def test_a_revoked_key_of_the_same_server_that_signed_in_time_holds() -> None:
     _check()
 
 
@@ -85,11 +82,6 @@ def test_the_key_that_signs_the_reissue_cannot_be_the_one_it_replaces() -> None:
 
 def test_a_replaced_key_the_trust_set_does_not_hold_is_refused() -> None:
     assert _refusal(replaced="other") == (REPLACED_KEY_NOT_TRUSTED, "not trusted")
-
-
-def test_a_replaced_key_of_another_purpose_is_refused() -> None:
-    keys = {**KEYS, "old": dataclasses.replace(REVOKED, purpose="run_statement")}
-    assert _refusal(keys=keys) == (REPLACED_KEY_OF_ANOTHER_PURPOSE, "of another purpose")
 
 
 def test_a_replaced_key_of_another_server_is_refused() -> None:

@@ -56,6 +56,7 @@ def _plans(name: str) -> KeptFiles:
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings={},
         image_indexes={},
         evaluation_files={},
         resolution_files={},

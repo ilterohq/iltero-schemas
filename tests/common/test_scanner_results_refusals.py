@@ -1,5 +1,5 @@
 """Why a server refuses a record whose scanner results it could not count: one reason for each record, the first that
-applies, and only for a record of an ``iac_change`` run at the stage whose kept files the server checks. What an
+applies, and only for the activities, stages and reasons of ``SCANNER_RESULTS_REFUSAL_PLACES``. What an
 accepted record says of the counting of its scanner results."""
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from iltero_schemas.models.common.accepted_record import ScannerResultsCounted
 from iltero_schemas.models.common.evaluation_batches import scanner_results_when_counted
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.scanner_reports_order import SCANNER_REPORTS_RESULT_ORDER
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSAL_PLACES
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from iltero_schemas.statement.reasons import (
     KEPT_FILE_DIFFERS_FROM_THE_RECORD,
@@ -33,6 +34,8 @@ from tests.server_runs import verify_es256
 from tests.statements import DEPLOYED, record_of, statement_document, statement_parts
 
 IMAGE_BUILD = "image/tracked_run_build.json"
+IMAGE_DEPLOY = "image/tracked_run_deploy_rolled_out.json"
+EXTERNAL_SCAN = "image/tracked_run_external_scan.json"
 SCANNED_RECORD = "iac/tracked_run_scanned_with_the_served_mapping.json"
 OTHER = "sha256:" + "0" * 63 + "1"
 SCANNED = "iac/statement_listing_the_scanned_record_as_refused_for_"
@@ -99,9 +102,54 @@ def _refused(reason: str, stage: str = "plan", unit: str | None = "root") -> Any
     return lambda predicate: predicate["gaps"].update(refused_records=[_refusal(reason, stage, unit)])
 
 
-def test_a_run_that_is_not_an_iac_change_never_refuses_a_record_for_its_scanner_results() -> None:
+def _image_refusal(activity: str, reason: str) -> dict[str, Any]:
+    name = f"image/statement_listing_the_{activity}_record_as_refused_for_{reason}"
+    return {"every_accepted_record_required": False, "record": {"run_statement_case": name}}
+
+
+def test_the_places_name_one_stage_and_the_reasons_of_each_activity_whose_kept_files_the_server_checks() -> None:
+    assert SCANNER_RESULTS_REFUSAL_PLACES == {
+        "iac_change": ("plan", SCANNER_RESULTS_REFUSALS),
+        "image_build": (
+            "plan",
+            {KEPT_FILE_DIFFERS_FROM_THE_RECORD, KEPT_FILE_HOLDS_A_HIDDEN_VALUE, KEPT_FILE_MISSING_OR_UNREADABLE},
+        ),
+        "image_deploy": ("pre_deploy", {SERVER_COULD_NOT_CHECK_KEPT_FILES}),
+    }
+
+
+@pytest.mark.parametrize(
+    ("activity", "reason"),
+    [
+        (activity, reason)
+        for activity in ("image_build", "image_deploy")
+        for reason in sorted(SCANNER_RESULTS_REFUSAL_PLACES[activity][1])
+    ],
+)
+def test_an_image_record_the_statement_lists_as_refused_fails_its_scanner_reports_with_the_reason(
+    activity: str, reason: str
+) -> None:
+    report = vector_report("image", _image_refusal(activity, reason), verify_es256)
+    held = report.properties.scanner_reports
+    assert (held.state, held.reason) == ("failed", reason)
+    assert report.trust_level.reason == "refused_by_server"
+
+
+@pytest.mark.parametrize(
+    ("name", "stage"),
+    [(IMAGE_BUILD, "plan"), (IMAGE_DEPLOY, "pre_deploy")],
+    ids=["build", "deploy"],
+)
+def test_an_image_run_refuses_a_record_for_no_other_reason_of_its_kept_files(name: str, stage: str) -> None:
+    activity = statement_parts(name)[1]["run"]["activity"]
+    for reason in SCANNER_RESULTS_REFUSALS - SCANNER_RESULTS_REFUSAL_PLACES[activity][1]:
+        with pytest.raises(ValidationError, match=f"never refused for the reason {reason}"):
+            _read(name, _refused(reason, stage, unit=None))
+
+
+def test_an_external_scan_run_never_refuses_a_record_for_its_kept_files() -> None:
     with pytest.raises(ValidationError, match="never refused for its scanner results"):
-        _read(IMAGE_BUILD, _refused(SCANNER_RESULTS_DIFFER_FROM_THE_SERVER, unit=None))
+        _read(EXTERNAL_SCAN, _refused(KEPT_FILE_MISSING_OR_UNREADABLE, unit=None))
 
 
 def test_an_iac_change_run_refuses_a_record_for_its_scanner_results_at_the_plan_stage() -> None:
@@ -110,7 +158,7 @@ def test_an_iac_change_run_refuses_a_record_for_its_scanner_results_at_the_plan_
 
 
 @pytest.mark.parametrize("stage", ["pre_deploy", "post_deploy", "post_verify", "runtime"])
-def test_a_record_is_refused_for_its_scanner_results_at_no_stage_but_plan(stage: str) -> None:
+def test_a_record_of_an_iac_change_is_refused_for_its_scanner_results_at_no_stage_but_plan(stage: str) -> None:
     with pytest.raises(ValidationError, match="at the plan stage only"):
         _read(DEPLOYED, _refused(SCANNER_RESULTS_DIFFER_FROM_THE_SERVER, stage))
 

@@ -51,7 +51,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_db_instance",
-        "kind": "rds_instance"
+        "category": "rds_instance"
       },
       {
         "action": "create",
@@ -59,7 +59,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_access_key",
-        "kind": "iam_access_key"
+        "category": "iam_access_key"
       },
       {
         "action": "create",
@@ -67,7 +67,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_access_key",
-        "kind": "iam_access_key"
+        "category": "iam_access_key"
       },
       {
         "action": "create",
@@ -75,7 +75,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_user",
-        "kind": "iam_user"
+        "category": "iam_user"
       },
       {
         "action": "create",
@@ -83,7 +83,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_user",
-        "kind": "iam_user"
+        "category": "iam_user"
       },
       {
         "action": "create",
@@ -91,9 +91,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_instance",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -102,7 +102,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_kms_key",
-        "kind": "kms_key"
+        "category": "kms_key"
       },
       {
         "action": "create",
@@ -110,7 +110,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_s3_bucket",
-        "kind": "s3_bucket"
+        "category": "s3_bucket"
       },
       {
         "action": "create",
@@ -118,10 +118,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_s3_bucket_public_access_block",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "public_access_setting"
       },
       {
         "action": "create",
@@ -129,7 +126,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_security_group",
-        "kind": "security_group"
+        "category": "security_group"
       },
       {
         "action": "create",
@@ -137,9 +134,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_ssm_parameter",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -148,9 +145,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_subnet",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -159,9 +156,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_subnet",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -170,9 +167,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_vpc",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -181,9 +178,9 @@
         "module": "module.notify[\"primary\"]",
         "provider": "aws",
         "type": "aws_sns_topic",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -192,10 +189,7 @@
         "module": "module.notify[\"primary\"]",
         "provider": "aws",
         "type": "aws_sns_topic_policy",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "resource_policy"
       },
       {
         "action": "create",
@@ -203,9 +197,9 @@
         "module": "module.notify[\"secondary\"]",
         "provider": "aws",
         "type": "aws_sns_topic",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -214,10 +208,7 @@
         "module": "module.notify[\"secondary\"]",
         "provider": "aws",
         "type": "aws_sns_topic_policy",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "resource_policy"
       },
       {
         "action": "create",
@@ -225,9 +216,9 @@
         "module": "module.notify[\"primary\"].module.dlq",
         "provider": "aws",
         "type": "aws_sqs_queue",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -236,9 +227,9 @@
         "module": "module.notify[\"secondary\"].module.dlq",
         "provider": "aws",
         "type": "aws_sqs_queue",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       }
     ],
@@ -259,7 +250,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_db_instance",
-        "kind": "rds_instance"
+        "category": "rds_instance"
       },
       {
         "action": "create",
@@ -267,7 +258,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_access_key",
-        "kind": "iam_access_key"
+        "category": "iam_access_key"
       },
       {
         "action": "create",
@@ -275,7 +266,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_access_key",
-        "kind": "iam_access_key"
+        "category": "iam_access_key"
       },
       {
         "action": "create",
@@ -283,7 +274,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_user",
-        "kind": "iam_user"
+        "category": "iam_user"
       },
       {
         "action": "create",
@@ -291,7 +282,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_iam_user",
-        "kind": "iam_user"
+        "category": "iam_user"
       },
       {
         "action": "create",
@@ -299,9 +290,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_instance",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -310,7 +301,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_kms_key",
-        "kind": "kms_key"
+        "category": "kms_key"
       },
       {
         "action": "create",
@@ -318,7 +309,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_s3_bucket",
-        "kind": "s3_bucket"
+        "category": "s3_bucket"
       },
       {
         "action": "create",
@@ -326,10 +317,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_s3_bucket_public_access_block",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "public_access_setting"
       },
       {
         "action": "create",
@@ -337,7 +325,7 @@
         "module": null,
         "provider": "aws",
         "type": "aws_security_group",
-        "kind": "security_group"
+        "category": "security_group"
       },
       {
         "action": "create",
@@ -345,9 +333,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_ssm_parameter",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -356,9 +344,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_subnet",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -367,9 +355,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_subnet",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -378,9 +366,9 @@
         "module": null,
         "provider": "aws",
         "type": "aws_vpc",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -389,9 +377,9 @@
         "module": "module.notify[\"primary\"]",
         "provider": "aws",
         "type": "aws_sns_topic",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -400,10 +388,7 @@
         "module": "module.notify[\"primary\"]",
         "provider": "aws",
         "type": "aws_sns_topic_policy",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "resource_policy"
       },
       {
         "action": "create",
@@ -411,9 +396,9 @@
         "module": "module.notify[\"secondary\"]",
         "provider": "aws",
         "type": "aws_sns_topic",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -422,10 +407,7 @@
         "module": "module.notify[\"secondary\"]",
         "provider": "aws",
         "type": "aws_sns_topic_policy",
-        "kind": {
-          "__unknown": true,
-          "reason": "kind_unmapped"
-        }
+        "category": "resource_policy"
       },
       {
         "action": "create",
@@ -433,9 +415,9 @@
         "module": "module.notify[\"primary\"].module.dlq",
         "provider": "aws",
         "type": "aws_sqs_queue",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       },
       {
@@ -444,15 +426,16 @@
         "module": "module.notify[\"secondary\"].module.dlq",
         "provider": "aws",
         "type": "aws_sqs_queue",
-        "kind": {
+        "category": {
           "__unknown": true,
-          "reason": "kind_unmapped"
+          "reason": "resource_type_not_reviewed"
         }
       }
     ],
     "source_commit": "c84e7a1000000000000000000000000000000000",
     "tool": "terraform",
-    "tool_version": "1.14.0"
+    "tool_version": "1.14.0",
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
   },
   "subject": {
     "kind": "change",

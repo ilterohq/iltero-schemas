@@ -205,7 +205,7 @@ def test_keyed_hash_pattern() -> None:
 
 
 def test_reissue_reason_rebuilt_refused() -> None:
-    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-run-lists", "reason": "rebuilt"}
+    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-server-signing-key", "reason": "rebuilt"}
     with pytest.raises(ValidationError):
         statement(changed(OCTOBER, predicate(replaces=replaces)))
 

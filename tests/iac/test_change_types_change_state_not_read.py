@@ -112,9 +112,10 @@ def test_only_an_evaluation_of_a_record_whose_state_was_not_read_is_unknown_for_
     event["evaluation"].update(status="unknown", status_reason=STATE_REASON)
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     index = document["events"].index(event)
-    assert (f"events.{index}.evaluation.status_reason", "names a state not read the record does not") in [
-        tuple(problem) for problem in integrity_problems(car)
-    ]
+    assert (
+        f"events.{index}.evaluation.status_reason",
+        "says the state after the apply was not read, but the record does not say so",
+    ) in [tuple(problem) for problem in integrity_problems(car)]
 
 
 def test_the_apply_log_is_an_entry_of_the_evidence_register() -> None:
@@ -132,9 +133,10 @@ def test_a_record_whose_state_was_not_read_gives_the_reason_only_at_post_deploy(
     event["evaluation"].update(status="unknown", status_reason=STATE_REASON)
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     index = document["events"].index(event)
-    assert (f"events.{index}.evaluation.status_reason", "names a state not read the record does not") in [
-        tuple(problem) for problem in integrity_problems(car)
-    ]
+    assert (
+        f"events.{index}.evaluation.status_reason",
+        "says the state after the apply was not read, but the record does not say so",
+    ) in [tuple(problem) for problem in integrity_problems(car)]
 
 
 IMAGE_DEPLOY: dict[str, Any] = json.loads(
@@ -160,7 +162,7 @@ def test_a_record_with_no_state_after_an_apply_gives_no_state_not_read_reason() 
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     assert (
         f"events.{len(document['events']) - 1}.evaluation.status_reason",
-        "names a state not read the record does not",
+        "says the state after the apply was not read, but the record does not say so",
     ) in [tuple(problem) for problem in integrity_problems(car)]
 
 

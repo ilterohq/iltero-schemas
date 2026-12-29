@@ -39,14 +39,12 @@ from iltero_schemas.run_list.reasons import (
     RunListProblem,
 )
 from iltero_schemas.run_list.reissue import reissue_differences_between
-from iltero_schemas.run_list.verify import ComparedRunList, Key, VerifiedRunList
+from iltero_schemas.run_list.verify import ComparedRunList, VerifiedRunList
 
 __all__ = ["run_list_chain_problems"]
 
 
-def _one_per_month(
-    lists: Sequence[VerifiedRunList[Key]], problems: list[RunListProblem]
-) -> dict[str, RunListStatement]:
+def _one_per_month(lists: Sequence[VerifiedRunList], problems: list[RunListProblem]) -> dict[str, RunListStatement]:
     """The run lists of the first run list's organization and server, one for each month: the first given, a second of
     other content being a problem."""
     first = lists[0].statement.predicate
@@ -82,9 +80,7 @@ def _one_per_month(
     return by_month
 
 
-def _reissue_problems(
-    lists: Sequence[VerifiedRunList[Key]], compared: Sequence[ComparedRunList[Key]]
-) -> list[RunListProblem]:
+def _reissue_problems(lists: Sequence[VerifiedRunList], compared: Sequence[ComparedRunList]) -> list[RunListProblem]:
     """Each way a re-issued run list differs from the run list it replaces, where the reader holds that run list."""
     replaced = {each.digest: each for each in compared}
     problems = []
@@ -255,7 +251,7 @@ def _listed_run_problems(by_month: Mapping[str, RunListStatement]) -> list[RunLi
 
 
 def run_list_chain_problems(
-    lists: Sequence[VerifiedRunList[Key]], compared: Sequence[ComparedRunList[Key]] = ()
+    lists: Sequence[VerifiedRunList], compared: Sequence[ComparedRunList] = ()
 ) -> list[RunListProblem]:
     """Every way the verified run lists ``lists`` do not agree with each other, in this order: lists of another
     organization or server than the first one's and two lists of one month with different content; how each re-issued

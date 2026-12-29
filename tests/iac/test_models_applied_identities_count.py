@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE
 from iltero_schemas.models.iac import applied_identities
 from iltero_schemas.models.iac.applied_identities import (
     applied_identities_character_count_problem,
@@ -126,7 +127,7 @@ def test_an_index_given_the_types_of_a_count_keeps_those_strings_and_not_copies(
     body["unresolved"] = [{"address": "aws_" + "a" * 40 + ".one", "reason": "no_resolver"}]
     identities = ResourceIdentities.model_validate(body)
     count = applied_identities_count(identities)
-    builder = AppliedIndexBuilder()
+    builder = AppliedIndexBuilder(SHIPPED_CATEGORY_TABLE)
     builder.add(AppliedDocument(entry, identities), unresolved_types=count.unresolved_types)
     (counted,) = count.unresolved_types
     (kept,) = builder.index().unresolved_types

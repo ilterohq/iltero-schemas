@@ -103,11 +103,9 @@ class _Cases:
     def __init__(
         self,
         signer: Signer,
-        run_list_signer: Signer,
-        run_list_key_id: str,
         trust_sets: Mapping[str, Mapping[str, SigningKey]],
     ) -> None:
-        self.signer, self.run_list_signer, self.run_list_key_id = signer, run_list_signer, run_list_key_id
+        self.signer = signer
         self.trust_sets = trust_sets
         self.cases: list[dict[str, Any]] = []
         build = _document(BUILD)
@@ -155,8 +153,7 @@ class _Cases:
             record_bytes,
             statement_bytes,
             expectations_of(case["expectations"]),
-            iltero=self.trust_sets[trust_set],
-            operator=None,
+            keys=self.trust_sets[trust_set],
             signature_check=verify_es256,
         )
         if decision.reason != reason:
@@ -205,13 +202,12 @@ def _strict(assertions: list[str], **changed: Any) -> dict[str, Any]:
 
 def admission_cases(
     signer: Signer,
-    run_list_signer: Signer,
-    run_list_key_id: str,
+    run_list: dict[str, Any],
     trust_sets: Mapping[str, Mapping[str, SigningKey]],
 ) -> list[dict[str, Any]]:
     """Every case of ``admission/image/cases.json``; ``signer`` signs the statements as the development key, and
-    ``run_list_signer`` as the key ``run_list_key_id``, a key of another purpose."""
-    made = _Cases(signer, run_list_signer, run_list_key_id, trust_sets)
+    ``run_list`` is the envelope of a run list signed with the same key."""
+    made = _Cases(signer, trust_sets)
     strict = _strict(made.assertion_digests)
     made.add("admitted_by_the_index_digest", "admitted", expectations=strict)
     made.add(
@@ -236,9 +232,25 @@ def admission_cases(
         trust_set="development_key_revoked",
     )
     made.add(
-        "statement_signed_with_a_run_list_key",
+        "run_list_given_as_the_run_statement",
         "run_statement_not_verified",
-        envelope=run_list_signer.envelope(payload_of({"record": BUILD}), key_id=run_list_key_id),
+        envelope=run_list,
+    )
+    made.add(
+        "build_whose_assertion_bundle_key_the_signing_keys_file_does_not_list",
+        "bundle_signing_key_not_held",
+        trust_set="assertion_bundle_key_not_listed",
+    )
+    made.add(
+        "build_whose_assertion_bundle_was_signed_with_a_revoked_key",
+        "bundle_signing_key_revoked",
+        trust_set="assertion_bundle_key_revoked",
+    )
+    made.add(
+        "the_revoked_key_of_the_assertion_bundle_decides_before_the_server",
+        "bundle_signing_key_revoked",
+        trust_set="assertion_bundle_key_revoked",
+        expectations={**BASE_EXPECTATIONS, "server": "other.example"},
     )
     made.add("build_on_another_server", "another_server", expectations={**BASE_EXPECTATIONS, "server": "other.example"})
     made.add(

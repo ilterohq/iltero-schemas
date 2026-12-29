@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:f16a60ee544d75c4b7d527e78b28da5e373cba65c34f86f363a7b7e98f70e924"
+assertion_source_digest := "sha256:e57a335247852f46237d69f9962583407e4ba5c70a33dd970446fbac168d03a2"
 
 _has_when := false
 
 _guard := _true
 
-_check := predicate("equal", lookup("artifact.build_commit"), lookup("verified_source.commit"))
+_check := predicate("equal", lookup("verified_source.commit"), lookup("artifact.build_commit"))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

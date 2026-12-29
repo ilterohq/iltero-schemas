@@ -14,7 +14,7 @@ import heapq
 from array import array
 from typing import TYPE_CHECKING
 
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
+from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.unread_resources import selects_type
 

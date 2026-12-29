@@ -12,12 +12,17 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-from iltero_schemas.bundle import BundleError, ReadBackBundle, read_signed_bundle, unsigned_bundle
+from iltero_schemas.bundle import (
+    BundleError,
+    ReadBackBundle,
+    read_bundle_contents,
+    read_signed_bundle,
+    unsigned_bundle,
+)
 from iltero_schemas.bundle.build import MANIFEST, SIGNATURES, files_signing_input, signatures_file, tarball
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.signing.signature import SCANNER_CHECK_MAPPING_SIGNING_SCOPE, base64url, signing_input
 from iltero_schemas.trust import SigningKey
-from iltero_schemas.trust.keys import KeyPurpose
 from tests.bundles import (
     BUNDLE,
     FIRST_MODULE,
@@ -45,6 +50,12 @@ def _sign(signed: bytes) -> bytes:
     return raw_signature(PRIVATE_KEY.sign(signed, ec.ECDSA(hashes.SHA256())))
 
 
+def test_the_contents_of_a_bundle_are_read_with_no_key() -> None:
+    contents = read_bundle_contents(TARBALL, tarball_digest=digest(TARBALL), key_id=KEY_ID)
+    assert (contents.signed, contents.signature) == (SIGNED, SIGNATURE)
+    assert contents.content_digest == BUNDLE.content_digest and set(contents.files) == {*BUNDLE.files, SIGNATURES}
+
+
 @pytest.mark.parametrize("status", ["active", "retired", "revoked"])
 def test_a_runs_bundle_is_read_back_under_any_status_of_its_key_and_its_signature_verifies(status: str) -> None:
     read = read_signed_bundle(TARBALL, tarball_digest=digest(TARBALL), key_id=KEY_ID, keys=bundle_keys(status))
@@ -63,15 +74,12 @@ def test_a_tarball_that_is_not_the_pinned_one_is_refused() -> None:
 
 def test_a_key_the_trust_set_never_held_is_refused() -> None:
     with pytest.raises(BundleError, match="names a key the trust set never held"):
+        read_signed_bundle(TARBALL, tarball_digest=digest(TARBALL), key_id=KEY_ID, keys={})
+
+
+def test_a_pinned_key_id_the_tarball_was_not_signed_under_is_refused_before_its_key_is_looked_up() -> None:
+    with pytest.raises(BundleError, match="does not cover exactly this tarball's files under the pinned key_id"):
         _read(key_id="never-held")
-
-
-@pytest.mark.parametrize("purpose", ["run_statement", "audit_package"])
-@pytest.mark.parametrize("status", ["active", "revoked"])
-def test_a_pinned_key_of_another_purpose_is_refused(status: str, purpose: KeyPurpose) -> None:
-    keys = {KEY_ID: dataclasses.replace(bundle_keys(status)[KEY_ID], purpose=purpose)}
-    with pytest.raises(BundleError, match="is not for signing assertion bundles"):
-        _read(keys=keys)
 
 
 def test_a_pinned_key_other_than_the_one_that_signed_is_refused() -> None:

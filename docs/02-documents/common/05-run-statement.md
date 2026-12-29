@@ -17,7 +17,7 @@ its signature cut:
   "payloadType": "application/vnd.in-toto+json",
   "signatures": [
     {
-      "keyid": "dev-run-statements",
+      "keyid": "dev-server-signing-key",
       …
     }
   ],
@@ -44,7 +44,7 @@ Its payload, decoded and trimmed:
             "accepted_records": [
               {
                 "counts": true,
-                "digest": "sha256:477e6f75fe5b3859a973414ab1e1b75d3a2eed6e481394de114abba92c22cc58",
+                "digest": "sha256:59b9db68b379691744daf07cec6f9779a61b11dbeec9b6b386ac9875776c9c6f",
                 …
               }
             ],
@@ -61,7 +61,7 @@ Its payload, decoded and trimmed:
   "subject": [
     {
       "digest": {
-        "sha256": "477e6f75fe5b3859a973414ab1e1b75d3a2eed6e481394de114abba92c22cc58"
+        "sha256": "59b9db68b379691744daf07cec6f9779a61b11dbeec9b6b386ac9875776c9c6f"
       },
       "name": "root"
     }
@@ -80,12 +80,12 @@ the [README example](../../../README.md#read-a-record) prints for `records/iac/t
 | `predicate.run` | The run: its id, activity, environment, who started it, and how and when it ended. |
 | `predicate.units` | For each unit and stage, the records accepted and what Iltero Platform served the stage. |
 | `predicate.settings` | The settings the run was held to, such as the allowed pipeline definitions, and what to do when the kept files' storage is not attested or none is connected (`run_refused` or `run_opened`). |
-| `predicate.kept_file_storage` | The state of the storage of the run's kept files when the run opened (`attested`, `not_attested` or `no_storage`), why it was not attested, and the server's latest check of it by id and time. |
-| `predicate.gaps` | What the run left unanswered or refused, and the records it received but could not check. |
+| `predicate.kept_file_storage` | The state of the storage of the run's kept files when the run opened (`attested`, `not_attested` or `no_storage`), why it was not attested, and Iltero Platform's most recent check of it by id and time. |
+| `predicate.gaps` | What the run left unanswered or refused, and the records it received but could not check. A record can be refused because of its kept files: an infrastructure change's or an image build's at `plan`, an image deploy's at `pre_deploy`. |
 
 Attestation shows that, when the run opened, the storage this run's kept files go to kept files where they cannot be
 deleted before the retention period ends. It does not show this run's files were written there. A copy of a kept file
-can still be checked against the digest its signed record names.
+can still be checked against the digest its record names.
 
 ## Model and checks
 

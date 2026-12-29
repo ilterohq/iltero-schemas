@@ -9,8 +9,8 @@ metadata:
     the change approved it: either the change itself, with that person in the security role, or the run. An approval
     by an app or a listed machine user does not count, nor does one from an approver Iltero could not tell apart from
     the person who started the run or the authors. A machine user the organization has not listed counts as a person.
-    Authors are the commit authors the git host lists; Iltero does not verify them. It does not show that the approver
-    read the change.
+    Authors are the pull request's author and the authors and committers the git host lists for its commits; Iltero
+    does not verify them. It does not show that the approver read the change.
   remediation: >-
     Have a person who did not write the change or start the run approve the change in the security role, or approve
     the run. Approvals from an app, a listed machine user, an author, the person who started the run, or an approver

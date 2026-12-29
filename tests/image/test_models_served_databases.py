@@ -85,10 +85,11 @@ def test_a_database_is_the_one_served_when_any_served_entry_of_its_scanner_and_r
 
 
 @pytest.mark.parametrize(
-    "registry", ["user@mirror.gcr.io/aquasec/trivy-db", "https://a.example/db?x=1", "a.example/db#f"]
+    "registry",
+    ["user@mirror.gcr.io/aquasec/trivy-db", "https://a.example/db?x=1", "a.example/db#f", "a.example/db,b.example/db"],
 )
-def test_a_served_registry_names_no_user_information_query_string_or_fragment(registry: str) -> None:
-    with pytest.raises(ValueError, match="names no user information, query string or fragment"):
+def test_a_served_registry_is_one_address_without_user_information_query_string_or_fragment(registry: str) -> None:
+    with pytest.raises(ValueError, match="is one address without user information, query string or fragment"):
         ServedVulnerabilityDatabase.model_validate({**SERVED.model_dump(), "registry": registry})
 
 
@@ -151,7 +152,12 @@ def test_a_database_downloaded_from_a_mirror_is_one_the_organization_declared() 
     assert ServedVulnerabilityDatabase.model_validate(official).declared_by == "iltero"
 
 
-@pytest.mark.parametrize("registry", ["user@mirror.gcr.io/aquasec/trivy-db", "a.example/db?x=1", "a.example/db#f"])
-def test_a_registry_a_record_names_holds_no_user_information_query_string_or_fragment(registry: str) -> None:
-    with pytest.raises(ValueError, match="names no user information, query string or fragment"):
+@pytest.mark.parametrize(
+    "registry",
+    ["user@mirror.gcr.io/aquasec/trivy-db", "a.example/db?x=1", "a.example/db#f", "a.example/db,b.example/db"],
+)
+def test_a_registry_in_a_record_is_one_address_without_user_information_query_string_or_fragment(
+    registry: str,
+) -> None:
+    with pytest.raises(ValueError, match="is one address without user information, query string or fragment"):
         _named(registry=registry)

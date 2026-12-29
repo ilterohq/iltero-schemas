@@ -123,7 +123,9 @@ def _scanner_run_problems(
 def recorded_scanner_run_problems(car: CAR, activity: Activity, pin: ScannerPin) -> list[tuple[str, str]]:
     """Each scanner run of ``car``, a record of ``activity``, the Iltero CLI ran that does not name the release ``pin``
     holds, what it gives for its platform and Python version, or the reviewed run of ``activity`` over what it read,
-    as (where, what) pairs."""
+    as (where, what) pairs. A stage that relies on scanner runs made under another pin than the shipped one is not
+    compared, whatever ``pin`` is, so none also means not compared: ``stages_under_another_scanner_pin`` names those
+    stages."""
     problems: list[tuple[str, str]] = []
     for recorded in activity.recorded_scanner_runs(car):
         if recorded.details.scanner_digest is not None:
@@ -132,16 +134,11 @@ def recorded_scanner_run_problems(car: CAR, activity: Activity, pin: ScannerPin)
 
 
 def stages_under_another_scanner_pin(car: CAR) -> list[tuple[str, str]]:
-    """Each stage of ``car`` whose scanners name another scanner pin than the one this package ships
-    (``SCANNER_PIN_DIGEST``), as (stage name, the pin it names) pairs. Their runs are not compared with the shipped
-    pin (``Activity.recorded_scanner_runs``)."""
-    return [
-        (stage.value, record.scanners.scanner_pin_digest)
-        for stage, record in car.stages.items()
-        if record.scanners is not None
-        and record.scanners.scanner_pin_digest is not None
-        and record.scanners.scanner_pin_digest != SCANNER_PIN_DIGEST
-    ]
+    """Each stage of ``car`` that relies on scanner runs made under another scanner pin than the one this package ships
+    (``SCANNER_PIN_DIGEST``), as (stage name, the pin it names) pairs (``Activity.scanner_pins_by_stage``). Their runs
+    are not compared with the shipped pin (``Activity.recorded_scanner_runs``)."""
+    named = ACTIVITIES[car.change.activity].scanner_pins_by_stage(car)
+    return [(stage.value, pin) for stage, pin in named.items() if pin != SCANNER_PIN_DIGEST]
 
 
 def unknown_scanner_pins(

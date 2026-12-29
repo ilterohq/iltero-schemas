@@ -6,12 +6,15 @@ from iltero_schemas.models.common.report_trust import (
     OTHER_RECORD_WRONG_FILE,
     OTHER_RECORDS_NOT_GIVEN,
     RECORDS_OF_THE_UNIT_DISAGREE,
+    RUN_STATEMENT_KEY_NOT_HELD,
     WITH_A_PROBLEM_REASONS,
     AssignedTrustLevel,
     RunStatementFindings,
 )
+from iltero_schemas.models.common.report_trust_agreement import statement_key_not_held
 from iltero_schemas.models.common.report_unit_records import UnitRecordsFinding
 from iltero_schemas.models.common.run_statement import ACCEPTED_LISTINGS
+from iltero_schemas.models.common.verification_states import NOT_GIVEN_RESULTS
 
 __all__ = ["unit_records_trust_problem"]
 
@@ -37,7 +40,7 @@ def unit_records_trust_problem(
             "verified",
         ),
         (
-            not disagrees or reason in WITH_A_PROBLEM_REASONS - {OTHER_RECORD_WRONG_FILE},
+            not disagrees or reason in WITH_A_PROBLEM_REASONS - {OTHER_RECORD_WRONG_FILE, RUN_STATEMENT_KEY_NOT_HELD},
             "records of a unit that disagree give a trust level whose reason says so",
         ),
         (
@@ -45,9 +48,12 @@ def unit_records_trust_problem(
             "a record whose trust level reason is records_of_the_unit_disagree has records of its unit that disagree",
         ),
         (
-            reason != RECORDS_OF_THE_UNIT_DISAGREE or found is None or accepted_without_problem,
-            "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that "
-            "verified, lists the record as accepted and has no problem",
+            reason != RECORDS_OF_THE_UNIT_DISAGREE
+            or found is None
+            or accepted_without_problem
+            or statement_key_not_held(found),
+            "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, one whose "
+            "key the reader does not hold, or one that verified, lists the record as accepted and has no problem",
         ),
         (
             reason != OTHER_RECORD_WRONG_FILE or wrong_file,
@@ -70,9 +76,9 @@ def unit_records_trust_problem(
             "not given or not read",
         ),
         (
-            not not_compared or reason in WITH_A_PROBLEM_REASONS | {"runtime_files_not_given", OTHER_RECORDS_NOT_GIVEN},
+            not not_compared or reason in WITH_A_PROBLEM_REASONS | {*NOT_GIVEN_RESULTS, OTHER_RECORDS_NOT_GIVEN},
             "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and "
-            "its reason is a problem, runtime_files_not_given or other_records_not_given",
+            "its reason is a problem, runtime_files_not_given, signing_key_not_held or other_records_not_given",
         ),
     )
     return next((message for holds, message in rules if not holds), None)

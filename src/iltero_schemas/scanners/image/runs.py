@@ -14,6 +14,9 @@ declaring its effects:
 - ``vulnerability_database_import``: Grype's import of the database archive the CLI downloaded and checked by SHA-256
   and size (``{database_archive}``) into the new, empty ``{database_stage_folder}``, once per stage.
 
+Every Trivy run is told to stop itself after 60 minutes (``--timeout``); without that argument it does so after 5. A
+shorter limit of the program that starts it still applies.
+
 Each run's environment is closed and exact: ``HOME`` and ``XDG_CONFIG_HOME`` point at the run's new, empty home folder,
 so no configuration file outside the run is read, ``TMPDIR`` at its temporary folder, ``PATH`` is ``/usr/bin:/bin``,
 and the only other variables are the scanner settings the contract's rules rely on, at their values

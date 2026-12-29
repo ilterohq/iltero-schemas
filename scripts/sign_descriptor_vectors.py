@@ -2,8 +2,7 @@
 
 ``refresh_vectors.py`` signs nothing; this script signs ``vectors/scanner_check_mappings/iac/served_catalog.json``
 with a development key worked out from its key id (``vector_keys.py``), so signing an unchanged mapping again changes
-nothing. It writes the key as the only one of its own trust file, ``vectors/signing_keys/scanner_check_mappings.json``,
-never touching ``vectors/signing_keys/development.json``, whose digest the records name. It writes the signed
+nothing. The key is listed in ``vectors/signing_keys/development.json``. It writes the signed
 descriptor to ``vectors/scanner_check_mapping_descriptors/iac/served_catalog.json`` and every refusal case whose value
 is derived from the signature. Run ``refresh_vectors.py`` afterwards to update the digests.
 
@@ -26,22 +25,14 @@ from iltero_schemas.scanner_check_mappings.iac.descriptor import (
     signing_input,
 )
 from iltero_schemas.signing.signature import P256_ORDER, base64url, from_base64url
-from iltero_schemas.trust import parse_signing_keys
-from iltero_schemas.vectors.vector_signing_keys import (
-    DEVELOPMENT_SERVER,
-    active_key_entry,
-    scanner_check_mapping_keys_file,
-)
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
 MAPPING = VECTORS / "scanner_check_mappings" / "iac" / "served_catalog.json"
-TRUST_FILE = VECTORS / "signing_keys" / "scanner_check_mappings.json"
 DESCRIPTOR = VECTORS / "scanner_check_mapping_descriptors" / "iac" / "served_catalog.json"
 CASES = VECTORS / "scanner_check_mapping_descriptors_invalid" / "iac" / "cases.json"
 KEY_ID = "dev-scanner-check-mapping-vectors"
-# The time the key's status began.
-VALID_FROM = "2026-11-01T00:00:00Z"
 BASE64URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 
@@ -71,16 +62,10 @@ def main() -> int:
     mapping = json.loads(MAPPING.read_text(encoding="utf-8"))
     signed = descriptor(mapping, key_id=KEY_ID, signature=key.sign(signing_input(mapping, key_id=KEY_ID)))
     written = signed.model_dump(mode="json", by_alias=True)
-    entry = active_key_entry(
-        key.public_der, key_id=KEY_ID, purpose="check_definitions", server=DEVELOPMENT_SERVER, valid_from=VALID_FROM
-    )
-    trust_file = scanner_check_mapping_keys_file(entry)
     # The signer checks its own output, as a server does before it serves a descriptor.
-    keys = parse_signing_keys(json.dumps(trust_file).encode("utf-8"), development=True)
-    checked = check_scanner_check_mapping_descriptor(signed, keys)
+    checked = check_scanner_check_mapping_descriptor(signed, vector_signing_keys())
     if not verify_es256(key.public_der, checked.signed, checked.signature):
         raise ValueError(f"the descriptor's signature does not verify with {KEY_ID}")
-    _write(TRUST_FILE, trust_file)
     _write(DESCRIPTOR, written)
     derived = _signature_cases(written["signature"])
     cases = json.loads(CASES.read_text(encoding="utf-8"))

@@ -2,8 +2,8 @@
   "version": "1.23.2",
   "release_tag": "v1.23.2",
   "published_at": "2026-12-09T22:23:25Z",
-  "pinned_at": "2026-12-10T01:13:50Z",
-  "pinned_early_reason": "Every earlier release since 0.56.0 contains a critical vulnerability (GHSA-3286-9922-cjp3): in a hand-written policy of one shape, adding to one set can also change another set, in the same evaluation or a later one, and so the result.",
+  "pinned_at": "2026-12-28T18:27:44Z",
+  "pinned_early_reason": null,
   "binaries": {
     "linux-x86_64": {
       "asset": "opa_linux_amd64_static",

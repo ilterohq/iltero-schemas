@@ -198,17 +198,17 @@
     },
     "IlteroUser": {
       "additionalProperties": false,
-      "description": "An Iltero user, by their Iltero user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's Iltero user id in another organization. Iltero keeps which person an Iltero user id stands for; the record does not.",
+      "description": "An Iltero user, by their user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's user id in another organization. Iltero keeps which person a user id stands for; the record does not.",
       "properties": {
         "id": {
-          "description": "The user's Iltero user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
+          "description": "The user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
           "title": "Id",
           "type": "string"
         },
         "provider": {
           "const": "iltero_user_id",
-          "description": "Always `iltero_user_id`: the id is an Iltero user id.",
+          "description": "Always `iltero_user_id`: the id is a user id.",
           "title": "Provider",
           "type": "string"
         }

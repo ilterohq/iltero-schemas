@@ -12,6 +12,11 @@ kept files do not give, or the contract cannot read, is listed.
 A rule written by hand in Rego has a policy entry, not an assertion document: its entry must be given, and the
 activity must evaluate its change type, stage and target kind (``applicability.evaluates_policy_entry_at``). The paths
 such a rule reads are in its code, so they are not checked.
+
+An assertion with a condition of its own, and a rule written by hand, is decided by that condition, whatever scanners
+report. So a check of one at the plan stage always has an event for that condition or rule, beside any a scanner gives:
+a record that leaves it out and keeps a scanner's is listed, and so is one that shows the check as one only a scanner
+can decide. The event may say that the condition could not be evaluated; the stage then counts a gap for it.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ from iltero_schemas.change_types.common.applicability import evaluates_assertion
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_assertion, kept_policy_entry
 from iltero_schemas.models.iac.runtime_record_rows import row_events
+from iltero_schemas.models.iac.scanner_results_not_required import events_of_checks_without_their_own_result
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -34,6 +40,7 @@ if TYPE_CHECKING:
 __all__ = [
     "ASSERTION_DOCUMENT_NOT_READABLE",
     "ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY",
+    "OWN_CONDITION_EVALUATION_MISSING",
     "kept_assertion_applicability_problems",
 ]
 
@@ -44,6 +51,11 @@ ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY = (
 # What a reader lists for an event whose kept assertion document passes the document's model but the contract cannot
 # turn into an assertion.
 ASSERTION_DOCUMENT_NOT_READABLE = "names an assertion document the contract cannot read"
+# What a reader lists for an event of a check that holds no evaluation of its assertion's own condition.
+OWN_CONDITION_EVALUATION_MISSING = (
+    "belongs to a check that the assertion's own condition, or a rule written by hand, must decide, but the record "
+    "holds only a scanner's result for it or says that no scanner decided it"
+)
 
 
 def _assertion(event: AssuranceEvent, files: KeptFiles) -> Assertion | None | str:
@@ -82,15 +94,29 @@ def _problem(car: CAR, event: AssuranceEvent, files: KeptFiles) -> tuple[str, st
     return None if evaluated else ("assertion.id", ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY)
 
 
+def _has_a_condition(event: AssuranceEvent, files: KeptFiles) -> bool:
+    """Whether the event's assertion is a rule written by hand or, by its document, has a condition of its own."""
+    if event.provenance.assertion_source == "custom_rego":
+        return True
+    found = _assertion(event, files)
+    return isinstance(found, Assertion) and not found.observed_by_scanners
+
+
 def kept_assertion_applicability_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
     """The events of ``car`` whose assertion is not given, cannot be read, or is one its activity does not evaluate at
-    the stage the event is decided at, as (where, what) pairs.
+    the stage the event is decided at, and those of a plan stage's check that holds no evaluation of its assertion's own
+    condition, as (where, what) pairs.
 
     An event whose document is not given is also listed by the checks that read it for their own purpose
     (``kept_file_problems`` lists each pair once).
     """
     found = ((index, _problem(car, event, files)) for index, event in enumerate(car.events_if_listed))
     listed = [(f"events.{index}.{problem[0]}", problem[1]) for index, problem in found if problem is not None]
+    listed += [
+        (f"events.{index}.evaluation", OWN_CONDITION_EVALUATION_MISSING)
+        for index in sorted(events_of_checks_without_their_own_result(car))
+        if _has_a_condition(car.listed_events[index], files)
+    ]
     # A runtime check's record lists no event: each check's row names the assertion its evaluations are of.
     rows = [(index, _problem(car, event, files)) for index, event in enumerate(row_events(car))]
     return listed + [

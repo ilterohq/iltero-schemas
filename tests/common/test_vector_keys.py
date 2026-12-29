@@ -7,22 +7,26 @@ import json
 
 import pytest
 
-from iltero_schemas.trust import parse_signing_keys
+from iltero_schemas.trust import read_signing_keys_file
 from tests.common.test_scripts import _load
 from tests.conftest import VECTORS
 
 vector_keys = _load("vector_keys.py")
 builders = _load("run_statement_vector_builders.py")
-KEY_ID = "dev-run-statements"
-# The trust files whose every key signs vectors by its key id.
-SIGNING_TRUST_FILES = ["run_statements.json", "scanner_check_mappings.json"]
+KEY_ID = "dev-server-signing-key"
+# The signing keys files whose every key signs vectors by its key id.
+SIGNING_KEYS_FILES = ["another_server.json", "development.json"]
+# The key of the sample served bundles, whose private half was not kept.
+BUNDLE_KEY_ID = "dev-signing-key-vectors"
 
 
-@pytest.mark.parametrize("name", SIGNING_TRUST_FILES)
+@pytest.mark.parametrize("name", SIGNING_KEYS_FILES)
 def test_each_key_of_the_signed_vectors_is_worked_out_from_its_key_id(name: str) -> None:
-    keys = parse_signing_keys((VECTORS / "signing_keys" / name).read_bytes(), development=True)
+    keys = read_signing_keys_file((VECTORS / "signing_keys" / name).read_bytes(), development=True).keys
     assert keys
     for key_id, key in keys.items():
+        if key_id == BUNDLE_KEY_ID:
+            continue
         assert vector_keys.VectorKey(key_id).public_der == key.public_key_der
 
 
@@ -42,7 +46,7 @@ def test_signing_the_same_bytes_again_gives_the_same_signature() -> None:
 
 
 def test_two_key_ids_give_two_keys() -> None:
-    assert vector_keys.VectorKey(KEY_ID).public_der != vector_keys.VectorKey("dev-run-lists").public_der
+    assert vector_keys.VectorKey(KEY_ID).public_der != vector_keys.VectorKey("dev-operator-signing-key").public_der
 
 
 def test_a_key_that_is_not_a_development_key_is_never_made() -> None:

@@ -91,7 +91,7 @@ ARN_SHAPES: Mapping[AwsResourceType, tuple[str, bool, re.Pattern[str]]] = Mappin
 
 
 def arn_matches(resource_type: AwsResourceType, arn: str) -> bool:
-    """Whether ``arn`` is an Amazon Resource Name of the kind ``resource_type`` names, and nothing more."""
+    """Whether ``arn`` is an Amazon Resource Name of the category ``resource_type`` names, and nothing more."""
     parts = arn.split(":", 5)
     if len(parts) != 6 or parts[0] != "arn" or parts[1] not in PARTITIONS:
         return False
@@ -114,9 +114,9 @@ MAX_ACCOUNTS = 1024
 
 def resource_type_of_arn(arn: str) -> AwsResourceType | None:
     """The resource type ``arn`` names, one of the types a resolver may bind, or None when it names no such type: an
-    ARN of another service or kind, or one that is no ARN. Only the types of ``ARN_SHAPES`` are told apart, so a None
-    never says the ARN is invalid."""
-    return next((kind for kind in ARN_SHAPES if arn_matches(kind, arn)), None)
+    ARN of another service or category, or one that is no ARN. Only the types of ``ARN_SHAPES`` are told apart, so a
+    None never says the ARN is invalid."""
+    return next((category for category in ARN_SHAPES if arn_matches(category, arn)), None)
 
 
 def account_and_region_of_arn(arn: str) -> tuple[str | None, str | None]:
@@ -144,14 +144,14 @@ class ArnIdentifier(StrictModel):
 
 class AwsReadIdentity(StrictModel):
     """A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or
-    kind."""
+    category."""
 
     provider: Literal["aws"]
     """Always ``aws``, which tells this identity apart from those of other cloud providers."""
     scheme: Literal["aws_arn"]
     """Always ``aws_arn``: the identifier is written as an Amazon Resource Name (ARN)."""
     value: Arn
-    """The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or kind."""
+    """The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or category."""
 
     @model_validator(mode="after")
     def _is_an_arn(self) -> AwsReadIdentity:
@@ -195,7 +195,7 @@ class AwsCloudSide(StrictModel):
     provider: Literal["aws"]
     """Always ``aws``, which tells this resource apart from those of other cloud providers."""
     resource_type: AwsResourceType
-    """The kind of Amazon Web Services (AWS) resource, such as ``s3_bucket`` or ``iam_role``."""
+    """The category of the Amazon Web Services (AWS) resource, such as ``s3_bucket`` or ``iam_role``."""
     identifier: ArnIdentifier
     """The Amazon Resource Name (ARN) of the resource, in the form its resource type requires."""
 

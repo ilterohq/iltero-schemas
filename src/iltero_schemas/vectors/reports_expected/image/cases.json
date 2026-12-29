@@ -221,5 +221,45 @@
     "state": "not_assessed",
     "reason": "not_in_activity",
     "why": "A scan of an external image changes nothing, so no applied plan is compared with an evaluated one: the check is not applicable, and never reads as passed."
+  },
+  {
+    "name": "stage_completeness_of_a_record_listing_an_assertion_outside_its_activity_the_run_statement_does_not",
+    "record": {
+      "run_statement_case": "image/statement_not_listing_an_assertion_the_record_lists_as_outside_the_activity"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "assertions_outside_the_activity_differ",
+    "why": "The plan stage lists an assertion its activity does not evaluate, and the run's settings do not list it."
+  },
+  {
+    "name": "scanner_reports_of_an_image_build_whose_scans_name_an_unknown_scanner_pin",
+    "record": {
+      "case": "image_build_whose_scans_name_an_unknown_scanner_pin"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "unknown_scanner_pin",
+    "why": "The build's vulnerability scans name a scanner pin that neither this release of the contract nor an earlier one shipped, and no run statement holds it, so its scanner runs are not compared with any pin."
+  },
+  {
+    "name": "scanner_reports_of_an_external_image_scan_naming_an_unknown_scanner_pin",
+    "record": {
+      "case": "external_image_scan_naming_an_unknown_scanner_pin"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "unknown_scanner_pin",
+    "why": "The scan of an external image names a scanner pin that neither this release of the contract nor an earlier one shipped, and no run statement holds it, so its scanner runs are not compared with any pin."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_whose_cited_scans_name_an_unknown_scanner_pin",
+    "record": {
+      "case": "image_deploy_whose_cited_scans_name_an_unknown_scanner_pin"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "unknown_scanner_pin",
+    "why": "The scan run of the accepted external image names a scanner pin that neither this release of the contract nor an earlier one shipped, and no run statement holds it, so its scanner runs are not compared with any pin."
   }
 ]

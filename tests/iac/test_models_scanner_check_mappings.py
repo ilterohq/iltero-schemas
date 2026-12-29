@@ -309,6 +309,7 @@ def _served_copy_problem(change: dict[str, Any]) -> str | None:
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings={},
         image_indexes={},
         evaluation_files={},
         resolution_files={},
@@ -345,14 +346,10 @@ def test_the_shipped_runtime_entries_are_prowlers_only() -> None:
     assert all(checks.input_kind == "deployed_resources" and checks.paths_read == [] for checks in entries)
 
 
-def test_the_starter_is_mapped_at_plan_and_runtime() -> None:
-    entry = next(
-        entry
+def test_rds_storage_encryption_is_mapped_at_plan_and_the_deployed_check_at_runtime() -> None:
+    mapped = {
+        entry.assertion.id: {(checks.stage.value, checks.tool) for checks in entry.scanner_checks}
         for entry in SHIPPED_MAPPING.spec.assertion_mappings
-        if entry.assertion.id == "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
-    )
-    assert {(checks.stage.value, checks.tool) for checks in entry.scanner_checks} == {
-        ("plan", "checkov"),
-        ("plan", "trivy"),
-        ("runtime", "prowler"),
     }
+    assert mapped["ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"] == {("plan", "checkov"), ("plan", "trivy")}
+    assert mapped["ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED"] == {("runtime", "prowler")}

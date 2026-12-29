@@ -102,6 +102,38 @@
       }
     },
     {
+      "name": "message_of_an_apply_log_when_the_state_was_not_read",
+      "description": "Only the state after the apply shows which of the values the apply made are sensitive. When that state was not read, every message kept from the apply log is hidden, whatever it says.",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "marks": [
+        {
+          "path": [
+            "diagnostics",
+            0,
+            "summary"
+          ],
+          "reason": "sensitivity_unknown",
+          "declared_sensitive": false
+        }
+      ],
+      "anchors": [],
+      "known_sensitive": [],
+      "tree": {
+        "diagnostics": [
+          {
+            "address": "aws_db_instance.main",
+            "severity": "error",
+            "summary": "creating the database failed"
+          }
+        ]
+      }
+    },
+    {
       "name": "copy_of_a_declared_sensitive_value",
       "description": "A string the tool declared sensitive is hidden wherever it appears again, whole or inside a longer string; a short one is not.",
       "policy": {

@@ -40,7 +40,7 @@
     },
     "AuditPackageWords": {
       "additionalProperties": false,
-      "description": "The sentences a reader prints when it verifies an audit package: the runs the package holds and the files their records cite.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `record_with_its_cited_files`: a record whose cited files are all in the package. `record_without_its_cited_files`: a record whose cited files are not, with the placeholders `unit`, `files` (each file as its path, digest and size, separated by commas) and `record_verify_command` (the command of the reader's own tool that verifies a record with its run statement: the contract names none). `record_that_differs_without_its_cited_files`: the same, for a record that also differs from its run statement (the differences are printed before it), with the same placeholders. `signed_by`: who signed the package, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `given_files_not_used`: the files given beside the package that nothing in it uses, with the placeholder `files`. `given_files_not_used_count`: the same, as a count when a reader does not list them, with `count`. `replaced_package`: for a package that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `no_run`: a package that holds no run. `server_file`: printed after each file the server added. `population_checked`: the months whose run list the package's runs were compared with, both ways, with the placeholder `months`. `population_not_checked`: for each month that was not, by why (`no_run_list_held`, `too_many_runs_to_list` or `month_not_ended_when_issued`), with `month`; `month_not_ended_when_issued` also takes `issued_at`. `run_without_a_statement`: a run a run list lists as ended in the period with no run statement, with `run_id`, `ended_at` and `reason`, the sentence of `run_list.no_statement_reasons`. `runs_open_after_the_period`: how many runs of the period's last month were open when the period ended or ended after it, with `count` and `month`.",
+      "description": "The sentences a reader prints when it verifies an audit package: the runs the package holds and the files their records cite.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `record_with_its_cited_files`: a record whose cited files are all in the package. `record_without_its_cited_files`: a record whose cited files are not, with the placeholders `unit`, `files` (each file as its path, digest and size, separated by commas) and `record_verify_command` (the command of the reader's own tool that verifies a record with its run statement: the contract names none). `record_that_differs_without_its_cited_files`: the same, for a record that also differs from its run statement (the differences are printed before it), with the same placeholders. `signed_by`: who signed the package, with the placeholders of the file's top-level `signed_by` sentence. `given_files_not_used`: the files given beside the package that nothing in it uses, with the placeholder `files`. `given_files_not_used_count`: the same, as a count when a reader does not list them, with `count`. `replaced_package`: for a package that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `no_run`: a package that holds no run. `server_file`: printed after each file the server added. `population_checked`: the months whose run list the package's runs were compared with, both ways, with the placeholder `months`. `population_not_checked`: for each month that was not, by why (`no_run_list_held`, `too_many_runs_to_list` or `month_not_ended_when_issued`), with `month`; `month_not_ended_when_issued` also takes `issued_at`. `run_without_a_statement`: a run a run list lists as ended in the period with no run statement, with `run_id`, `ended_at` and `reason`, the sentence of `run_list.no_statement_reasons`. `runs_open_after_the_period`: how many runs of the period's last month were open when the period ended or ended after it, with `count` and `month`.",
       "properties": {
         "checks": {
           "$ref": "#/$defs/Text",
@@ -111,12 +111,8 @@
           "description": "The sentence printed after each file the server added."
         },
         "signed_by": {
-          "additionalProperties": {
-            "$ref": "#/$defs/Text"
-          },
-          "description": "The sentence saying who signed the package, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
-          "title": "Signed By",
-          "type": "object"
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying which key signed the package and which signing keys file lists it, with the placeholders `{key_id}`, `{server}`, `{operator}`, `{issued_at}` and `{given_signing_keys_file_digest}`."
         }
       },
       "required": [
@@ -190,11 +186,11 @@
     },
     "NotAllFindingsListedNotes": {
       "additionalProperties": false,
-      "description": "Beside a failed vulnerability check whose finding lines cannot explain it alone: `findings_not_read` when the findings of one or more platform images could not be read (the part `vulnerability_findings`, or a platform image in it, holds an unknown marker), so their findings are not listed; `too_many_to_list` when an exception covers every finding the check fails on but the failure was too large for the record to name as excepted: more findings than one scanner report may hold, or more than a quarter of the most bytes a record may hold.",
+      "description": "Beside a failed vulnerability check whose finding lines cannot explain it alone: `findings_not_read` when findings may be missing from the list, because the part `vulnerability_findings`, or a platform image in it, holds an unknown marker; `too_many_to_list` when an exception covers every finding the check fails on but the failure was too large for the record to name as excepted: more findings than one scanner report may hold, or more than a quarter of the most bytes a record may hold.",
       "properties": {
         "findings_not_read": {
           "$ref": "#/$defs/Text",
-          "description": "The sentence shown when the findings of one or more platform images could not be read, so they are not listed."
+          "description": "The sentence shown when findings may be missing from the list, given the scans of one or more platform images."
         },
         "too_many_to_list": {
           "$ref": "#/$defs/Text",
@@ -573,7 +569,7 @@
     },
     "RunListWords": {
       "additionalProperties": false,
-      "description": "The sentences a reader prints when it verifies run lists.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `problems`: one sentence for each code of the chain, statement, record and audit package problems and of the note `statement_decided_after_the_cut`. `no_statement_reasons`: one sentence for why a run that ended has no run statement. `open_at_the_period_end`: a run listed with no end. `too_many_runs_to_list`: a month whose run list names no runs, with the placeholder `run_count`. `signed_by`: who signed the run list, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `replaced_run_list`: for a run list that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `first_run_list`: a run list that names no previous one.",
+      "description": "The sentences a reader prints when it verifies run lists.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `problems`: one sentence for each code of the chain, statement, record and audit package problems and of the note `statement_decided_after_the_cut`. `no_statement_reasons`: one sentence for why a run that ended has no run statement. `open_at_the_period_end`: a run listed with no end. `too_many_runs_to_list`: a month whose run list names no runs, with the placeholder `run_count`. `signed_by`: who signed the run list, with the placeholders of the file's top-level `signed_by` sentence. `replaced_run_list`: for a run list that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `first_run_list`: a run list that names no previous one.",
       "properties": {
         "checks": {
           "$ref": "#/$defs/Text",
@@ -620,12 +616,8 @@
           "type": "object"
         },
         "signed_by": {
-          "additionalProperties": {
-            "$ref": "#/$defs/Text"
-          },
-          "description": "The sentence saying who signed the run list, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
-          "title": "Signed By",
-          "type": "object"
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying which key signed the run list and which signing keys file lists it, with the placeholders `{key_id}`, `{server}`, `{operator}`, `{issued_at}` and `{given_signing_keys_file_digest}`."
         },
         "too_many_runs_to_list": {
           "$ref": "#/$defs/Text",
@@ -1056,12 +1048,12 @@
       "type": "object"
     },
     "signed_by": {
-      "additionalProperties": {
-        "$ref": "#/$defs/Text"
-      },
-      "description": "The sentence saying who signed a run statement, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
-      "title": "Signed By",
-      "type": "object"
+      "$ref": "#/$defs/Text",
+      "description": "Which key signed a run statement, and which signing keys file lists it."
+    },
+    "signing_keys_file_expired": {
+      "$ref": "#/$defs/Text",
+      "description": "The sentence shown when the signing keys file expired before the check, at `{expires_at}`."
     },
     "status_reason_groups": {
       "additionalProperties": {
@@ -1130,6 +1122,7 @@
     "notes",
     "trust_levels",
     "signed_by",
+    "signing_keys_file_expired",
     "assertion_origins",
     "reissued_run_statement",
     "run_ending_reasons",

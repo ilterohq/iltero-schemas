@@ -18,7 +18,6 @@ from iltero_schemas.audit_package import (
 )
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
-from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.audit_package_run_inputs import changed_byte, sample_package_statement
 from iltero_schemas.vectors.earlier_records import earlier_records_by_digest, replaced_records_by_digest
 from iltero_schemas.vectors.paths import VECTORS
@@ -84,7 +83,7 @@ def changed_record(entry: Mapping[str, Any]) -> bytes:
 
 def package_read_without_checking_a_signature(
     files: Mapping[str, bytes], predicate: AuditPackagePredicate
-) -> VerifiedAuditPackageStatement[SigningKey]:
+) -> VerifiedAuditPackageStatement:
     """The signed-kind statement that lists ``files`` under ``predicate``, taken as read without any signature being
     checked, because the vectors made of record vectors have no key to sign with. A package made from it reads as
     signed."""

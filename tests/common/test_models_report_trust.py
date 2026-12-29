@@ -14,6 +14,7 @@ from iltero_schemas.models.common.report_trust import (
     STATEMENT_PROBLEMS,
     TRUST_LEVEL_RESULTS,
     AssignedTrustLevel,
+    ReportedSigningKeysFile,
     StatementTrustRoot,
 )
 from iltero_schemas.models.common.verification import VerificationReport
@@ -21,12 +22,6 @@ from iltero_schemas.statement.reasons import RECORD_DIFFERENCES, RUN_STATEMENT_D
 from tests.conftest import VECTORS
 
 REPORTS = VECTORS / "reports" / "iac"
-ROOT = {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": None,
-    "trust_data_digest": "sha256:" + "a" * 64,
-}
 
 
 def _report(name: str) -> dict[str, Any]:
@@ -44,12 +39,38 @@ def test_a_trust_level_with_a_reason_of_another_level_is_refused() -> None:
         AssignedTrustLevel(level="policy_enforced", reason="no_statement_given")
 
 
-@pytest.mark.parametrize(("listed_in", "operator"), [("operator", None), ("iltero", "Example Operator")])
-def test_a_trust_root_names_an_operator_exactly_for_a_key_of_an_operators_file(
-    listed_in: str, operator: str | None
-) -> None:
-    with pytest.raises(ValidationError, match="names an operator exactly when"):
-        StatementTrustRoot.model_validate({**ROOT, "listed_in": listed_in, "operator": operator})
+def test_a_trust_root_names_the_key_alone() -> None:
+    with pytest.raises(ValidationError, match="operator"):
+        StatementTrustRoot.model_validate({"key_id": "dev-server-signing-key", "operator": "Example Operator"})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("operator", ""),
+        ("operator", " Example Operator"),
+        ("operator", "o" * 254),
+        ("server", "Iltero.example"),
+        ("server", "s" * 254),
+        ("issued_at", "2026-11-24"),
+        ("operator", "Example Operator "),
+        ("operator", "Example\nOperator"),
+        ("operator", "Example \u202eOperator"),
+        ("expires_at", "2027-11-24"),
+        ("digest", "a" * 64),
+    ],
+)
+def test_a_reported_signing_keys_file_holds_only_what_such_a_file_can(field: str, value: str) -> None:
+    document = {
+        "operator": "Example Operator",
+        "server": "iltero.example",
+        "issued_at": "2026-11-24T00:00:00Z",
+        "expires_at": "2027-11-24T00:00:00Z",
+        "digest": "sha256:" + "a" * 64,
+    }
+    assert ReportedSigningKeysFile.model_validate(document).model_dump(mode="json") == document
+    with pytest.raises(ValidationError, match=field):
+        ReportedSigningKeysFile.model_validate({**document, field: value})
 
 
 def test_a_problem_is_a_reason_a_statement_does_not_hold_or_a_difference_but_a_refusal() -> None:
@@ -121,7 +142,7 @@ def test_a_run_statements_findings_that_disagree_are_refused(name: str, pointer:
 
 REPLACES = {
     "digest": "sha256:" + "b" * 64,
-    "key_id": "dev-run-statements",
+    "key_id": "dev-server-signing-key",
     "reason": "signing_key_revoked",
     "reissued_at": "2026-11-27T12:00:00Z",
 }
@@ -130,7 +151,7 @@ REPLACES = {
 def test_the_findings_of_a_reissued_statement_that_verified_name_what_it_replaces() -> None:
     document = _report("verification_report_reissued_run_statement.json")
     replaces = document["run_statement"]["replaces"]
-    assert (replaces["key_id"], replaces["reason"]) == ("dev-run-statements", "signing_key_revoked")
+    assert (replaces["key_id"], replaces["reason"]) == ("dev-server-signing-key", "signing_key_revoked")
     assert document["trust_level"] == {"level": "policy_enforced", "reason": "run_statement"}
 
 
@@ -146,7 +167,7 @@ def test_the_findings_of_a_statement_that_did_not_verify_name_nothing_it_replace
     [
         (
             "verification_report_tracked_run_without_its_run_statement.json",
-            lambda d: d.update(trust_root=ROOT),
+            lambda d: d.update(trust_root={"key_id": "dev-server-signing-key"}),
             "a report names a trust root exactly when a run statement verified",
         ),
         (

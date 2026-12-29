@@ -73,7 +73,8 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
             "not_reported_by_tool",
             "deployment_log_incomplete",
             "state_not_read",
-            "kind_unmapped",
+            "resource_type_not_reviewed",
+            "referenced_resource_not_shown",
             RENDERED_PLAN_NOT_SENT,
             REPLAN_NOT_COMPARED,
             SCANNER_RESULT_UNRESOLVED,
@@ -106,6 +107,7 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
     "error": frozenset(
         {
             "evaluator_crash",
+            "policy_evaluation_error",
             "evaluator_timeout",
             "evaluator_memory_limit",
             "output_overflow",
@@ -116,13 +118,14 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
         }
     ),
 }
-# The reasons an evaluation did not run, or ended in an error, that blame the evaluator, never the subject or the
-# server's reply.
+# The reasons an evaluation that had its subject and the server's reply did not run, or ended in an error: the evaluator
+# or the policy it ran gave no usable answer.
 EVALUATOR_FAULT_REASONS: dict[str, frozenset[str]] = {
     "not_evaluated": frozenset({"timeout", "evaluator_unavailable"}),
     "error": frozenset(
         {
             "evaluator_crash",
+            "policy_evaluation_error",
             "evaluator_timeout",
             "evaluator_memory_limit",
             "output_overflow",

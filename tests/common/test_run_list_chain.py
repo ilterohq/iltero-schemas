@@ -55,7 +55,7 @@ def test_run_list_of_another_organization() -> None:
 
 
 def test_run_list_of_another_server() -> None:
-    other = verified(changed("2026-10", predicate(server="iltero.operator.example")), "dev-operator-run-lists")
+    other = verified(changed("2026-10", predicate(server="iltero.operator.example")), "dev-operator-signing-key")
     assert _codes(run_list_chain_problems([*_chain("2026-08", "2026-09"), other])) == ["run_list_of_another_server"]
 
 
@@ -73,16 +73,24 @@ def test_the_same_run_list_given_twice_is_not_two() -> None:
 
 def test_reissued_list_keeps_the_chain() -> None:
     original = document("2026-10")
-    replaces = {"digest": verified(original).digest, "key_id": "dev-run-lists", "reason": "signing_key_revoked"}
+    replaces = {
+        "digest": verified(original).digest,
+        "key_id": "dev-server-signing-key",
+        "reason": "signing_key_revoked",
+    }
     reissue = changed("2026-10", predicate(replaces=replaces, issued_at="2027-01-12T00:00:00Z"))
-    assert run_list_chain_problems([verified(reissue, "dev-run-lists-successor")], [compared(original)]) == []
+    assert run_list_chain_problems([verified(reissue, "dev-server-signing-key-successor")], [compared(original)]) == []
 
 
 def test_reissued_run_list_differs() -> None:
     original = document("2026-10")
-    replaces = {"digest": verified(original).digest, "key_id": "dev-run-lists", "reason": "signing_key_revoked"}
+    replaces = {
+        "digest": verified(original).digest,
+        "key_id": "dev-server-signing-key",
+        "reason": "signing_key_revoked",
+    }
     reissue = changed("2026-10", predicate(replaces=replaces, issued_at="2027-01-12T00:00:00Z"), head(3500))
-    problems = run_list_chain_problems([verified(reissue, "dev-run-lists-successor")], [compared(original)])
+    problems = run_list_chain_problems([verified(reissue, "dev-server-signing-key-successor")], [compared(original)])
     assert [(problem.reason, problem.problem) for problem in problems] == [
         (
             "reissued_run_list_differs",

@@ -126,7 +126,7 @@ def test_the_rows_of_two_checks_are_sorted_by_assertion_and_the_files_name_the_d
     later = _second_check(first, "ILT.IAC.RESOURCE.AWS.S3.A_LATER_CHECK")
     written = write_all_evaluations(later + first, facts)
     assert [row.assertion.id for row in written.body.checks] == [
-        "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
         "ILT.IAC.RESOURCE.AWS.S3.A_LATER_CHECK",
     ]
     assert written.body.count == 2 * len(first)

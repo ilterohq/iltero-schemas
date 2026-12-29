@@ -1,0 +1,181 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:2572ae290429bc605e69127ccac9637fbb42d473a890eeb549cafd818d5064aa"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "integrity_failed"
+  },
+  "trust_root": {
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
+  "run_statement": {
+    "digest": "sha256:054c219cab2fabfde4cf0f3d6815d6834e7f38989c3212392fe68f16ca8f85dc",
+    "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
+    "run": {
+      "ending": "abandoned",
+      "ending_reason": "idle",
+      "latest_attempt_as_read": {
+        "state": "failed",
+        "not_read_because": null,
+        "attempt": 1,
+        "read_at": "2026-11-25T06:45:00.000Z"
+      },
+      "ended_at": "2026-11-25T06:45:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_signing_keys_file_digests": {
+    "plan": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "post_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "pre_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
+  "properties": {
+    "integrity": {
+      "state": "failed",
+      "reason": "file_digests",
+      "detail": "The assertion bundle at evidence_refs.6 names a signing key that was revoked, so its signature was not checked. Other checks of the record failed too."
+    },
+    "source_identity": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "exceptions": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "could_not_decide",
+      "reason": "integrity_failed",
+      "detail": null
+    }
+  },
+  "unit_records": null
+}

@@ -2,7 +2,7 @@
   "$defs": {
     "AwsReadIdentity": {
       "additionalProperties": false,
-      "description": "A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or kind.",
+      "description": "A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or category.",
       "properties": {
         "provider": {
           "const": "aws",
@@ -17,7 +17,7 @@
           "type": "string"
         },
         "value": {
-          "description": "The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or kind.",
+          "description": "The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or category.",
           "maxLength": 2048,
           "minLength": 1,
           "title": "Value",

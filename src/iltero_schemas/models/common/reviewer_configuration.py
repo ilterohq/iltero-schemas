@@ -163,9 +163,7 @@ def check_reviewers_of_approval(
             not isinstance(reviewer, ReviewerAccount) or reviewer.account.provider != ILTERO_USER_ID_PROVIDER
             for reviewer in configuration.reviewers
         ):
-            raise ValueError(
-                "the required reviewers of a review in Iltero are Iltero users, named by their Iltero user id"
-            )
+            raise ValueError("the required reviewers of a review in Iltero are Iltero users, named by their user id")
     elif any(_sort_key(reviewer)[1] != approver_provider for reviewer in configuration.reviewers):
         raise ValueError(
             "the required reviewers of a CI deployment review are accounts and groups of the namespace the approver's "

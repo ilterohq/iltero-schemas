@@ -1,9 +1,9 @@
 {
   "apiVersion": "iltero.com/v1",
-  "checks_digest": "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663",
+  "checks_digest": "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875",
   "evaluations": [
     {
-      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
       "failed_rule_ids": [],
       "result_addresses": [],
       "status": "not_evaluated",
@@ -21,7 +21,7 @@
       "undecided_rule_ids": []
     },
     {
-      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
       "failed_rule_ids": [],
       "result_addresses": [],
       "status": "not_evaluated",
@@ -39,7 +39,7 @@
       "undecided_rule_ids": []
     },
     {
-      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
       "failed_rule_ids": [],
       "result_addresses": [],
       "status": "not_evaluated",
@@ -60,6 +60,6 @@
   "kind": "RuntimeEvaluations",
   "number": 1,
   "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-  "run": "e19b8564-d67d-573f-946e-440b6255bc2a",
+  "run": "d7431ade-877e-564d-82ba-6b3a141dad42",
   "unit": "database"
 }

@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "a9fd1db0-cd07-5ecc-a1b2-b956688e371d",
-    "digest": "sha256:f4d4174422999df28f4628da278d40ef6c7e507113f799c1b86337ab8d9357aa"
+    "digest": "sha256:86ab576cb0292a7ee527624e15738b3b51df2300d32f1089ab2d3bc8f0d18dc5"
   },
   "trust_level": {
     "level": "policy_enforced",
     "reason": "run_statement"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:2e4446a65f3c5ad24a7675867799dc575de4ef8faedf8f3ce7b7b978824f36d5",
+    "digest": "sha256:8e8363bf042d8f7e1dfb0be313299eba53201daa8fe321f1dc20ee706b87728e",
     "listed_as": "subject",
     "scanner_results_counted": "no_scanner_results",
     "run": {
@@ -52,15 +56,15 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:f31955ee465e8d5064eb44b49e2613b221d84b12f5c7fbd1a54091c86d735516",
-      "bundle_tarball_digest": "sha256:a222c4aeeeed3c63642e2a24d08f2b770e64f9971d9077314fcf5b4caf1d4cfe",
+      "bundle_content_digest": "sha256:eba8781e7f3653f06fb34d61d400054ce046699acc4c65c4da3e63d7cb7c0007",
+      "bundle_tarball_digest": "sha256:18e796fe9b2e33f862a5e6faf0958709d2b87cc7aa0c25fcba0f6ab944e09bb5",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "plan": "sha256:6e29c4166058ebf7287a368dadd273d33d90fd9e4edcc5642e4e738d48eb70ac",
-        "post_deploy": "sha256:1aa210081e0cf458a37744e71eace3c697b01d1c79de8298d34d5af6d95653e3",
-        "post_verify": "sha256:36ac85a1f8fc800e3d7c3a61ea27fde72fdcc315a3a4cd9252cd85921b6804ca",
-        "pre_deploy": "sha256:47518013744bb192c80fa09396a8814b7525ce1700971574d2e613c0c35553ae"
+        "plan": "sha256:2f124251d97c32b97f38fafb1224de0d60fa65a822600392bc7d69691240c407",
+        "post_deploy": "sha256:d6b1ef61e556426fa71095426b985195190279fafceae048a1b32a878f0a467d",
+        "post_verify": "sha256:db4e609302a6ea7165bb5d6fdd3e7e455dc4df2b27491d45f7dc9c00d8b6e288",
+        "pre_deploy": "sha256:5a4d4a413fc49c8021b40eaafc0183fbb367b6bfaad392f325b8eeba3d981e5f"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -108,8 +112,8 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "plan": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -130,7 +134,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "verified",
@@ -185,7 +189,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 5 of 5 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+      "detail": "the server decided again 5 of 5 evaluations from the inputs the record kept: it got the same result for 5; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); the pipeline's word: which assertions and subjects were evaluated, and every value in the inputs that the server did not serve"
     },
     "plan_age": {
       "state": "not_assessed",

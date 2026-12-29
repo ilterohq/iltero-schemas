@@ -123,7 +123,8 @@
           },
           "failed_or_undecided": [],
           "files": []
-        }
+        },
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "/stages": {
         "runtime": {
@@ -131,7 +132,7 @@
           "approvals": null,
           "assertions": {
             "count": 1,
-            "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+            "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
             "index": "units/database/runtime/assertions/compiled.json"
           },
           "checks_enforced_in_advisory_mode": null,
@@ -146,7 +147,7 @@
             "assertions_evaluated": 0,
             "assertions_required": {
               "origin": "server_pinned",
-              "required_assertion_digest": "sha256:1adbcbaccf8bfe506d20324dbd1a09b021232b8bf2a4f4d2958839a11920722f",
+              "required_assertion_digest": "sha256:3abc3ed98e6330f2d93b90552716d6940344c3e10f17fa3eee9b2ffea6a48e47",
               "value": 1
             },
             "evaluations": 0,
@@ -203,109 +204,109 @@
           },
           "excluded_assertions": [
             {
-              "digest": "sha256:f8c35cca0353112f721f1b5fd40310758ff4117009d9fab609ac4f271df9ed33",
+              "digest": "sha256:e45edf34b4d92ba2cbe2807383b9db7c67eb4737e502f79fc82ef51783566914",
               "id": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e1c7193688d1d3e874df72a0603fbac229815fbcb6de8b4da091ee091b4c7ecb",
+              "digest": "sha256:63d8e42605ab81222d6637bb3feb88b81ed4713998d04d905210b0b414a9a9d1",
               "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:986865c79d3bab1859036eb29b0b6a85e83c1cc6a72ffcbe0f4c65e4a7b407e5",
+              "digest": "sha256:13d3e0328c979b11f3b6d04024a4ea3eac60733dd046bae06453f171e4e3f086",
               "id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
+              "digest": "sha256:7e71737bb4cbebdef893074e0aa8951df3f5a5e26dfc58bc537c28df3ba87d52",
               "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e419d8349adc87da59c7fcf10b3d07036a79082a62a79b006893ad98876c9513",
+              "digest": "sha256:df8fc2a2bb39781b4dd2ad2d406d4d4a1fba59c25a936c1fff645ac9776aa5b8",
               "id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c327313dc873f1546a05b36ecdeb4b9496ced0f271c98b023d85afd0ceb75ad9",
+              "digest": "sha256:3a2985b50cde704a86352ce169f132999b3b5bf90f8194334e5496a6e3ae0754",
               "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c66412ad0496fb3b39656015abaab876c406220afc62867c1a1769dce8db7e88",
+              "digest": "sha256:d64bb5fde16c2e5645bb00eecc374b24369f481959b47027d9cc44a1c41e36d4",
               "id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:718c5c5c6cc244993af10ffda9f008d2b89c8aeebb51dfbf8c0145a376f91f75",
+              "digest": "sha256:2e3d266e1533cf8b883731ddcd009af9c4766e691ad742f205b80d6b72c78aa5",
               "id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5d7bbb34675fa24148340c7691adae76d316320d0e6312d1bd2b5efe042e1b",
+              "digest": "sha256:634b8c8ef5bce69aef1c7d22653587f33495b808301774c46353a0aa1869a091",
               "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:58ea849692617d346f55f689af106487c540ce6e5371b7fab20b507f4ea52114",
+              "digest": "sha256:408e895a921a8a4a48ed531fe244ff2453e4116c9fd1e42592a166a789d3436b",
               "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:9a49114f7fc74142af60c27e29cb6b5ddfe2f5fe926365e03d8f4920a5b70c95",
+              "digest": "sha256:16da55f99b95e86b1a5bd0efb227d18f2f6e36d3522c5026abe5453319e31a55",
               "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:a5a613b9d4e79304705d2c7ca85a226b3943ab4b15b295271828a0a8f3246504",
+              "digest": "sha256:6b6f4f6c65a4bf97d8a8f548d162fb9b240c5df337f8cccc189f457b00aa7603",
               "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:d20ee48186dd4ea18a81b056f5098324b7c5ecf9adeece3988e0d18969494dc5",
+              "digest": "sha256:b76eb79fb72dbbde229db9542f1a04110a27a9d7f5d1d023577d71ad6907707c",
               "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:3a8ac401c1ab08100d2afc6b7313585d175d6513c53c1166ec08df3a12c3513d",
+              "digest": "sha256:1ff5e4654267b5c6fb75ece74601c13e16681fc91ac358980e9d2f6f8d03bb9c",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5301183b1cb682e618f281b9ff662d1f6ee427f35807d2b6e9f58f3da11afd",
+              "digest": "sha256:6e79fec67f17454052f78cddb086929bf0b62ec7f9499ed354eeef7cf3713620",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:296faa2bb54997ff4ef41819903a9acb9c739f48ad4034749c29e5bb73fc958b",
+              "digest": "sha256:74d4882addeeaa22bb51e866664886d127bd3e7bba11af00d059c43a034e4486",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:357f6ea568fe327891061d446a8a7664e9b9daa3e868cb250ef4ef80d98dc694",
+              "digest": "sha256:74ab1b889e99e280bdb11921abe89bfcffeb54a70ae9a91d725aa825aed39b01",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:29bd136de3c80cc37bf182cf3c910b74e2f7a41fe4cdc4c429568731449ee8e1",
+              "digest": "sha256:d87aa0088368a09227118d6d78469960b29ffa5c22fa6dd5c88882c84390a80c",
               "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -335,25 +336,31 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:de75b26fff0f56e617051abca2b89ebe6ac659908571aee34474d19640fc49fa",
+              "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "reason": "outside_the_activity",
+              "version": "1.0.0"
+            },
+            {
+              "digest": "sha256:2ca5e6ca3cc0b4bae8d01c4b6808ae0d8119c39faf98d4ba783323db4d8306a8",
               "id": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+              "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
               "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8f5e3c198a962afe84ea1bf9ae3cabb0cebb5ad84eacc996cde494b61c14ccd5",
+              "digest": "sha256:6cbe586aeb7dd82022ee8acadd4f3babf1b4c0b0791c638407891a9753e0b985",
               "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+              "digest": "sha256:ef40ab676c75aee16a8a93f7b909063255c72f0dca2e9a6faaddf95a12679b18",
               "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -383,7 +390,7 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:faa85b83a0f456352c7021ff083de1e280950f859e10c391edc4e7fb82c9995d",
+              "digest": "sha256:ac3c6d65239670e26cd83cc5a8cbd53ed2bec1a29756b852ee4da2d8987a732e",
               "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -401,13 +408,13 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fc2c2a1815b83d2ef16110a18f2e60fbdcd54630d5236873841cd5f15538febc",
+              "digest": "sha256:51f9f9b374ff2ef0d049b75ab927aa66cb83e7d9cc300128d3ef46623f8b0382",
               "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8a659aa05b2a422f88d03d24f93f72725ec22137b3b23978653e35c421d28b08",
+              "digest": "sha256:ba383ba170ea00301e3a5c0e604d9401697e9e4fbb2ecf8c005e2bf3dc6b70bc",
               "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -415,12 +422,12 @@
           ],
           "execution": {
             "bundle": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "content_digest": "sha256:961bfd439777d6540afc326ab6e8a1ac4efbbe912ba4ae8e45fe2479ac9c4a8a",
+              "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
+              "content_digest": "sha256:b805c125b4bc2f103c30bbec41482d469264672a5877f8872ba777c75712cde0",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
-              "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+              "tarball_digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
+              "signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
             },
             "detail": "the checks of the runtime stage are decided from the scanner's report, so no policy check ran",
             "evaluator": null,
@@ -435,7 +442,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+              "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -478,15 +485,15 @@
             "scanner_pin_digest": null,
             "scanner_check_mappings": [
               {
-                "assertions_mapped": 10,
+                "assertions_mapped": 11,
                 "copy_path": "units/database/runtime/scanner-check-mapping.json",
-                "descriptor_digest": "sha256:c7340e963596f2149bb51742d9b850ea62680ac6262061fc27a74632711021d6",
-                "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+                "descriptor_digest": "sha256:9133ecc2bfb4157531e8ea284b0105dd57f242ea1ea983ab5d3a298bc7da6f23",
+                "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
                 "file_path": null,
                 "id": "ILT.SCANNER_CHECKS.CATALOG",
                 "key_id": "dev-signing-key-vectors",
                 "origin": "served",
-                "signature": "rOkG5j8dYs_owIvNdI_jeTgZCcFJFUj9x3H9Z49LE78K0cY51A9gwqTYRgnE0IRBnWDBiu8Q0Exy_UWreMhJSw",
+                "signature": "MHwRo9NZPwdMy9rDkiaM7tGPlo3RjlUUMZiz_eCS7lxmAHURZej2GuhFrWfYC486xJg3-jyZMh-XBU6RNKC1uA",
                 "version": "1.0.0"
               }
             ],
@@ -542,12 +549,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "digest": "sha256:a60ab3daf38176bf68fab5480a393702d12ca378ebf31597efffd58736c1e513",
           "media_type": "application/json",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "size_bytes": 462,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 457,
           "source": null
         },
         {
@@ -557,12 +564,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "size_bytes": 18409,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18427,
           "source": null
         },
         {
@@ -572,12 +579,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb",
+          "digest": "sha256:374d710a819c222c5ee5462d1aff3032565591645a30d0f76b0e05d02e05a6e4",
           "media_type": "application/yaml",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "size_bytes": 1295,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1533,
           "source": null
         },
         {
@@ -587,12 +594,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+          "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
           "media_type": "application/json",
           "path": "units/database/runtime/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "runtime/compiled.json",
-          "size_bytes": 1243,
+          "size_bytes": 1325,
           "source": null
         },
         {
@@ -602,12 +609,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
+          "digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/database/runtime/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "runtime/bundle.tar.gz",
-          "size_bytes": 29175,
+          "size_bytes": 30428,
           "source": null
         },
         {
@@ -621,7 +628,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -639,12 +646,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2892,
+          "size_bytes": 3579,
           "source": null
         },
         {
@@ -654,12 +661,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+          "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
           "media_type": "application/json",
           "path": "units/database/runtime/scanner-check-mapping.json",
           "redaction_policy": null,
           "ref_id": "scanner-check-mapping.json",
-          "size_bytes": 5154,
+          "size_bytes": 5289,
           "source": null
         },
         {
@@ -673,7 +680,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -727,7 +734,7 @@
         },
         "assertions_evaluated": 1,
         "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+          "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 1
         },
         "status_counts": {
           "pass": 1,
@@ -817,12 +824,12 @@
           "checks": [
             {
               "assertion": {
-                "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+                "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
                 "version": "1.0.0",
-                "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+                "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
               },
               "assertion_source": "server_bundle",
-              "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+              "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
               "scanner": {
                 "engine": "prowler",
                 "version": "5.53.0",
@@ -832,7 +839,7 @@
                 "subject_match": "cloud_identity"
               },
               "scanner_checks": {
-                "digest": "sha256:5f90ccd6cb0511b698d054242de5c961e6be8c881022bd7d1346c13f2489f547"
+                "digest": "sha256:02f7e36ac6c922d1831407b0fabc9f9fce1e50a935775f8f328f1b3bbd1ef1a4"
               },
               "compiled_digest": null,
               "compiler": null,
@@ -855,11 +862,12 @@
           "failed_or_undecided": [],
           "files": [
             {
-              "digest": "sha256:36581cb682ad608a67f7dcde47c2c49ab67b308d02761692d394d67d46e3fc57",
+              "digest": "sha256:cf6c8607341979dee6602064127d2b377ed355344121f1d0966ed77ee183e601",
               "count": 1
             }
           ]
-        }
+        },
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "/stages": {
         "runtime": {
@@ -867,7 +875,7 @@
           "approvals": null,
           "assertions": {
             "count": 1,
-            "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+            "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
             "index": "units/database/runtime/assertions/compiled.json"
           },
           "checks_enforced_in_advisory_mode": null,
@@ -882,7 +890,7 @@
             "assertions_evaluated": 1,
             "assertions_required": {
               "origin": "server_pinned",
-              "required_assertion_digest": "sha256:1adbcbaccf8bfe506d20324dbd1a09b021232b8bf2a4f4d2958839a11920722f",
+              "required_assertion_digest": "sha256:3abc3ed98e6330f2d93b90552716d6940344c3e10f17fa3eee9b2ffea6a48e47",
               "value": 1
             },
             "evaluations": 1,
@@ -922,7 +930,7 @@
               "value": 1
             },
             "subjects_per_assertion": {
-              "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+              "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 1
             },
             "substituted_inputs": [],
             "truncated": {
@@ -945,109 +953,109 @@
           },
           "excluded_assertions": [
             {
-              "digest": "sha256:f8c35cca0353112f721f1b5fd40310758ff4117009d9fab609ac4f271df9ed33",
+              "digest": "sha256:e45edf34b4d92ba2cbe2807383b9db7c67eb4737e502f79fc82ef51783566914",
               "id": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e1c7193688d1d3e874df72a0603fbac229815fbcb6de8b4da091ee091b4c7ecb",
+              "digest": "sha256:63d8e42605ab81222d6637bb3feb88b81ed4713998d04d905210b0b414a9a9d1",
               "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:986865c79d3bab1859036eb29b0b6a85e83c1cc6a72ffcbe0f4c65e4a7b407e5",
+              "digest": "sha256:13d3e0328c979b11f3b6d04024a4ea3eac60733dd046bae06453f171e4e3f086",
               "id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
+              "digest": "sha256:7e71737bb4cbebdef893074e0aa8951df3f5a5e26dfc58bc537c28df3ba87d52",
               "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e419d8349adc87da59c7fcf10b3d07036a79082a62a79b006893ad98876c9513",
+              "digest": "sha256:df8fc2a2bb39781b4dd2ad2d406d4d4a1fba59c25a936c1fff645ac9776aa5b8",
               "id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c327313dc873f1546a05b36ecdeb4b9496ced0f271c98b023d85afd0ceb75ad9",
+              "digest": "sha256:3a2985b50cde704a86352ce169f132999b3b5bf90f8194334e5496a6e3ae0754",
               "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c66412ad0496fb3b39656015abaab876c406220afc62867c1a1769dce8db7e88",
+              "digest": "sha256:d64bb5fde16c2e5645bb00eecc374b24369f481959b47027d9cc44a1c41e36d4",
               "id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:718c5c5c6cc244993af10ffda9f008d2b89c8aeebb51dfbf8c0145a376f91f75",
+              "digest": "sha256:2e3d266e1533cf8b883731ddcd009af9c4766e691ad742f205b80d6b72c78aa5",
               "id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5d7bbb34675fa24148340c7691adae76d316320d0e6312d1bd2b5efe042e1b",
+              "digest": "sha256:634b8c8ef5bce69aef1c7d22653587f33495b808301774c46353a0aa1869a091",
               "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:58ea849692617d346f55f689af106487c540ce6e5371b7fab20b507f4ea52114",
+              "digest": "sha256:408e895a921a8a4a48ed531fe244ff2453e4116c9fd1e42592a166a789d3436b",
               "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:9a49114f7fc74142af60c27e29cb6b5ddfe2f5fe926365e03d8f4920a5b70c95",
+              "digest": "sha256:16da55f99b95e86b1a5bd0efb227d18f2f6e36d3522c5026abe5453319e31a55",
               "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:a5a613b9d4e79304705d2c7ca85a226b3943ab4b15b295271828a0a8f3246504",
+              "digest": "sha256:6b6f4f6c65a4bf97d8a8f548d162fb9b240c5df337f8cccc189f457b00aa7603",
               "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:d20ee48186dd4ea18a81b056f5098324b7c5ecf9adeece3988e0d18969494dc5",
+              "digest": "sha256:b76eb79fb72dbbde229db9542f1a04110a27a9d7f5d1d023577d71ad6907707c",
               "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:3a8ac401c1ab08100d2afc6b7313585d175d6513c53c1166ec08df3a12c3513d",
+              "digest": "sha256:1ff5e4654267b5c6fb75ece74601c13e16681fc91ac358980e9d2f6f8d03bb9c",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5301183b1cb682e618f281b9ff662d1f6ee427f35807d2b6e9f58f3da11afd",
+              "digest": "sha256:6e79fec67f17454052f78cddb086929bf0b62ec7f9499ed354eeef7cf3713620",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:296faa2bb54997ff4ef41819903a9acb9c739f48ad4034749c29e5bb73fc958b",
+              "digest": "sha256:74d4882addeeaa22bb51e866664886d127bd3e7bba11af00d059c43a034e4486",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:357f6ea568fe327891061d446a8a7664e9b9daa3e868cb250ef4ef80d98dc694",
+              "digest": "sha256:74ab1b889e99e280bdb11921abe89bfcffeb54a70ae9a91d725aa825aed39b01",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:29bd136de3c80cc37bf182cf3c910b74e2f7a41fe4cdc4c429568731449ee8e1",
+              "digest": "sha256:d87aa0088368a09227118d6d78469960b29ffa5c22fa6dd5c88882c84390a80c",
               "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1077,25 +1085,31 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:de75b26fff0f56e617051abca2b89ebe6ac659908571aee34474d19640fc49fa",
+              "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "reason": "outside_the_activity",
+              "version": "1.0.0"
+            },
+            {
+              "digest": "sha256:2ca5e6ca3cc0b4bae8d01c4b6808ae0d8119c39faf98d4ba783323db4d8306a8",
               "id": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+              "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
               "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8f5e3c198a962afe84ea1bf9ae3cabb0cebb5ad84eacc996cde494b61c14ccd5",
+              "digest": "sha256:6cbe586aeb7dd82022ee8acadd4f3babf1b4c0b0791c638407891a9753e0b985",
               "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+              "digest": "sha256:ef40ab676c75aee16a8a93f7b909063255c72f0dca2e9a6faaddf95a12679b18",
               "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1125,7 +1139,7 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:faa85b83a0f456352c7021ff083de1e280950f859e10c391edc4e7fb82c9995d",
+              "digest": "sha256:ac3c6d65239670e26cd83cc5a8cbd53ed2bec1a29756b852ee4da2d8987a732e",
               "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1143,13 +1157,13 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fc2c2a1815b83d2ef16110a18f2e60fbdcd54630d5236873841cd5f15538febc",
+              "digest": "sha256:51f9f9b374ff2ef0d049b75ab927aa66cb83e7d9cc300128d3ef46623f8b0382",
               "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8a659aa05b2a422f88d03d24f93f72725ec22137b3b23978653e35c421d28b08",
+              "digest": "sha256:ba383ba170ea00301e3a5c0e604d9401697e9e4fbb2ecf8c005e2bf3dc6b70bc",
               "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1157,12 +1171,12 @@
           ],
           "execution": {
             "bundle": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "content_digest": "sha256:961bfd439777d6540afc326ab6e8a1ac4efbbe912ba4ae8e45fe2479ac9c4a8a",
+              "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
+              "content_digest": "sha256:b805c125b4bc2f103c30bbec41482d469264672a5877f8872ba777c75712cde0",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
-              "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+              "tarball_digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
+              "signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
             },
             "detail": "the checks of the runtime stage are decided from the scanner's report, so no policy check ran",
             "evaluator": null,
@@ -1177,7 +1191,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+              "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -1220,15 +1234,15 @@
             "scanner_pin_digest": null,
             "scanner_check_mappings": [
               {
-                "assertions_mapped": 10,
+                "assertions_mapped": 11,
                 "copy_path": "units/database/runtime/scanner-check-mapping.json",
-                "descriptor_digest": "sha256:c7340e963596f2149bb51742d9b850ea62680ac6262061fc27a74632711021d6",
-                "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+                "descriptor_digest": "sha256:9133ecc2bfb4157531e8ea284b0105dd57f242ea1ea983ab5d3a298bc7da6f23",
+                "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
                 "file_path": null,
                 "id": "ILT.SCANNER_CHECKS.CATALOG",
                 "key_id": "dev-signing-key-vectors",
                 "origin": "served",
-                "signature": "rOkG5j8dYs_owIvNdI_jeTgZCcFJFUj9x3H9Z49LE78K0cY51A9gwqTYRgnE0IRBnWDBiu8Q0Exy_UWreMhJSw",
+                "signature": "MHwRo9NZPwdMy9rDkiaM7tGPlo3RjlUUMZiz_eCS7lxmAHURZej2GuhFrWfYC486xJg3-jyZMh-XBU6RNKC1uA",
                 "version": "1.0.0"
               }
             ],
@@ -1284,12 +1298,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "digest": "sha256:a60ab3daf38176bf68fab5480a393702d12ca378ebf31597efffd58736c1e513",
           "media_type": "application/json",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "size_bytes": 462,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 457,
           "source": null
         },
         {
@@ -1299,12 +1313,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "size_bytes": 18409,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18427,
           "source": null
         },
         {
@@ -1314,12 +1328,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb",
+          "digest": "sha256:374d710a819c222c5ee5462d1aff3032565591645a30d0f76b0e05d02e05a6e4",
           "media_type": "application/yaml",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "size_bytes": 1295,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1533,
           "source": null
         },
         {
@@ -1329,12 +1343,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+          "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
           "media_type": "application/json",
           "path": "units/database/runtime/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "runtime/compiled.json",
-          "size_bytes": 1243,
+          "size_bytes": 1325,
           "source": null
         },
         {
@@ -1344,12 +1358,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
+          "digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/database/runtime/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "runtime/bundle.tar.gz",
-          "size_bytes": 29175,
+          "size_bytes": 30428,
           "source": null
         },
         {
@@ -1378,7 +1392,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -1396,12 +1410,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2892,
+          "size_bytes": 3579,
           "source": null
         },
         {
@@ -1426,12 +1440,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+          "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
           "media_type": "application/json",
           "path": "units/database/runtime/scanner-check-mapping.json",
           "redaction_policy": null,
           "ref_id": "scanner-check-mapping.json",
-          "size_bytes": 5154,
+          "size_bytes": 5289,
           "source": null
         },
         {
@@ -1445,7 +1459,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -1479,7 +1493,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -1510,7 +1524,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ],
       [
         "units/database/runtime/resolutions/001.json",
@@ -1554,7 +1568,7 @@
         },
         "assertions_evaluated": 1,
         "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2
+          "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 2
         },
         "status_counts": {
           "pass": 1,
@@ -1638,12 +1652,12 @@
           "checks": [
             {
               "assertion": {
-                "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+                "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
                 "version": "1.0.0",
-                "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+                "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
               },
               "assertion_source": "server_bundle",
-              "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+              "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
               "scanner": {
                 "engine": "prowler",
                 "version": "5.53.0",
@@ -1653,7 +1667,7 @@
                 "subject_match": "cloud_identity"
               },
               "scanner_checks": {
-                "digest": "sha256:5f90ccd6cb0511b698d054242de5c961e6be8c881022bd7d1346c13f2489f547"
+                "digest": "sha256:02f7e36ac6c922d1831407b0fabc9f9fce1e50a935775f8f328f1b3bbd1ef1a4"
               },
               "compiled_digest": null,
               "compiler": null,
@@ -1681,7 +1695,7 @@
           },
           "failed_or_undecided": [
             {
-              "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "subject": {
                 "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
                 "identities": [
@@ -1712,11 +1726,12 @@
           ],
           "files": [
             {
-              "digest": "sha256:3fb1290efe3ff25e2ac368e23e408d28c358b0f81149629ba342789ee4357351",
+              "digest": "sha256:ce07a50ed97712c33a6e85016477166f068192c1cfc9ee9449bb3bb8f1075af1",
               "count": 2
             }
           ]
-        }
+        },
+        "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
       },
       "/stages": {
         "runtime": {
@@ -1724,7 +1739,7 @@
           "approvals": null,
           "assertions": {
             "count": 1,
-            "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+            "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
             "index": "units/database/runtime/assertions/compiled.json"
           },
           "checks_enforced_in_advisory_mode": null,
@@ -1739,7 +1754,7 @@
             "assertions_evaluated": 1,
             "assertions_required": {
               "origin": "server_pinned",
-              "required_assertion_digest": "sha256:1adbcbaccf8bfe506d20324dbd1a09b021232b8bf2a4f4d2958839a11920722f",
+              "required_assertion_digest": "sha256:3abc3ed98e6330f2d93b90552716d6940344c3e10f17fa3eee9b2ffea6a48e47",
               "value": 1
             },
             "evaluations": 2,
@@ -1779,7 +1794,7 @@
               "value": 3
             },
             "subjects_per_assertion": {
-              "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2
+              "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 2
             },
             "substituted_inputs": [],
             "truncated": {
@@ -1802,109 +1817,109 @@
           },
           "excluded_assertions": [
             {
-              "digest": "sha256:f8c35cca0353112f721f1b5fd40310758ff4117009d9fab609ac4f271df9ed33",
+              "digest": "sha256:e45edf34b4d92ba2cbe2807383b9db7c67eb4737e502f79fc82ef51783566914",
               "id": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e1c7193688d1d3e874df72a0603fbac229815fbcb6de8b4da091ee091b4c7ecb",
+              "digest": "sha256:63d8e42605ab81222d6637bb3feb88b81ed4713998d04d905210b0b414a9a9d1",
               "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:986865c79d3bab1859036eb29b0b6a85e83c1cc6a72ffcbe0f4c65e4a7b407e5",
+              "digest": "sha256:13d3e0328c979b11f3b6d04024a4ea3eac60733dd046bae06453f171e4e3f086",
               "id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
+              "digest": "sha256:7e71737bb4cbebdef893074e0aa8951df3f5a5e26dfc58bc537c28df3ba87d52",
               "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e419d8349adc87da59c7fcf10b3d07036a79082a62a79b006893ad98876c9513",
+              "digest": "sha256:df8fc2a2bb39781b4dd2ad2d406d4d4a1fba59c25a936c1fff645ac9776aa5b8",
               "id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c327313dc873f1546a05b36ecdeb4b9496ced0f271c98b023d85afd0ceb75ad9",
+              "digest": "sha256:3a2985b50cde704a86352ce169f132999b3b5bf90f8194334e5496a6e3ae0754",
               "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c66412ad0496fb3b39656015abaab876c406220afc62867c1a1769dce8db7e88",
+              "digest": "sha256:d64bb5fde16c2e5645bb00eecc374b24369f481959b47027d9cc44a1c41e36d4",
               "id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:718c5c5c6cc244993af10ffda9f008d2b89c8aeebb51dfbf8c0145a376f91f75",
+              "digest": "sha256:2e3d266e1533cf8b883731ddcd009af9c4766e691ad742f205b80d6b72c78aa5",
               "id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5d7bbb34675fa24148340c7691adae76d316320d0e6312d1bd2b5efe042e1b",
+              "digest": "sha256:634b8c8ef5bce69aef1c7d22653587f33495b808301774c46353a0aa1869a091",
               "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:58ea849692617d346f55f689af106487c540ce6e5371b7fab20b507f4ea52114",
+              "digest": "sha256:408e895a921a8a4a48ed531fe244ff2453e4116c9fd1e42592a166a789d3436b",
               "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:9a49114f7fc74142af60c27e29cb6b5ddfe2f5fe926365e03d8f4920a5b70c95",
+              "digest": "sha256:16da55f99b95e86b1a5bd0efb227d18f2f6e36d3522c5026abe5453319e31a55",
               "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:a5a613b9d4e79304705d2c7ca85a226b3943ab4b15b295271828a0a8f3246504",
+              "digest": "sha256:6b6f4f6c65a4bf97d8a8f548d162fb9b240c5df337f8cccc189f457b00aa7603",
               "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:d20ee48186dd4ea18a81b056f5098324b7c5ecf9adeece3988e0d18969494dc5",
+              "digest": "sha256:b76eb79fb72dbbde229db9542f1a04110a27a9d7f5d1d023577d71ad6907707c",
               "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:3a8ac401c1ab08100d2afc6b7313585d175d6513c53c1166ec08df3a12c3513d",
+              "digest": "sha256:1ff5e4654267b5c6fb75ece74601c13e16681fc91ac358980e9d2f6f8d03bb9c",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5301183b1cb682e618f281b9ff662d1f6ee427f35807d2b6e9f58f3da11afd",
+              "digest": "sha256:6e79fec67f17454052f78cddb086929bf0b62ec7f9499ed354eeef7cf3713620",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:296faa2bb54997ff4ef41819903a9acb9c739f48ad4034749c29e5bb73fc958b",
+              "digest": "sha256:74d4882addeeaa22bb51e866664886d127bd3e7bba11af00d059c43a034e4486",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:357f6ea568fe327891061d446a8a7664e9b9daa3e868cb250ef4ef80d98dc694",
+              "digest": "sha256:74ab1b889e99e280bdb11921abe89bfcffeb54a70ae9a91d725aa825aed39b01",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:29bd136de3c80cc37bf182cf3c910b74e2f7a41fe4cdc4c429568731449ee8e1",
+              "digest": "sha256:d87aa0088368a09227118d6d78469960b29ffa5c22fa6dd5c88882c84390a80c",
               "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1934,25 +1949,31 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:de75b26fff0f56e617051abca2b89ebe6ac659908571aee34474d19640fc49fa",
+              "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "reason": "outside_the_activity",
+              "version": "1.0.0"
+            },
+            {
+              "digest": "sha256:2ca5e6ca3cc0b4bae8d01c4b6808ae0d8119c39faf98d4ba783323db4d8306a8",
               "id": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+              "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
               "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8f5e3c198a962afe84ea1bf9ae3cabb0cebb5ad84eacc996cde494b61c14ccd5",
+              "digest": "sha256:6cbe586aeb7dd82022ee8acadd4f3babf1b4c0b0791c638407891a9753e0b985",
               "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+              "digest": "sha256:ef40ab676c75aee16a8a93f7b909063255c72f0dca2e9a6faaddf95a12679b18",
               "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -1982,7 +2003,7 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:faa85b83a0f456352c7021ff083de1e280950f859e10c391edc4e7fb82c9995d",
+              "digest": "sha256:ac3c6d65239670e26cd83cc5a8cbd53ed2bec1a29756b852ee4da2d8987a732e",
               "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2000,13 +2021,13 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fc2c2a1815b83d2ef16110a18f2e60fbdcd54630d5236873841cd5f15538febc",
+              "digest": "sha256:51f9f9b374ff2ef0d049b75ab927aa66cb83e7d9cc300128d3ef46623f8b0382",
               "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8a659aa05b2a422f88d03d24f93f72725ec22137b3b23978653e35c421d28b08",
+              "digest": "sha256:ba383ba170ea00301e3a5c0e604d9401697e9e4fbb2ecf8c005e2bf3dc6b70bc",
               "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2014,12 +2035,12 @@
           ],
           "execution": {
             "bundle": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "content_digest": "sha256:961bfd439777d6540afc326ab6e8a1ac4efbbe912ba4ae8e45fe2479ac9c4a8a",
+              "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
+              "content_digest": "sha256:b805c125b4bc2f103c30bbec41482d469264672a5877f8872ba777c75712cde0",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
-              "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+              "tarball_digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
+              "signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
             },
             "detail": "the checks of the runtime stage are decided from the scanner's report, so no policy check ran",
             "evaluator": null,
@@ -2034,7 +2055,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+              "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -2077,15 +2098,15 @@
             "scanner_pin_digest": null,
             "scanner_check_mappings": [
               {
-                "assertions_mapped": 10,
+                "assertions_mapped": 11,
                 "copy_path": "units/database/runtime/scanner-check-mapping.json",
-                "descriptor_digest": "sha256:c7340e963596f2149bb51742d9b850ea62680ac6262061fc27a74632711021d6",
-                "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+                "descriptor_digest": "sha256:9133ecc2bfb4157531e8ea284b0105dd57f242ea1ea983ab5d3a298bc7da6f23",
+                "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
                 "file_path": null,
                 "id": "ILT.SCANNER_CHECKS.CATALOG",
                 "key_id": "dev-signing-key-vectors",
                 "origin": "served",
-                "signature": "rOkG5j8dYs_owIvNdI_jeTgZCcFJFUj9x3H9Z49LE78K0cY51A9gwqTYRgnE0IRBnWDBiu8Q0Exy_UWreMhJSw",
+                "signature": "MHwRo9NZPwdMy9rDkiaM7tGPlo3RjlUUMZiz_eCS7lxmAHURZej2GuhFrWfYC486xJg3-jyZMh-XBU6RNKC1uA",
                 "version": "1.0.0"
               }
             ],
@@ -2141,12 +2162,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "digest": "sha256:a60ab3daf38176bf68fab5480a393702d12ca378ebf31597efffd58736c1e513",
           "media_type": "application/json",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "size_bytes": 462,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 457,
           "source": null
         },
         {
@@ -2156,12 +2177,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "size_bytes": 18409,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18427,
           "source": null
         },
         {
@@ -2171,12 +2192,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb",
+          "digest": "sha256:374d710a819c222c5ee5462d1aff3032565591645a30d0f76b0e05d02e05a6e4",
           "media_type": "application/yaml",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "size_bytes": 1295,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1533,
           "source": null
         },
         {
@@ -2186,12 +2207,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+          "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
           "media_type": "application/json",
           "path": "units/database/runtime/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "runtime/compiled.json",
-          "size_bytes": 1243,
+          "size_bytes": 1325,
           "source": null
         },
         {
@@ -2201,12 +2222,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
+          "digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/database/runtime/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "runtime/bundle.tar.gz",
-          "size_bytes": 29175,
+          "size_bytes": 30428,
           "source": null
         },
         {
@@ -2235,7 +2256,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2253,12 +2274,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2892,
+          "size_bytes": 3579,
           "source": null
         },
         {
@@ -2283,12 +2304,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+          "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
           "media_type": "application/json",
           "path": "units/database/runtime/scanner-check-mapping.json",
           "redaction_policy": null,
           "ref_id": "scanner-check-mapping.json",
-          "size_bytes": 5154,
+          "size_bytes": 5289,
           "source": null
         },
         {
@@ -2302,7 +2323,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2336,7 +2357,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "rds_instance_storage_encrypted"
             ],
@@ -2365,7 +2386,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -2396,7 +2417,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ],
       [
         "units/database/runtime/resolutions/001.json",
@@ -2504,7 +2525,7 @@
         },
         "assertions_evaluated": 1,
         "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+          "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 1
         },
         "status_counts": {
           "pass": 1,
@@ -2551,12 +2572,12 @@
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": {
               "engine": "prowler",
               "version": "5.53.0",
@@ -2566,7 +2587,7 @@
               "subject_match": "cloud_identity"
             },
             "scanner_checks": {
-              "digest": "sha256:5f90ccd6cb0511b698d054242de5c961e6be8c881022bd7d1346c13f2489f547"
+              "digest": "sha256:02f7e36ac6c922d1831407b0fabc9f9fce1e50a935775f8f328f1b3bbd1ef1a4"
             },
             "compiled_digest": null,
             "compiler": null,
@@ -2589,7 +2610,7 @@
         "failed_or_undecided": [],
         "files": [
           {
-            "digest": "sha256:36581cb682ad608a67f7dcde47c2c49ab67b308d02761692d394d67d46e3fc57",
+            "digest": "sha256:cf6c8607341979dee6602064127d2b377ed355344121f1d0966ed77ee183e601",
             "count": 1
           }
         ]
@@ -2600,7 +2621,7 @@
           "approvals": null,
           "assertions": {
             "count": 1,
-            "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+            "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
             "index": "units/database/runtime/assertions/compiled.json"
           },
           "checks_enforced_in_advisory_mode": null,
@@ -2615,7 +2636,7 @@
             "assertions_evaluated": 1,
             "assertions_required": {
               "origin": "server_pinned",
-              "required_assertion_digest": "sha256:1adbcbaccf8bfe506d20324dbd1a09b021232b8bf2a4f4d2958839a11920722f",
+              "required_assertion_digest": "sha256:3abc3ed98e6330f2d93b90552716d6940344c3e10f17fa3eee9b2ffea6a48e47",
               "value": 1
             },
             "evaluations": 1,
@@ -2655,7 +2676,7 @@
               "value": 2
             },
             "subjects_per_assertion": {
-              "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+              "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 1
             },
             "substituted_inputs": [],
             "truncated": {
@@ -2678,109 +2699,109 @@
           },
           "excluded_assertions": [
             {
-              "digest": "sha256:f8c35cca0353112f721f1b5fd40310758ff4117009d9fab609ac4f271df9ed33",
+              "digest": "sha256:e45edf34b4d92ba2cbe2807383b9db7c67eb4737e502f79fc82ef51783566914",
               "id": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e1c7193688d1d3e874df72a0603fbac229815fbcb6de8b4da091ee091b4c7ecb",
+              "digest": "sha256:63d8e42605ab81222d6637bb3feb88b81ed4713998d04d905210b0b414a9a9d1",
               "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:986865c79d3bab1859036eb29b0b6a85e83c1cc6a72ffcbe0f4c65e4a7b407e5",
+              "digest": "sha256:13d3e0328c979b11f3b6d04024a4ea3eac60733dd046bae06453f171e4e3f086",
               "id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
+              "digest": "sha256:7e71737bb4cbebdef893074e0aa8951df3f5a5e26dfc58bc537c28df3ba87d52",
               "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:e419d8349adc87da59c7fcf10b3d07036a79082a62a79b006893ad98876c9513",
+              "digest": "sha256:df8fc2a2bb39781b4dd2ad2d406d4d4a1fba59c25a936c1fff645ac9776aa5b8",
               "id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c327313dc873f1546a05b36ecdeb4b9496ced0f271c98b023d85afd0ceb75ad9",
+              "digest": "sha256:3a2985b50cde704a86352ce169f132999b3b5bf90f8194334e5496a6e3ae0754",
               "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:c66412ad0496fb3b39656015abaab876c406220afc62867c1a1769dce8db7e88",
+              "digest": "sha256:d64bb5fde16c2e5645bb00eecc374b24369f481959b47027d9cc44a1c41e36d4",
               "id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:718c5c5c6cc244993af10ffda9f008d2b89c8aeebb51dfbf8c0145a376f91f75",
+              "digest": "sha256:2e3d266e1533cf8b883731ddcd009af9c4766e691ad742f205b80d6b72c78aa5",
               "id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5d7bbb34675fa24148340c7691adae76d316320d0e6312d1bd2b5efe042e1b",
+              "digest": "sha256:634b8c8ef5bce69aef1c7d22653587f33495b808301774c46353a0aa1869a091",
               "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:58ea849692617d346f55f689af106487c540ce6e5371b7fab20b507f4ea52114",
+              "digest": "sha256:408e895a921a8a4a48ed531fe244ff2453e4116c9fd1e42592a166a789d3436b",
               "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:9a49114f7fc74142af60c27e29cb6b5ddfe2f5fe926365e03d8f4920a5b70c95",
+              "digest": "sha256:16da55f99b95e86b1a5bd0efb227d18f2f6e36d3522c5026abe5453319e31a55",
               "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:a5a613b9d4e79304705d2c7ca85a226b3943ab4b15b295271828a0a8f3246504",
+              "digest": "sha256:6b6f4f6c65a4bf97d8a8f548d162fb9b240c5df337f8cccc189f457b00aa7603",
               "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:d20ee48186dd4ea18a81b056f5098324b7c5ecf9adeece3988e0d18969494dc5",
+              "digest": "sha256:b76eb79fb72dbbde229db9542f1a04110a27a9d7f5d1d023577d71ad6907707c",
               "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:3a8ac401c1ab08100d2afc6b7313585d175d6513c53c1166ec08df3a12c3513d",
+              "digest": "sha256:1ff5e4654267b5c6fb75ece74601c13e16681fc91ac358980e9d2f6f8d03bb9c",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fe5301183b1cb682e618f281b9ff662d1f6ee427f35807d2b6e9f58f3da11afd",
+              "digest": "sha256:6e79fec67f17454052f78cddb086929bf0b62ec7f9499ed354eeef7cf3713620",
               "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:296faa2bb54997ff4ef41819903a9acb9c739f48ad4034749c29e5bb73fc958b",
+              "digest": "sha256:74d4882addeeaa22bb51e866664886d127bd3e7bba11af00d059c43a034e4486",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:357f6ea568fe327891061d446a8a7664e9b9daa3e868cb250ef4ef80d98dc694",
+              "digest": "sha256:74ab1b889e99e280bdb11921abe89bfcffeb54a70ae9a91d725aa825aed39b01",
               "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:29bd136de3c80cc37bf182cf3c910b74e2f7a41fe4cdc4c429568731449ee8e1",
+              "digest": "sha256:d87aa0088368a09227118d6d78469960b29ffa5c22fa6dd5c88882c84390a80c",
               "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2810,25 +2831,31 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:de75b26fff0f56e617051abca2b89ebe6ac659908571aee34474d19640fc49fa",
+              "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "reason": "outside_the_activity",
+              "version": "1.0.0"
+            },
+            {
+              "digest": "sha256:2ca5e6ca3cc0b4bae8d01c4b6808ae0d8119c39faf98d4ba783323db4d8306a8",
               "id": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+              "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
               "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8f5e3c198a962afe84ea1bf9ae3cabb0cebb5ad84eacc996cde494b61c14ccd5",
+              "digest": "sha256:6cbe586aeb7dd82022ee8acadd4f3babf1b4c0b0791c638407891a9753e0b985",
               "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+              "digest": "sha256:ef40ab676c75aee16a8a93f7b909063255c72f0dca2e9a6faaddf95a12679b18",
               "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2858,7 +2885,7 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:faa85b83a0f456352c7021ff083de1e280950f859e10c391edc4e7fb82c9995d",
+              "digest": "sha256:ac3c6d65239670e26cd83cc5a8cbd53ed2bec1a29756b852ee4da2d8987a732e",
               "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2876,13 +2903,13 @@
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:fc2c2a1815b83d2ef16110a18f2e60fbdcd54630d5236873841cd5f15538febc",
+              "digest": "sha256:51f9f9b374ff2ef0d049b75ab927aa66cb83e7d9cc300128d3ef46623f8b0382",
               "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
             },
             {
-              "digest": "sha256:8a659aa05b2a422f88d03d24f93f72725ec22137b3b23978653e35c421d28b08",
+              "digest": "sha256:ba383ba170ea00301e3a5c0e604d9401697e9e4fbb2ecf8c005e2bf3dc6b70bc",
               "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
               "reason": "outside_the_activity",
               "version": "1.0.0"
@@ -2890,12 +2917,12 @@
           ],
           "execution": {
             "bundle": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "content_digest": "sha256:961bfd439777d6540afc326ab6e8a1ac4efbbe912ba4ae8e45fe2479ac9c4a8a",
+              "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
+              "content_digest": "sha256:b805c125b4bc2f103c30bbec41482d469264672a5877f8872ba777c75712cde0",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
-              "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+              "tarball_digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
+              "signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
             },
             "detail": "the checks of the runtime stage are decided from the scanner's report, so no policy check ran",
             "evaluator": null,
@@ -2910,7 +2937,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+              "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -2953,15 +2980,15 @@
             "scanner_pin_digest": null,
             "scanner_check_mappings": [
               {
-                "assertions_mapped": 10,
+                "assertions_mapped": 11,
                 "copy_path": "units/database/runtime/scanner-check-mapping.json",
-                "descriptor_digest": "sha256:c7340e963596f2149bb51742d9b850ea62680ac6262061fc27a74632711021d6",
-                "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+                "descriptor_digest": "sha256:9133ecc2bfb4157531e8ea284b0105dd57f242ea1ea983ab5d3a298bc7da6f23",
+                "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
                 "file_path": null,
                 "id": "ILT.SCANNER_CHECKS.CATALOG",
                 "key_id": "dev-signing-key-vectors",
                 "origin": "served",
-                "signature": "rOkG5j8dYs_owIvNdI_jeTgZCcFJFUj9x3H9Z49LE78K0cY51A9gwqTYRgnE0IRBnWDBiu8Q0Exy_UWreMhJSw",
+                "signature": "MHwRo9NZPwdMy9rDkiaM7tGPlo3RjlUUMZiz_eCS7lxmAHURZej2GuhFrWfYC486xJg3-jyZMh-XBU6RNKC1uA",
                 "version": "1.0.0"
               }
             ],
@@ -3017,12 +3044,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "digest": "sha256:a60ab3daf38176bf68fab5480a393702d12ca378ebf31597efffd58736c1e513",
           "media_type": "application/json",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "size_bytes": 462,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 457,
           "source": null
         },
         {
@@ -3032,12 +3059,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "size_bytes": 18409,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18427,
           "source": null
         },
         {
@@ -3047,12 +3074,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb",
+          "digest": "sha256:374d710a819c222c5ee5462d1aff3032565591645a30d0f76b0e05d02e05a6e4",
           "media_type": "application/yaml",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "size_bytes": 1295,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1533,
           "source": null
         },
         {
@@ -3062,12 +3089,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:47267a93d1409c34c99f5aa097e39554f147dba4dd6ee4812519b2bbdf51b7a9",
+          "digest": "sha256:c56b6318fd3ba9b62d8f3150b27b61a1235c534706ff0e3aadbbfecf1f68ba1f",
           "media_type": "application/json",
           "path": "units/database/runtime/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "runtime/compiled.json",
-          "size_bytes": 1243,
+          "size_bytes": 1325,
           "source": null
         },
         {
@@ -3077,12 +3104,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
+          "digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/database/runtime/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "runtime/bundle.tar.gz",
-          "size_bytes": 29175,
+          "size_bytes": 30428,
           "source": null
         },
         {
@@ -3111,7 +3138,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3129,12 +3156,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2892,
+          "size_bytes": 3579,
           "source": null
         },
         {
@@ -3159,12 +3186,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:76f111102a3f9fe74183fb8efe169778a84b679b0c96388cb85de8475d6f17ea",
+          "digest": "sha256:c1ae65993e2b94e6dcb3fd0be70e47f441562089322600d8fc6e99ca9f9b1db6",
           "media_type": "application/json",
           "path": "units/database/runtime/scanner-check-mapping.json",
           "redaction_policy": null,
           "ref_id": "scanner-check-mapping.json",
-          "size_bytes": 5154,
+          "size_bytes": 5289,
           "source": null
         },
         {
@@ -3178,7 +3205,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3212,7 +3239,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -3243,7 +3270,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ]
   },
@@ -3280,7 +3307,7 @@
     "problems": [
       [
         "stages.runtime.scanners",
-        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of the unit its target selects"
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED for each resource of the unit its target selects"
       ]
     ],
     "set_record": {
@@ -3297,7 +3324,7 @@
       ],
       "/coverage/status_counts/not_applicable": 1,
       "/coverage/status_counts/not_evaluated": 0,
-      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0,
       "/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
       "/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
       "/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
@@ -3315,7 +3342,7 @@
       ],
       "/stages/runtime/coverage/status_counts/not_applicable": 1,
       "/stages/runtime/coverage/status_counts/not_evaluated": 0,
-      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0,
       "/stages/runtime/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
       "/stages/runtime/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
       "/stages/runtime/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
@@ -3328,15 +3355,15 @@
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": null,
             "scanner_checks": null,
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
             "compiler": {
               "version": "1.0.0",
               "contract_version": "0.1.0",
@@ -3362,7 +3389,7 @@
         "failed_or_undecided": [],
         "files": [
           {
-            "digest": "sha256:fb52b8755b7955639d026bfb0a7ba726efed37fda1c734d729402deea5a8c16d",
+            "digest": "sha256:ec6a2c4f1d97f752ea40e8ee4fafc568fb5b7ff33a72bb4af5ce18f4c0ce623e",
             "count": 1
           }
         ]
@@ -3374,7 +3401,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_applicable",
@@ -3390,7 +3417,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ]
   },
@@ -3466,15 +3493,15 @@
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": null,
             "scanner_checks": null,
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
             "compiler": {
               "version": "1.0.0",
               "contract_version": "0.1.0",
@@ -3500,7 +3527,7 @@
         "failed_or_undecided": [],
         "files": [
           {
-            "digest": "sha256:8f29b007d294dce83b8785afde5ec8a1c1bb728b29b3e54986a31a360d6341ff",
+            "digest": "sha256:46cfb741afb43e93bb36a837d23cbc995ea8eb13fef4a5cc6d03afad40b65896",
             "count": 1
           }
         ]
@@ -3512,7 +3539,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_applicable",
@@ -3528,7 +3555,7 @@
       [
         "units/left-out/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ]
   },
@@ -3614,15 +3641,15 @@
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": null,
             "scanner_checks": null,
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
             "compiler": {
               "version": "1.0.0",
               "contract_version": "0.1.0",
@@ -3648,7 +3675,7 @@
         "failed_or_undecided": [],
         "files": [
           {
-            "digest": "sha256:76c87f8d9bbff48023002a6c5ba62f3aa93a38c5a95efe448a192c325f07b6c1",
+            "digest": "sha256:458e0dc004c1646c1a09eea4411c413ea7c062a9af906d2221c3517363d07081",
             "count": 1
           }
         ]
@@ -3660,7 +3687,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_applicable",
@@ -3676,14 +3703,14 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ]
   },
   {
     "name": "a_pass_over_a_failure_the_scanner_reported",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:ab8dda969fa7bc2b3b8a9f6224fd3f80a03c300b90094d6e522d88a611f3be85",
+      "/change/evaluations/files/0/digest": "sha256:533903a67410009f8016643124b39a0c69e3599faa0bc96a1ff08fed7c760a4a",
       "/change/evaluations/failed_or_undecided": [],
       "/coverage/status_counts": {
         "error": 0,
@@ -3738,7 +3765,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
@@ -3765,7 +3792,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -3816,10 +3843,10 @@
   {
     "name": "a_check_none_of_whose_evaluations_are_in_the_files",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:64807e2359d9938b52b233645d5052ddb0cf204d52ed2f7ae1a0a74d3e707bd2",
+      "/change/evaluations/files/0/digest": "sha256:94d193fcfe485be1cbda7202ee761f89d67408fff9cffa39d2753750866729fd",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [
             "rds_instance_storage_encrypted"
           ],
@@ -3927,7 +3954,7 @@
   {
     "name": "a_mapped_assertion_with_one_evaluation_not_applicable_beside_resources_it_selects",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:fb52b8755b7955639d026bfb0a7ba726efed37fda1c734d729402deea5a8c16d",
+      "/change/evaluations/files/0/digest": "sha256:ec6a2c4f1d97f752ea40e8ee4fafc568fb5b7ff33a72bb4af5ce18f4c0ce623e",
       "/change/evaluations/failed_or_undecided": [],
       "/change/evaluations/checks/0/outcomes": [
         {
@@ -3939,7 +3966,7 @@
       ],
       "/change/evaluations/checks/0/scanner": null,
       "/change/evaluations/checks/0/scanner_checks": null,
-      "/change/evaluations/checks/0/compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+      "/change/evaluations/checks/0/compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
       "/change/evaluations/checks/0/compiler": {
         "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
         "contract_version": "0.1.0",
@@ -3969,7 +3996,7 @@
         }
       },
       "/coverage/subjects_per_assertion": {
-        "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0
+        "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0
       },
       "/stages/runtime/coverage/evaluations": 1,
       "/stages/runtime/coverage/subjects_evaluated": 0,
@@ -3992,7 +4019,7 @@
         }
       },
       "/stages/runtime/coverage/subjects_per_assertion": {
-        "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0
+        "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0
       }
     },
     "edit_file": [
@@ -4001,7 +4028,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_applicable",
@@ -4017,7 +4044,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ],
     "problems": [
@@ -4038,10 +4065,10 @@
   {
     "name": "an_evaluation_the_row_of_its_check_does_not_count",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:85b9061144217da82aa9497dcd735c0780d38d8e1862e73a41c4377f87eb7159",
+      "/change/evaluations/files/0/digest": "sha256:8583b27c6fa452c8aba4b7a5ac47ebec762beec56890469008766513f07d0850",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [
             "rds_instance_storage_encrypted"
           ],
@@ -4077,7 +4104,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "rds_instance_storage_encrypted"
             ],
@@ -4106,7 +4133,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -4137,7 +4164,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ],
     "problems": [
@@ -4150,10 +4177,10 @@
   {
     "name": "a_listing_that_is_not_the_first_the_files_give",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:3f3579c6d441a7298deb275aeb94de0247736f607f8ec4a4ce7e1f467bc4a2af",
+      "/change/evaluations/files/0/digest": "sha256:c96f27c1f51e39ca76c177cc224cd5aaa48bc3c6e6775ceddb823fe27cacac43",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [
             "rds_instance_storage_encrypted"
           ],
@@ -4189,7 +4216,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
@@ -4216,7 +4243,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "rds_instance_storage_encrypted"
             ],
@@ -4249,7 +4276,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ],
     "problems": [
@@ -4262,10 +4289,10 @@
   {
     "name": "an_evaluation_its_check_cannot_give",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:449d342e46e2586bf846327226ad87d1e0103a7fbe2971cc3b1bdef879fd937f",
+      "/change/evaluations/files/0/digest": "sha256:10da89edd7526983cd85edd9a2d1a1f84df7d6bc13e467dfcf5a077e3b4ea9cd",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [
             "rds_instance_storage_encrypted"
           ],
@@ -4301,7 +4328,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "a_rule_the_check_does_not_run"
             ],
@@ -4330,7 +4357,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -4361,7 +4388,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ],
     "problems": [
@@ -4395,10 +4422,10 @@
   {
     "name": "an_evaluation_about_a_resource_of_the_unit_the_target_does_not_select",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:8f4285d44be89991ad281fb37646d7ff999b1d4a093ed0b3dec1194341755363",
+      "/change/evaluations/files/0/digest": "sha256:c92dabced6404cc594710bc1db6c96e54e501f78a508dc833704fc1d46e6da5d",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "subject": {
             "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
             "identities": [
@@ -4434,7 +4461,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -4461,7 +4488,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "rds_instance_storage_encrypted"
             ],
@@ -4494,7 +4521,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ],
     "problems": [
@@ -4507,10 +4534,10 @@
   {
     "name": "an_assertion_no_scanner_check_decides_that_names_a_scanner",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:19584f2c1c1a6b02b96b36b8dd015125167d569cc8cc72a6f538ef5f2fde8785",
+      "/change/evaluations/files/0/digest": "sha256:07b9738cf27fc6ba5c86b363fb80442d9b7de7e50bb76ae6ffd23942bb6ac735",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "subject": {
             "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
             "identities": [
@@ -4537,7 +4564,7 @@
           "undecided_rule_ids": []
         },
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "subject": {
             "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
             "identities": [
@@ -4581,7 +4608,7 @@
         "version": "5.53.0"
       },
       "/change/evaluations/checks/0/scanner_checks": {
-        "digest": "sha256:5f90ccd6cb0511b698d054242de5c961e6be8c881022bd7d1346c13f2489f547"
+        "digest": "sha256:02f7e36ac6c922d1831407b0fabc9f9fce1e50a935775f8f328f1b3bbd1ef1a4"
       },
       "/change/evaluations/checks/0/compiled_digest": null,
       "/change/evaluations/checks/0/compiler": null,
@@ -4630,7 +4657,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
@@ -4657,7 +4684,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -4688,7 +4715,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9"
+        "sha256:aedaf208a72879bdc3cdccfd21e5d5ffc9a94d25e14e95e67ec67efa7fc838ae"
       ]
     ],
     "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
@@ -4756,10 +4783,10 @@
   {
     "name": "runtime_check_listing_an_evaluation_about_a_resource_the_record_does_not_resolve",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:7f8f056f993dcd558b83fc6ff37daaaa63ba8d8bf5aec205b817e29506c42093",
+      "/change/evaluations/files/0/digest": "sha256:3e4b01fd77db138e22c41a0be4e507cb682a84a2e9f87c9519f659f4d47a86f2",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [
             "rds_instance_storage_encrypted"
           ],
@@ -4795,7 +4822,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [
               "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
@@ -4822,7 +4849,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [
               "rds_instance_storage_encrypted"
             ],

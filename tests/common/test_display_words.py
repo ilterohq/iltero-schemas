@@ -216,7 +216,7 @@ def test_the_words_of_the_unit_records_reasons_tell_the_reader_what_to_give_and_
 
 
 def test_the_audit_package_words_say_what_a_policy_enforced_record_needs_of_its_other_records() -> None:
-    sentence = DISPLAY_WORDS.audit_package.does_not_show[5].text
+    sentence = DISPLAY_WORDS.audit_package.does_not_show[6].text
     assert "A package holds each unit's subject record and may hold its other accepted records." in sentence
     assert "policy-enforced only when every one is in the package or given beside it" in sentence
     assert "no disagreement between it and another of them fails it" in sentence
@@ -224,8 +224,8 @@ def test_the_audit_package_words_say_what_a_policy_enforced_record_needs_of_its_
         "a disagreement between two other records, or a replaced record that differs, is listed without failing it"
         in (sentence)
     )
-    assert "The files an other record cites are not checked" in sentence
-    assert "a package holds only files a reported record cites" in sentence
+    assert "The files another accepted record cites are not checked" in sentence
+    assert "a file in a run's folder that none cites is a problem of the run" in sentence
 
 
 def test_the_words_for_a_record_without_its_cited_files_say_verifying_it_alone_does_not_compare_unit_records() -> None:

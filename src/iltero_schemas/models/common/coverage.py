@@ -14,16 +14,17 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.coverage_gaps import (
-    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
     CHECKED_AFTER_DEPLOYMENT,
     IDENTITY_REASONS,
     MAX_GAPS,
-    NO_APPLIED_IDENTITIES_FOR_THE_UNIT,
     NOT_IN_THE_READING,
     NOT_IN_THE_READING_OF_A_SELECTED_TYPE,
     PROVIDER_SOURCE_GAP_REASONS,
     READ_BEFORE_THE_APPLIED_IDENTITIES,
     READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE,
+    SCANNER_RESULT_NOT_REQUIRED,
+    UNIT_DOCUMENT_CLAUSES,
+    VALUE_ONLY_A_SERVER_SUPPLIES,
     WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE,
     WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE,
     EvaluatorDidNotDecideGap,
@@ -43,7 +44,7 @@ from iltero_schemas.models.common.coverage_parts import (
     SubstitutedInput,
     Truncated,
 )
-from iltero_schemas.models.common.event_reasons import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import NO_ENGINE, STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import (
     EVALUATOR_ERROR_REASON,
     EXCLUDED_IDENTITY_REASON,
@@ -52,19 +53,24 @@ from iltero_schemas.models.common.evidence_status import (
     NO_RESOURCE_DETAIL,
     NO_RESOURCE_REASON,
     NOT_IN_THE_READING_REASON,
+    OWN_CONDITION_REASON,
     PLAN_REASON,
     READ_BEFORE_THE_APPLIED_IDENTITIES_REASON,
     REQUIRED_CHECKS_REASON,
+    SCANNER_RESULTS_REASON,
     STATE_DETAIL,
     STATE_REASON,
     SUBSTITUTED_REASON,
+    VALUE_ONLY_A_SERVER_SUPPLIES_REASON,
     EvidenceStatus,
     GapReason,
     GapReasonValue,
     evidence_status,
+    value_only_a_server_supplies_detail,
 )
 from iltero_schemas.models.common.fields import Count, Status
 from iltero_schemas.models.common.server_held_parts import Engine
+from iltero_schemas.models.iac.scanner_evaluator import NO_SCANNER_REPORT
 
 __all__ = [
     "Coverage",
@@ -74,7 +80,6 @@ __all__ = [
     "MAX_SUBSTITUTED_INPUTS",
     "STATUSES",
     "StageOutcome",
-    "UNIT_DOCUMENT_CLAUSES",
     "VERDICT_RANKING",
     "Verdict",
     "VerdictReason",
@@ -82,12 +87,15 @@ __all__ = [
     "every_required_check_made",
     "stage_outcome",
     "state_not_read_reason_problem",
+    "undecided_count",
 ]
 
 STATUSES: tuple[Status, ...] = ("pass", "fail", "unknown", "not_applicable", "not_evaluated", "error")
-# A verdict: every required check passed or did not apply (``met``); a required check failed (``not_met``); a
-# required check could not be decided (``undecided``); or the stage could not make every required check
-# (``incomplete``). A required check is an assertion the stage was required to evaluate, about a subject in scope.
+# A verdict: every required check passed, did not apply, was postponed until after the deployment, or is one only a
+# scanner can decide that the run did not require a scanner result for, or needs a value only a server supplies in a run
+# no server opened where another check passed (``met``); a required check failed
+# (``not_met``); a required check could not be decided (``undecided``); or the stage could not make every required
+# check (``incomplete``). A required check is an assertion the stage was required to evaluate, about a subject in scope.
 VerdictValue = Literal["met", "not_met", "undecided", "incomplete"]
 # Why a verdict is incomplete: a required check was not evaluated (a required assertion with no evaluation, a check
 # not evaluated, a truncated list, a state not read, a resource of a type an assertion of the stage selects that its
@@ -126,7 +134,12 @@ class Verdict(StrictModel):
     """
 
     value: VerdictValue
-    """The verdict: ``met``, every required check passed, did not apply, or was postponed until after the deployment;
+    """The verdict: ``met``, every required check passed, did not apply, was postponed until after the deployment,
+    is one that only a scanner can decide, no scanner decided, and the run did not require a scanner result for (the
+    evidence then has gaps: ``checks_no_scanner_decided``), or is one Iltero ships that needs a value only a server
+    supplies, in a run no server opened where at least one check passed (the evidence then has gaps:
+    ``value_only_a_server_supplies``). A check whose own condition was not evaluated can have
+    passed on a scanner's result alone (the evidence then has gaps: ``own_condition_not_evaluated``);
     ``not_met``, a required check failed; ``undecided``, a required check could not be decided; ``incomplete``, not
     every required check was made, or an evaluator ended in an error."""
     reason: VerdictReason | None
@@ -214,8 +227,21 @@ class Coverage(StrictModel):
         if self.failed_checks_excepted > self.status_counts["fail"]:
             raise ValueError("a stage counts no more failed checks as excepted than it has failed checks")
         self._check_evaluator_status_counts()
+        # The next check covers this one too, and this one names the postponed checks alone.
         if postponed_count(self.gaps) > self.status_counts["unknown"]:
             raise ValueError(f"a stage counts no more checks as {CHECKED_AFTER_DEPLOYMENT} than it left unknown")
+        if (
+            postponed_count(self.gaps) + count_of(self.gaps, VALUE_ONLY_A_SERVER_SUPPLIES)
+            > self.status_counts["unknown"]
+        ):
+            raise ValueError(
+                f"a stage counts no more checks as {CHECKED_AFTER_DEPLOYMENT} and {VALUE_ONLY_A_SERVER_SUPPLIES} "
+                "together than it left unknown"
+            )
+        if count_of(self.gaps, SCANNER_RESULT_NOT_REQUIRED) > self.status_counts["not_evaluated"]:
+            raise ValueError(
+                f"a stage counts no more checks as {SCANNER_RESULT_NOT_REQUIRED} than it left not evaluated"
+            )
         self._check_gap_order()
         self._check_provider_source_gaps()
         gaps = {(gap.kind, gap.plan_index) for gap in self.gaps if isinstance(gap, PlanIndexGap)}
@@ -269,7 +295,10 @@ class StageOutcome(StrictModel):
 
 def state_not_read_reason_problem(index: int) -> tuple[str, str]:
     """The integrity problem of event ``index`` giving a state not read as its reason where the record shows none."""
-    return (f"events.{index}.evaluation.status_reason", "names a state not read the record does not")
+    return (
+        f"events.{index}.evaluation.status_reason",
+        "says the state after the apply was not read, but the record does not say so",
+    )
 
 
 def _unseen_resources_detail(coverage: Coverage) -> str | None:
@@ -291,34 +320,27 @@ def _unseen_resources_detail(coverage: Coverage) -> str | None:
     )
 
 
-# What each gap about the unit's applied identities document says of the checks it left unmade.
-UNIT_DOCUMENT_CLAUSES: Final[dict[str, str]] = {
-    NO_APPLIED_IDENTITIES_FOR_THE_UNIT: (
-        "the server served no applied identities document for the unit, so no resource could be matched to the unit"
-    ),
-    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY: (
-        "the server accepted a later deployment record of the unit but no applied identities document from that "
-        "run, so a resource that run added or replaced could not be matched to the unit"
-    ),
-}
-
-
 def _required_checks_missing(coverage: Coverage) -> str | None:
     """Why the stage did not make every required check, or None when it made them all.
 
-    A required check is one required assertion about one subject in scope. An assertion that ran and found no subject
-    in scope made all of its checks: it had none to make. A resource of a type an assertion of the stage selects that
-    the stage's checks could not see (``_unseen_resources_detail``) is a check not made, whatever else is missing; its
-    clause follows an earlier reason, joined with "; ".
+    A required check is one required assertion about one subject in scope. One that no scanner decided, and that the run
+    did not need a scanner to decide (``SCANNER_RESULT_NOT_REQUIRED``), is not missing. An assertion that ran and found
+    no subject in scope made all of its checks: it had none to make. A resource of a type an assertion of the stage
+    selects that the stage's checks could not see (``_unseen_resources_detail``) is a check not made, whatever else is
+    missing; its clause follows an earlier reason, joined with "; ".
     """
     counts = coverage.status_counts
     required = coverage.assertions_required.value
     with_evaluations = len(coverage.subjects_per_assertion)
+    not_required = count_of(coverage.gaps, SCANNER_RESULT_NOT_REQUIRED)
+    not_evaluated = counts["not_evaluated"] - not_required
     detail: str | None = None
     if with_evaluations < required:
         detail = f"{required - with_evaluations} of {required} required assertions have no evaluation"
-    elif counts["not_evaluated"]:
-        detail = f"{counts['not_evaluated']} of {coverage.evaluations} required checks were not evaluated"
+    elif not_evaluated:
+        detail = f"{not_evaluated} of {coverage.evaluations} required checks were not evaluated"
+        if not_required:
+            detail += f", besides {not_required} that the run did not require a scanner result for"
     elif coverage.truncated.value:
         detail = "the list of evaluations was cut short"
     document_gaps = [gap.kind for gap in coverage.gaps if isinstance(gap, UnitDocumentGap)]
@@ -334,6 +356,16 @@ def every_required_check_made(coverage: Coverage) -> bool:
     )
 
 
+def undecided_count(coverage: Coverage) -> int:
+    """How many of a stage's checks are open and keep it from being met. An unknown check is not one of them when it is
+    postponed until after the deployment, which decides it later, or when it needs a value only a server supplies and at
+    least one check of the stage passed: a stage where no check passed has decided nothing. ``coverage`` is one stage's,
+    never a record's combined one, whose passed checks may be another stage's."""
+    counts = coverage.status_counts
+    needs_a_server = count_of(coverage.gaps, VALUE_ONLY_A_SERVER_SUPPLIES) if counts["pass"] else 0
+    return counts["unknown"] - postponed_count(coverage.gaps) - needs_a_server
+
+
 def _stage_verdict(coverage: Coverage) -> tuple[VerdictValue, VerdictReason | None]:
     """The verdict the stage's counts call for."""
     counts = coverage.status_counts
@@ -343,10 +375,15 @@ def _stage_verdict(coverage: Coverage) -> tuple[VerdictValue, VerdictReason | No
         return "incomplete", "not_evaluated"
     if counts["error"]:
         return "incomplete", "evaluator_failed"
-    # A check postponed until after the deployment is decided later, not undecided.
-    if counts["unknown"] > postponed_count(coverage.gaps):
+    if undecided_count(coverage):
         return "undecided", None
     return ("not_met", EVERY_FAILURE_EXCEPTED) if counts["fail"] else ("met", None)
+
+
+# The evaluators a check's own condition names when it was not evaluated: the policy evaluator, or none when none ran.
+_OWN_CONDITION_ENGINES = frozenset({"opa", NO_ENGINE})
+# Why a check's own condition was not evaluated. A check with no scanner report has no condition of its own.
+_OWN_CONDITION_REASONS = STATUS_REASONS["not_evaluated"] - {NO_SCANNER_REPORT}
 
 
 def stage_outcome(coverage: Coverage) -> StageOutcome:
@@ -361,11 +398,15 @@ def stage_outcome(coverage: Coverage) -> StageOutcome:
     The evidence has gaps for every reason that holds, listed in the order of ``GAP_REASON_PRECEDENCE``: an evaluator
     ended in an error, even one another evaluator's verdict on the same assertion and subject outweighed; the state
     after the apply was not read; a required check was not made, whatever the verdict, so a failure never hides a
-    missing check; the plan does not say it is complete; inputs were replaced with placeholders; plan resources were
-    left out of scope for their identity; resources in scope come from a provider with no resource kinds, or from a
-    source its provider's kind table was not reviewed against; no required assertion found a subject in scope and every
-    evaluation without a subject says it applied to nothing; or the stage was required to evaluate no assertion. Only
-    the first three change the verdict.
+    missing check; no scanner decided checks only scanners decide, and the run required none that was sure to; a check's
+    own condition was not evaluated and another evaluator gave the check its result; the plan does not say it is
+    complete; inputs were replaced with placeholders; plan resources were left out of scope for their identity;
+    resources in scope come from a provider with no resource categories, or from a source its provider's category table
+    was not reviewed against; checks need a value only a server supplies, and no server opened the run; no required
+    assertion found a subject in scope and every evaluation without a subject says it applied to nothing; or the stage
+    was required to evaluate no assertion. Only the first three change the verdict. Deferred changes, related copies
+    left out, settings matched by inference and unresolved references are listed in the coverage only: they give no
+    reason.
     """
     value, incomplete = _stage_verdict(coverage)
     errors = coverage.status_counts["error"]
@@ -388,6 +429,28 @@ def stage_outcome(coverage: Coverage) -> StageOutcome:
         holding[STATE_REASON] = STATE_DETAIL
     if (missing := _required_checks_missing(coverage)) is not None:
         holding[REQUIRED_CHECKS_REASON] = missing
+    not_required = count_of(coverage.gaps, SCANNER_RESULT_NOT_REQUIRED)
+    if not_required:
+        holding[SCANNER_RESULTS_REASON] = (
+            f"no scanner decided {not_required} {'check' if not_required == 1 else 'checks'} that only a scanner can "
+            f"decide, and the run did not require a scanner result for {'it' if not_required == 1 else 'them'}"
+        )
+    needs_a_server = count_of(coverage.gaps, VALUE_ONLY_A_SERVER_SUPPLIES)
+    if needs_a_server:
+        holding[VALUE_ONLY_A_SERVER_SUPPLIES_REASON] = value_only_a_server_supplies_detail(needs_a_server)
+    own = sum(
+        gap.count
+        for gap in coverage.gaps
+        if isinstance(gap, EvaluatorDidNotDecideGap)
+        and gap.engine in _OWN_CONDITION_ENGINES
+        and gap.reason in _OWN_CONDITION_REASONS
+    )
+    if own:
+        holding[OWN_CONDITION_REASON] = (
+            "1 check's own condition was not evaluated, so its result comes only from a scanner"
+            if own == 1
+            else f"{own} checks' own conditions were not evaluated, so their results come only from scanners"
+        )
     if plan is not None:
         holding[PLAN_REASON] = (
             "the plan says it is incomplete" if plan.value is False else "the plan does not say it is complete"

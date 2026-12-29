@@ -11,10 +11,11 @@ from pydantic import ValidationError
 
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.coverage import UNIT_DOCUMENT_CLAUSES, Coverage, stage_outcome
+from iltero_schemas.models.common.coverage import Coverage, stage_outcome
 from iltero_schemas.models.common.coverage_gaps import (
     APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
     NO_APPLIED_IDENTITIES_FOR_THE_UNIT,
+    UNIT_DOCUMENT_CLAUSES,
     UNIT_DOCUMENT_GAP_KINDS,
     WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE,
 )
@@ -28,7 +29,7 @@ NO_DOCUMENT = "iac/tracked_run_runtime_check_no_applied_identities"
 NO_DOCUMENT_EMPTY = "iac/tracked_run_runtime_check_empty_reading_no_applied_identities"
 OLDER = "iac/tracked_run_runtime_check_applied_identities_older_than_the_latest_apply"
 WITHHELD_BESIDE_PASSING = "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource"
-LOCAL_NAMING_NO_SELECTED_KIND = "iac/local_run_runtime_check_naming_no_selected_kind"
+LOCAL_NAMING_NO_SELECTED_CATEGORY = "iac/local_run_runtime_check_naming_no_selected_category"
 GAP_NAMES = (NO_APPLIED_IDENTITIES_FOR_THE_UNIT, APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY)
 
 
@@ -75,8 +76,8 @@ def test_a_withheld_resource_beside_a_passing_one_is_counted_and_the_passing_one
     assert CAR.model_validate(document).verdict.value == "incomplete"
 
 
-def test_a_local_reading_with_findings_naming_no_selected_kind_leaves_each_evaluation_unresolved() -> None:
-    document = _document(LOCAL_NAMING_NO_SELECTED_KIND)
+def test_a_local_reading_with_findings_naming_no_selected_category_leaves_each_evaluation_unresolved() -> None:
+    document = _document(LOCAL_NAMING_NO_SELECTED_CATEGORY)
     assert _evaluations(document) == {("not_evaluated", "subject_unresolved", None)}
     CAR.model_validate(document)
 

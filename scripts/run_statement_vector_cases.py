@@ -11,7 +11,7 @@ from typing import Any
 from es256 import HALF
 from run_statement_vector_acceptance_cases import external_image_cases
 from run_statement_vector_advisory_cases import advisory_cases
-from run_statement_vector_approval_cases import approval_cases
+from run_statement_vector_approval_cases import NOT_A_STATEMENT, approval_cases
 from run_statement_vector_builders import (
     DEPLOYED,
     IMAGE,
@@ -50,23 +50,23 @@ from iltero_schemas.signing.signature import P256_ORDER
 from iltero_schemas.statement import der_signature
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION, stand_in_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
-from iltero_schemas.vectors.vector_run_statements import (
-    AUDIT_PACKAGE_KEY_ID,
-    RETENTION_DAYS,
-    RUN_STATEMENT_KEY_ID,
-    days_after,
-)
+from iltero_schemas.vectors.vector_run_statements import RETENTION_DAYS, days_after
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 
 # When the run of the case of a key retired before it ended ended.
 RETIRED_END = "2026-11-27T00:00:00.000Z"
 
 
 def cases(
-    signer: Signer, operator: Signer, audit_package: Signer, reissues: ReissueCases
+    signer: Signer,
+    operator: Signer,
+    audit_package: dict[str, Any],
+    run_list: dict[str, Any],
+    reissues: ReissueCases,
 ) -> dict[str, list[dict[str, Any]]]:
     """Every case, by its folder of cases, with what reading it gives; ``operator`` signs for the sample operator's
-    server, ``audit_package`` with the development key of the audit package purpose, and ``reissues`` gives the cases
-    of re-issued statements."""
+    server, ``audit_package`` and ``run_list`` are envelopes of the other statements the same key signs, and
+    ``reissues`` gives the cases of re-issued statements."""
     deployed = {"record": DEPLOYED}
     image = {"record": IMAGE}
     payload = payload_of(deployed)
@@ -78,7 +78,7 @@ def cases(
     high = signature[:HALF] + (P256_ORDER - int.from_bytes(signature[HALF:], "big")).to_bytes(HALF, "big")
     high_s = {
         **statement,
-        "signatures": [{"keyid": RUN_STATEMENT_KEY_ID, "sig": base64.b64encode(der_signature(high)).decode()}],
+        "signatures": [{"keyid": SERVER_KEY_ID, "sig": base64.b64encode(der_signature(high)).decode()}],
     }
 
     def signed(edit: Edit, base: Mapping[str, Any] = deployed, *, checked: bool = True) -> dict[str, Any]:
@@ -132,10 +132,10 @@ def cases(
 
     invalid_iac: list[Case] = [
         *(
-            (name, deployed, key.envelope(payload, key_id=key_id), "development", refused("key_of_another_purpose"))
-            for name, key, key_id in (
-                ("statement_signed_with_a_key_of_another_purpose", signer, "dev-signing-key-vectors"),
-                ("statement_signed_with_an_audit_package_key", audit_package, AUDIT_PACKAGE_KEY_ID),
+            (f"{name}_given_as_the_run_statement", deployed, other, "development", refused(NOT_A_STATEMENT, rule))
+            for name, other, rule in (
+                ("audit_package_statement", audit_package, "String should match pattern '^[a-z0-9_][a-z0-9_-]{0,63}$'"),
+                ("run_list", run_list, "Input should be 'https://iltero.com/statements/run-close/v1'"),
             )
         ),
         ("statement_signed_with_a_revoked_key", deployed, statement, "development_key_revoked", refused("key_revoked")),

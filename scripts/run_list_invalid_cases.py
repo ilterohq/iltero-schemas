@@ -196,7 +196,7 @@ TABLE: list[tuple[str, Edit, str | None]] = [
     ),
     (
         "run_list_replacing_one_for_another_reason",
-        _predicate(replaces={"digest": "sha256:" + "0" * 64, "key_id": "dev-run-lists", "reason": "rebuilt"}),
+        _predicate(replaces={"digest": "sha256:" + "0" * 64, "key_id": "dev-server-signing-key", "reason": "rebuilt"}),
         None,
     ),
     ("field_beside_the_run_list_fields", _predicate(extra=1), None),

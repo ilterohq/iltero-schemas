@@ -339,5 +339,88 @@
     "given": "scanner_reports/image/given/grype_with_text_that_has_no_utf_8_form.json",
     "message": "the grype report holds text that has no UTF-8 form",
     "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "given_grype_report_with_an_exploit_data_entry_that_names_no_cve",
+    "check": "given_scanner_report",
+    "tool": "grype",
+    "given": "scanner_reports/image/given/wolfi_base_grype.json",
+    "set": {
+      "/matches/0/vulnerability/epss": [
+        {
+          "epss": 0.001,
+          "percentile": 0.5,
+          "date": "2026-12-01"
+        }
+      ]
+    },
+    "message": "match 0 exploit data entry in epss has no cve",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "given_grype_report_with_an_exploit_data_entry_that_is_not_an_object",
+    "check": "given_scanner_report",
+    "tool": "grype",
+    "given": "scanner_reports/image/given/wolfi_base_grype.json",
+    "set": {
+      "/matches/0/vulnerability/knownExploited": [
+        "CVE-2025-49796"
+      ]
+    },
+    "message": "match 0 exploit data entry in knownExploited is not an object",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "given_grype_report_with_an_exploit_data_list_that_is_not_a_list",
+    "check": "given_scanner_report",
+    "tool": "grype",
+    "given": "scanner_reports/image/given/wolfi_base_grype.json",
+    "set": {
+      "/matches/0/vulnerability/knownExploited": {
+        "cve": "CVE-2025-49796"
+      }
+    },
+    "message": "match 0 exploit data list knownExploited is not a list",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "kept_grype_report_whose_other_cve_ids_are_not_sorted",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/wolfi_base_grype.json",
+    "set": {
+      "/findings/0/other_cve_ids": [
+        "CVE-2025-49796",
+        "CVE-2025-49795"
+      ]
+    },
+    "message": "the grype report cannot be kept: findings.0 a finding lists its other CVE ids sorted, each once",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "kept_grype_report_whose_other_cve_ids_name_the_findings_own_id",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/wolfi_base_grype.json",
+    "set": {
+      "/findings/0/other_cve_ids": [
+        "CVE-2026-100290"
+      ]
+    },
+    "message": "the grype report cannot be kept: findings.0 a finding's other CVE ids are neither its own id nor its related ids",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "kept_grype_report_whose_other_cve_ids_name_a_related_id",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/wolfi_base_grype.json",
+    "set": {
+      "/findings/0/related_ids": [
+        "CVE-2025-49796"
+      ],
+      "/findings/0/other_cve_ids": [
+        "CVE-2025-49796"
+      ]
+    },
+    "message": "the grype report cannot be kept: findings.0 a finding's other CVE ids are neither its own id nor its related ids",
+    "reason": "not_a_document_of_its_kind"
   }
 ]

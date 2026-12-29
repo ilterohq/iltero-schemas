@@ -69,8 +69,10 @@ __all__ = [
 # provider's or a provisioner's configuration, or is a fixed value in an unplanned resource's arguments; it is a fixed
 # value a plan repeats from how it was written (``configuration_value``: a constant, a variable's default or value,
 # the text of a failed check or a generated configuration, hidden whether or not it is a secret; the reason does not
-# say which); or it sits in a field the reading of a workload does not use, which can hold a container's environment
-# values, its arguments, or text another tool or the container wrote.
+# say which); it sits in a field the reading of a workload does not use, which can hold a container's environment
+# values, its arguments, or text another tool or the container wrote; or nothing says whether it holds a sensitive value
+# (``sensitivity_unknown``: a message of the apply log when the state after the apply, which marks the sensitive values
+# the apply made, was not read).
 SensitiveMarkReason = Literal[
     "declared_sensitive",
     "provider_configuration",
@@ -78,6 +80,7 @@ SensitiveMarkReason = Literal[
     "unplanned_configuration",
     "configuration_value",
     "field_not_read",
+    "sensitivity_unknown",
 ]
 # Why a policy's own rules hid a value: it equals or holds a value a tool declared sensitive, it sits at a path the
 # project configured, its key or the name beside it looks like a credential's, or the value looks like a credential.

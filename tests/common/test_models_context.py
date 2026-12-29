@@ -12,18 +12,20 @@ from pydantic import ValidationError
 
 import iltero_schemas.models.common.context as context_module
 from iltero_schemas.canonical import change_digest
+from iltero_schemas.categories.common.shipped import RESOURCE_CATEGORIES_DIGEST
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.context import PARTS, AssuranceContext
-from iltero_schemas.models.common.context_parts import KindNotMapped
+from iltero_schemas.models.common.context_parts import ResourceTypeNotReviewed
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.common.unknown_markers import NotReported, UnknownReason
 from iltero_schemas.models.iac.deployment import Deployment
-from iltero_schemas.models.iac.markers import ApplyLogIncomplete, StateNotRead
+from iltero_schemas.models.iac.markers import ApplyLogIncomplete, ReferencedResourceNotShown, StateNotRead
 from iltero_schemas.models.image.deploy import AcceptedBuild
 from iltero_schemas.models.image.vulnerability_findings_input import unscanned_image_findings
 from iltero_schemas.profiles import PROFILES
+from tests.common.category_tables import ship_earlier
 from tests.conftest import POST_DEPLOY, VECTORS
 from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
@@ -384,29 +386,44 @@ def test_only_a_pre_deploy_input_names_the_run_it_belongs_to() -> None:
         AssuranceContext.model_validate({**VECTOR, "run": PRE_DEPLOY["run"]})
 
 
-UNMAPPED = {"__unknown": True, "reason": "kind_unmapped"}
+NOT_REVIEWED = {"__unknown": True, "reason": "resource_type_not_reviewed"}
 
 
 @pytest.mark.parametrize(
     ("entry", "message"),
     [
-        ({"provider": "aws", "type": "aws_kms_key", "kind": None}, "names the kind the terraform table gives"),
+        ({"provider": "aws", "type": "aws_kms_key", "category": None}, "names the category the terraform table gives"),
         (
-            {"provider": "aws", "type": "aws_kms_key", "kind": "iam_role"},
-            "names the kind the terraform table gives",
+            {"provider": "aws", "type": "aws_kms_key", "category": "iam_role"},
+            "names the category the terraform table gives",
         ),
-        ({"provider": "aws", "type": "aws_kms_key", "kind": UNMAPPED}, "names the kind the terraform table gives"),
-        ({"provider": "aws", "type": "aws_new_thing", "kind": "kms_key"}, "names the kind the terraform table"),
-        ({"provider": "google", "type": "google_kms_key", "kind": "kms_key"}, "names the kind the terraform table"),
-        ({"provider": "hashicorp/aws", "type": "aws_kms_key", "kind": "kms_key"}, "String should match pattern"),
+        (
+            {"provider": "aws", "type": "aws_kms_key", "category": NOT_REVIEWED},
+            "names the category the terraform table gives",
+        ),
+        ({"provider": "aws", "type": "aws_new_thing", "category": "kms_key"}, "names the category the terraform table"),
+        (
+            {"provider": "google", "type": "google_kms_key", "category": "kms_key"},
+            "names the category the terraform table",
+        ),
+        ({"provider": "hashicorp/aws", "type": "aws_kms_key", "category": "kms_key"}, "String should match pattern"),
+        (
+            {"provider": "aws", "type": "aws_placement_group", "category": NOT_REVIEWED},
+            "names the category the terraform table",
+        ),
+        ({"provider": "aws", "type": "aws_new_thing", "category": "uncategorized"}, "names the category the terraform"),
+        ({"provider": "aws", "type": "aws_kms_key", "category": "uncategorized"}, "names the category the terraform"),
     ],
     ids=[
-        "no kind for a type the table holds",
-        "another kind than the table's",
+        "no category for a type the table holds",
+        "another category than the table's",
         "the marker for a type the table holds",
-        "a kind for a type the table lacks",
-        "a kind for a provider with no kinds",
+        "a category for a type the table lacks",
+        "a category for a provider with no categories",
         "a long provider",
+        "the marker for a type in no category",
+        "in no category for a type nobody reviewed",
+        "in no category for a type the table holds",
     ],
 )
 def test_a_resource_names_the_kind_its_tools_table_gives_its_type(entry: dict[str, Any], message: str) -> None:
@@ -418,12 +435,17 @@ def test_a_resource_names_the_kind_its_tools_table_gives_its_type(entry: dict[st
 @pytest.mark.parametrize(
     "entry",
     [
-        {"provider": "aws", "type": "aws_kms_key", "kind": "kms_key"},
-        {"provider": "aws", "type": "aws_new_thing", "kind": UNMAPPED},
-        {"provider": "google", "type": "google_kms_key", "kind": None},
-        {"provider": "google-beta", "type": "google_kms_key", "kind": None},
+        {"provider": "aws", "type": "aws_kms_key", "category": "kms_key"},
+        {"provider": "aws", "type": "aws_new_thing", "category": NOT_REVIEWED},
+        {"provider": "google", "type": "google_kms_key", "category": None},
+        {"provider": "google-beta", "type": "google_kms_key", "category": None},
     ],
-    ids=["the table's kind", "a type the table lacks", "a provider with no kinds", "a provider named with a hyphen"],
+    ids=[
+        "the table's category",
+        "a type the table lacks",
+        "a provider with no categories",
+        "a provider named with a hyphen",
+    ],
 )
 def test_a_resource_kind_is_the_tables_unknown_or_absent_for_a_provider_with_none(entry: dict[str, Any]) -> None:
     resources = [{"id": "r.x", "action": "update", "module": None, **entry}]
@@ -448,10 +470,70 @@ def test_a_related_resource_says_how_it_matched_under_tool_data() -> None:
         AssuranceContext.model_validate(document)
 
 
+@pytest.mark.parametrize(
+    ("match", "taken"),
+    [
+        ("instance", True),
+        ("inferred_instance", True),
+        ({"__unknown": True, "reason": "referenced_resource_not_shown"}, True),
+        ("every_instance", False),
+        ({"__unknown": True, "reason": "path_missing"}, False),
+        (None, False),
+    ],
+    ids=["shown", "inferred", "not shown", "every instance", "another marker", "null"],
+)
+def test_a_related_resource_says_how_sure_it_is_that_the_plan_names_this_one(match: Any, taken: bool) -> None:
+    document = _set(copy.deepcopy(VECTOR), ("resource", "related"), [copy.deepcopy(RELATED)])
+    _set(document, ("resource", "related", 0, "tool_data", "match"), match)
+    if taken:
+        read = AssuranceContext.model_validate(document).model_dump(mode="json")
+        assert read["resource"]["related"][0]["tool_data"]["match"] == match
+    else:
+        with pytest.raises(ValidationError, match=re.escape("tool_data.match")):
+            AssuranceContext.model_validate(document)
+
+
+def test_the_categories_of_an_input_an_earlier_release_wrote_are_the_ones_that_release_shipped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A type may get a category, or be reviewed as in no category, after an input was written."""
+    earlier = ship_earlier(monkeypatch, "aws_iam_role", "aws_placement_group")
+    then: list[tuple[str, object]] = [("aws_iam_role", NOT_REVIEWED), ("aws_placement_group", NOT_REVIEWED)]
+    now: list[tuple[str, object]] = [("aws_iam_role", "iam_role"), ("aws_placement_group", "uncategorized")]
+    for digest, right, wrong in ((earlier, then, now), (RESOURCE_CATEGORIES_DIGEST, now, then)):
+        plan = {**VECTOR["plan"], "resource_categories_digest": digest}
+        for type_, category in right:
+            AssuranceContext.model_validate({**VECTOR, "plan": plan, "change": _change_of(type_, category)})
+        for type_, category in wrong:
+            with pytest.raises(ValidationError, match="names the category the terraform table gives"):
+                AssuranceContext.model_validate({**VECTOR, "plan": plan, "change": _change_of(type_, category)})
+
+
+def test_a_resource_of_an_input_without_a_plan_has_the_kind_this_release_gives_its_type() -> None:
+    evaluation = {**VECTOR["evaluation"], "activity": "iac_runtime_check", "stage": "runtime"}
+    document = {**VECTOR, "evaluation": evaluation, "plan": None, "change": None}
+    AssuranceContext.model_validate(document)
+    resource = {**VECTOR["resource"], "category": NOT_REVIEWED}
+    with pytest.raises(ValidationError, match="names the category the terraform table gives"):
+        AssuranceContext.model_validate({**document, "resource": resource})
+
+
+def _change_of(type_: str, category: object) -> dict[str, Any]:
+    resource = {"id": "r.x", "action": "update", "module": None, "provider": "aws", "type": type_, "category": category}
+    return {**VECTOR["change"], "resources": [resource]}
+
+
+def test_an_input_names_resource_categories_a_release_shipped() -> None:
+    with pytest.raises(ValidationError, match="this release of the contract or an earlier one shipped"):
+        AssuranceContext.model_validate(
+            {**VECTOR, "plan": {**VECTOR["plan"], "resource_categories_digest": "sha256:" + "1" * 64}}
+        )
+
+
 def test_a_plan_resource_names_the_kind_its_tools_table_gives_its_type() -> None:
     document = copy.deepcopy(VECTOR)
-    document["resource"]["kind"] = "kms_key"
-    with pytest.raises(ValidationError, match="names the kind the terraform table gives"):
+    document["resource"]["category"] = "kms_key"
+    with pytest.raises(ValidationError, match="names the category the terraform table gives"):
         AssuranceContext.model_validate(document)
 
 
@@ -464,15 +546,15 @@ def test_a_plan_resource_names_its_providers_short_name(provider: str | None) ->
 
 
 @pytest.mark.parametrize(
-    ("provider", "type_", "kind"),
-    [("aws", "aws_new_thing", UNMAPPED), ("google", "google_kms_key", None)],
-    ids=["a type the table lacks", "a provider with no kinds"],
+    ("provider", "type_", "category"),
+    [("aws", "aws_new_thing", NOT_REVIEWED), ("google", "google_kms_key", None)],
+    ids=["a type the table lacks", "a provider with no categories"],
 )
 def test_a_plan_resource_kind_is_unknown_or_absent_where_the_table_gives_none(
-    provider: str, type_: str, kind: dict[str, Any] | None
+    provider: str, type_: str, category: dict[str, Any] | None
 ) -> None:
     document = copy.deepcopy(VECTOR)
-    document["resource"].update(provider=provider, type=type_, kind=kind)
+    document["resource"].update(provider=provider, type=type_, category=category)
     AssuranceContext.model_validate(document)
 
 
@@ -565,7 +647,7 @@ def test_an_unknown_marker_carries_only_the_reason_its_field_can_have(path: tupl
 
 
 def test_every_marker_reason_is_a_reason_an_unknown_status_can_give() -> None:
-    markers = (NotReported, KindNotMapped, ApplyLogIncomplete, StateNotRead)
+    markers = (NotReported, ResourceTypeNotReviewed, ApplyLogIncomplete, StateNotRead, ReferencedResourceNotShown)
     reasons = {get_args(model.model_fields["reason"].annotation)[0] for model in markers}
     assert reasons | set(get_args(UnknownReason)) <= STATUS_REASONS["unknown"]
 

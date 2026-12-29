@@ -33,7 +33,7 @@ A record holds what was checked and how it came out. It never establishes compli
       "enforcement_mode": "enforcing",
       "events": {
         "count": 5,
-        "digest": "sha256:8a3ebf23c5775fb18357126069c882fc68d06c76c574195bc84cba95d97bacca",
+        "digest": "sha256:7a6159a749a45ccad7808b5ae891ee60eece535567512acc535d50289d40e521",
         "path": "units/root/plan/events.json"
       },
       "observed_at": "2026-09-22T00:00:00.000Z",
@@ -64,9 +64,28 @@ Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run.json`. `…` ma
 | `unit`, `subject` | The unit, the environment and the source code the change is about. |
 | `expected_stages`, `stages` | The stages the run expects, and what each stage that reported did, with its events. |
 | `change` | What the change was, in the shape of its activity: an IaC change, a runtime check, an image build or deploy. |
-| `verdict` | What the required checks came to: `met`, `not_met`, `undecided` or `incomplete`. |
+| `verdict` | What the required checks came to: `met`, `not_met`, `undecided` or `incomplete`. Read it with `evidence_status`: a `met` verdict can have gaps. |
 | `evidence_status` | `whole`, or `has_gaps` with every reason for a gap. |
 | `evidence_refs` | Every file the record cites, each with its digest, in order of the files' paths (UTF-8 bytes). |
+
+In a local run, some checks Iltero ships stay `unknown` because they require a value only Iltero Platform supplies,
+such as the commit it confirmed for the run. The plan stage can still be `met` when at least one other check passed
+and nothing else keeps it from `met`. `evidence_status` lists the reason `value_only_a_server_supplies` and says how
+many such checks there are.
+
+To find these checks, look at the plan stage's events that have all of these:
+
+- the status `unknown`;
+- the reason `not_supplied_by_the_server`;
+- `contract_starter` as `provenance.assertion_source`.
+
+Two checks have a rule of their own:
+
+- The check that an image was built from the run's commit is counted even when the build names no commit.
+- The check of a database's class is not counted when the class is not allowed in production, or cannot be read from
+  the plan. It then keeps the stage from being `met`.
+
+In a tracked run, a check that requires such a value and did not get it always keeps the stage from being `met`.
 
 Sensitive values, such as credentials in a plan, are replaced by a marker that says why they were hidden.
 Fixed values a plan repeats from its configuration and variables are hidden too, whether or not they are sensitive.

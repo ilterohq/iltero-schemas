@@ -38,8 +38,7 @@ from tests.conftest import VECTORS
 KEPT_PLAN: dict[str, Any] = json.loads(
     (VECTORS / "scanner_evidence" / "iac" / "local_run_scanned" / "plan.json").read_text(encoding="utf-8")
 )
-# The storage encryption check the postponed record evaluates: the project's copy of the condition, since the starter
-# under Iltero's own id is decided by scanners alone and is never postponed.
+# The project's own storage encryption check, one of the two the postponed record evaluates; the other is the starter.
 CONDITION = "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
 POSTPONED: dict[str, Any] = json.loads(
     (VECTORS / "records" / "iac" / "local_run_postponed_storage_encryption.json").read_text(encoding="utf-8")
@@ -49,20 +48,19 @@ POSTPONED: dict[str, Any] = json.loads(
 def test_a_plan_stage_lists_and_counts_each_check_it_postpones() -> None:
     car = CAR.model_validate(POSTPONED)
     plan = car.stages[next(iter(car.stages))]
-    assert plan.postponed_checks is not None and len(plan.postponed_checks) == 1
+    assert plan.postponed_checks is not None and len(plan.postponed_checks) == 2
     found = postponable_checks(car.events_if_listed)
     assert {check.key for check in plan.postponed_checks} == set(found)
 
 
 def test_a_postponed_check_does_not_hold_the_plan_gate() -> None:
-    """The record's other unknown (server-held parts not given) still holds it; the postponed one alone would not."""
+    """The record's other unknown (server-held parts not given) still holds it; the postponed ones alone would not."""
     car = CAR.model_validate(POSTPONED)
     kept = car.stages[next(iter(car.stages))].coverage
-    # Without its failures, and without the check only scanners decide that no report decided, so the verdict turns on
-    # the unknown checks alone.
+    # Without its failures, so the verdict turns on the unknown checks alone.
     counts = dict(kept.status_counts)
-    counts["pass"] += counts["fail"] + counts["not_evaluated"]
-    counts["fail"] = counts["not_evaluated"] = 0
+    counts["pass"] += counts["fail"]
+    counts["fail"] = 0
     coverage = kept.model_copy(update={"status_counts": counts})
     assert stage_outcome(coverage).verdict.value == "undecided"
     counts = dict(counts)
@@ -83,7 +81,7 @@ def test_a_check_is_postponable_when_its_condition_reads_only_what_post_verify_h
 
 def test_a_check_only_scanners_decide_is_never_postponed() -> None:
     """No pinned scanner reads the state after the apply, so nothing could settle it."""
-    assert not postponable(parse_document(_document("ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS")), "iac_change")
+    assert not postponable(parse_document(_document("ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY")), "iac_change")
 
 
 def test_a_check_whose_condition_reads_the_change_is_never_postponed() -> None:
@@ -162,6 +160,7 @@ def _files(car: CAR, plan: dict[str, Any], assertions: dict[str, Any]) -> KeptFi
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings={},
         image_indexes={},
         evaluation_files={},
         resolution_files={},
@@ -184,14 +183,15 @@ def test_a_reader_finds_each_postponed_check_borne_out_by_the_plan_the_stage_kep
 def test_a_check_postponed_on_a_value_the_kept_plan_knows_is_listed() -> None:
     car = CAR.model_validate(POSTPONED)
     assert postponed_check_problems(car, _files(car, _kept(False), _starters())) == [
-        ("stages.plan.postponed_checks.0", "postpones a check on a value the plan it kept does not leave unknown")
+        (f"stages.plan.postponed_checks.{n}", "postpones a check on a value the plan it kept does not leave unknown")
+        for n in (0, 1)
     ]
 
 
 def test_a_postponed_check_whose_assertion_is_not_given_is_listed() -> None:
     car = CAR.model_validate(POSTPONED)
     assert postponed_check_problems(car, _files(car, _kept(True), {})) == [
-        ("stages.plan.postponed_checks.0", "names an assertion document that is not given")
+        (f"stages.plan.postponed_checks.{n}", "names an assertion document that is not given") for n in (0, 1)
     ]
 
 
@@ -260,7 +260,7 @@ SETTLED: dict[str, Any] = json.loads(
 def test_a_record_that_reached_post_verify_settles_its_postponed_check_and_lists_no_open_check() -> None:
     """The Iltero CLI wrote this record: its plan stage postponed one check, which post-verify settled over the state
     after the apply. Its evidence lists two gaps: its pre-deploy stage never reported, and its plan's local provider
-    has no resource kinds a check can name."""
+    has no resource categories a check can name."""
     car = CAR.model_validate(SETTLED)
     plan = car.stages[Stage.PLAN]
     assert plan.postponed_checks is not None and len(plan.postponed_checks) == 1

@@ -17,6 +17,9 @@ environment's groups whether or not the acceptance names scans: a group no membe
 platform image when it names no scans, gives ``scanner_requirement_not_met_for_a_platform_image``. Then
 ``ran_by_iltero_cli`` when it names a scan that kept a report, which only the Iltero CLI runs in a tracked run, and
 ``no_scanner_report`` when it names none. An image deploy never gives ``not_in_activity``.
+
+Scans made under another scanner pin than the one this package ships also give ``ran_under_another_scanner_pin``, or
+``unknown_scanner_pin`` when no release shipped it and no run statement holds it (``models.common.report_results``).
 """
 
 from __future__ import annotations

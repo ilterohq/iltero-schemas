@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes, digest_of
+from iltero_schemas.canonical.iac.plan import redacted_plan_digest_of_kept
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.redaction import redacted_value_counts
 from iltero_schemas.models.common.scanners import ILTERO_CLI
@@ -20,8 +21,15 @@ from iltero_schemas.models.iac.scanner_reports.readers import SCANNER_REPORT_REA
 if TYPE_CHECKING:
     # Only for the type: the record's model imports the module that imports this one.
     from iltero_schemas.models.iac.stage_scanners import ScannerReport
+    from iltero_schemas.models.iac.tool_names import IacTool
 
-__all__ = ["UNREADABLE", "digest_or_none", "observations_problem", "runtime_observations_problem"]
+__all__ = [
+    "UNREADABLE",
+    "digest_or_none",
+    "observations_problem",
+    "redacted_plan_digest_or_none",
+    "runtime_observations_problem",
+]
 
 # What reading a kept file the writer controls may raise; each is reported as a problem, never raised.
 UNREADABLE = (ValueError, TypeError, AttributeError, KeyError, RecursionError, CanonicalizationError)
@@ -31,6 +39,15 @@ def digest_or_none(document: object) -> str | None:
     """The digest of ``document``, or None when it cannot be canonicalized."""
     try:
         return digest_of(document)
+    except UNREADABLE:
+        return None
+
+
+def redacted_plan_digest_or_none(tool: IacTool, plan: dict[str, Any]) -> str | None:
+    """The redacted plan digest of ``plan``, a kept redacted plan, or None when it cannot be canonicalized: the digest
+    wraps the plan one level deeper than its own ``digest_or_none`` does."""
+    try:
+        return redacted_plan_digest_of_kept(tool, plan)
     except UNREADABLE:
         return None
 

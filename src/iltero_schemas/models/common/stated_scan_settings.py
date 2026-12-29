@@ -47,6 +47,12 @@ class StatedScanSettings:
     vulnerability_scans: StatedVulnerabilityScanSettings | None
     scanner_pin_digest: str | None
 
+    @property
+    def stated_scanner_pin_digest(self) -> str | None:
+        """The scanner pin the stage's scanners or vulnerability scans ran under; None when it names none."""
+        scans = self.vulnerability_scans
+        return scans.scanner_pin_digest if scans is not None else self.scanner_pin_digest
+
 
 def stated_databases(named: list[StatedDatabase]) -> tuple[StatedDatabase, ...]:
     """Each database of ``named`` once, in the order they are first named."""

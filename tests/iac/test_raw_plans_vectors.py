@@ -18,6 +18,10 @@ from tests.conftest import VECTORS
 RAW_PLANS = VECTORS / "raw_plans" / "iac"
 CASES: list[dict[str, Any]] = json.loads((RAW_PLANS / "cases.json").read_text(encoding="utf-8"))
 
+# The raw plan of a record of a run the tool opened, which names no keyed digest: ``test_kept_plans_from_written_plans``
+# compares it with the redacted plan that record keeps.
+PLANS_OF_LOCAL_RECORDS = {"apply_untagged_policy.json"}
+
 
 def _keyed(name: str) -> str:
     return keyed_plan_digest(
@@ -68,7 +72,7 @@ def test_every_record_of_a_run_the_server_opened_that_checks_a_plan_names_the_ra
     }
     assert {case["record"] for case in CASES} == tracked
     named = {case["plan"] for case in CASES} | {case["applied_plan"] for case in CASES} - {None}
-    assert {path.name for path in RAW_PLANS.glob("*.json")} - {"cases.json"} == named
+    assert {path.name for path in RAW_PLANS.glob("*.json")} - {"cases.json"} == named | PLANS_OF_LOCAL_RECORDS
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["record"] for case in CASES])

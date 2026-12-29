@@ -46,7 +46,7 @@ class ScannerCheckMappingDescriptor(StrictModel):
     digest: Digest
     """The digest of the mapping's canonical JSON, which the signature covers."""
     key_id: Identifier
-    """The id of the key that signed the mapping: a key of the trust set held for signing check definitions."""
+    """The id of the key that signed the mapping: a key of the trust set."""
     algorithm: Literal["ES256"]
     """Always ``ES256``: the Elliptic Curve Digital Signature Algorithm (ECDSA) with the P-256 curve and SHA-256."""
     signature: Signature

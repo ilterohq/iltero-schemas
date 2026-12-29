@@ -24,9 +24,10 @@ A case names where its package comes from, in ``case["source"]`` under a ``kind`
   folder), ``not_held`` (nowhere), ``given_beside`` (given beside the package, keyed as a store keeps them) or
   ``given_beside_with_a_changed_byte`` (as ``given_beside``, the first of them with its first byte changed). The package
   that lists them is built for the case, from the sample package's statement, changed by ``package_set`` (a map of its
-  field names to values) and the case's period (``period``), and it is not signed. ``case_package_inputs`` gives the
-  files, the audit package statement predicate and the given files of such a case, for a reader's tests that pack and
-  sign a package of their own.
+  field names to values) and the case's period (``period``), and it is not signed. ``keys_not_listed`` names the keys
+  the signing keys file the reader holds does not list, as an earlier issue of it would not. ``case_package_inputs``
+  gives the files, the audit package statement predicate and the given files of such a case, for a reader's tests that
+  pack and sign a package of their own.
 
 ``case_inputs`` reads a case as a reader reads a package: it verifies each run statement, reads each record, finds the
 run's problems, and only then checks the records of a run that holds and writes their verification reports. It gives
@@ -41,7 +42,7 @@ from __future__ import annotations
 import io
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from iltero_schemas.audit_package import (
@@ -86,7 +87,7 @@ from iltero_schemas.statement import (
     compare_record,
     verify_run_statement,
 )
-from iltero_schemas.trust import SigningKey
+from iltero_schemas.trust import SigningKeysFile
 from iltero_schemas.trust.signature_check import SignatureCheck
 from iltero_schemas.vectors.audit_package_given_inputs import OpenedGiven, given_files, held_files, read_record
 from iltero_schemas.vectors.audit_package_record_vector_files import (
@@ -101,9 +102,8 @@ from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import (
     REPORT_VERIFIED_AT,
     REPORT_VERIFIER_VERSION,
-    vector_reader_trust_file,
+    vector_reader_signing_keys_file,
 )
-from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, RUN_LIST_TRUST_SETS, vector_trust_sets
 from iltero_schemas.verifier import verification_report
 
@@ -144,11 +144,12 @@ class PopulationInputs:
 
 @dataclass(frozen=True)
 class RunFiles:
-    """What a run folder holds as the reader has it: the files of the package by path, and the files given beside it by
-    their store key."""
+    """What the reader of a run folder holds: the files of the package by path, the files given beside it by their store
+    key, and the signing keys file it checks the run statement and the records with."""
 
     files: Mapping[str, bytes]
     given: Mapping[str, bytes]
+    signing_keys_file: SigningKeysFile = field(default_factory=vector_reader_signing_keys_file)
 
 
 @dataclass(frozen=True)
@@ -170,7 +171,7 @@ def _read_unit(
     unit: str,
     package: ReadAuditPackage,
     held: RunFiles,
-    statement: VerifiedRunStatement[SigningKey] | None,
+    statement: VerifiedRunStatement | None,
 ) -> _UnitRead:
     """The record of ``unit`` as a reader reads it: with its integrity checks on, and when it fails them, without, as a
     record that failed its own integrity check."""
@@ -183,7 +184,7 @@ def _read_unit(
     if read is None:
         return _UnitRead(listed, None, None, None, RecordNotRead())
     car, document = read
-    keys = run_statement_vector_keys()
+    keys = held.signing_keys_file.keys
     if not integrity_holds:
         kept = reader_kept_files(document, {})
         comparison = None if statement is None else compare_record(car, statement, keys, kept)
@@ -202,15 +203,13 @@ def _read_as(car: CAR, comparison: RecordComparison | None) -> RecordRead | Reco
 @dataclass(frozen=True)
 class _RunToCheck:
     """What a reader holds of a run when it checks the run's records: the folder, its verified run statement (None when
-    it has none), the run's problems, the run statement's bytes, the files of the package by path and the files given
-    beside it."""
+    it has none), the run's problems, the run statement's bytes, and what the reader of the folder holds."""
 
     packaged: PackagedRun
-    statement: VerifiedRunStatement[SigningKey] | None
+    statement: VerifiedRunStatement | None
     problems: tuple[RunProblem, ...]
     statement_bytes: bytes | None
-    files: Mapping[str, bytes]
-    given: Mapping[str, bytes]
+    held: RunFiles
 
 
 def _record_reading(
@@ -233,15 +232,14 @@ def _record_reading(
         return RecordReading(unit, read.listed, car, None, "run_not_checked", not_held)
     if found is not None and found.not_held and not found.problems:
         return RecordReading(unit, read.listed, car, None, "cited_files_not_held", not_held)
-    others = unit_records_given(car, run.packaged, run.statement, files=run.files, given=run.given)
+    others = unit_records_given(car, run.packaged, run.statement, files=run.held.files, given=run.held.given)
     report = verification_report(
         car,
         kept,
         reader_checks_hold=found is not None and found.complete,
         unpackaged_paths=None,
         statement=run.statement_bytes,
-        iltero=vector_reader_trust_file(run_statement_vector_keys()),
-        operator=None,
+        signing_keys_file=run.held.signing_keys_file,
         other_records=others.records,
         every_accepted_record_required=True,
         records_given_with_a_wrong_file=others.digests_of_wrong_files,
@@ -264,12 +262,12 @@ def run_reading(
     contract gives: it verifies the run statement, reads each record and compares it with the statement, finds the run's
     problems, and only then checks the records, none of which it checks when the run is not relied on. ``unfinished``
     says the reader could not finish checking the run, which it reports as a problem of the run."""
-    statement: VerifiedRunStatement[SigningKey] | None = None
+    statement: VerifiedRunStatement | None = None
     statement_bytes = None if packaged.statement_path is None else held.files[packaged.statement_path]
     refusal: str | None = None
     if statement_bytes is not None:
         try:
-            statement = verify_run_statement(statement_bytes, run_statement_vector_keys(), signature_check)
+            statement = verify_run_statement(statement_bytes, held.signing_keys_file.keys, signature_check)
         except RunStatementError as refused:
             refusal = refused.reason
     units = sorted(packaged.record_files)
@@ -287,7 +285,7 @@ def run_reading(
     )
     if unfinished:
         problems.append(RUN_CHECK_DID_NOT_FINISH_PROBLEM)
-    to_check = _RunToCheck(packaged, statement, tuple(problems), statement_bytes, held.files, held.given)
+    to_check = _RunToCheck(packaged, statement, tuple(problems), statement_bytes, held)
     readings = tuple(_record_reading(unit, reads[unit], to_check, unfinished, signature_check) for unit in units)
     return RunReading(packaged, statement, refusal, tuple(problems), readings)
 
@@ -305,7 +303,7 @@ def archive_files(
     return opened.package, files
 
 
-def _statements(runs: Sequence[RunReading]) -> dict[str, VerifiedRunStatement[SigningKey]]:
+def _statements(runs: Sequence[RunReading]) -> dict[str, VerifiedRunStatement]:
     return {run.packaged.run_id: run.statement for run in runs if run.statement is not None}
 
 
@@ -320,10 +318,10 @@ def _archive_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) 
 
 def _verified_lists(
     files: Mapping[str, bytes], signature_check: SignatureCheck
-) -> dict[str, VerifiedRunList[SigningKey] | RunListError]:
+) -> dict[str, VerifiedRunList | RunListError]:
     """What a reader makes of each file under ``run-lists/``: the verified run list, or why it was refused."""
     keys = vector_trust_sets(RUN_LIST_TRUST_SETS)["development"]
-    lists: dict[str, VerifiedRunList[SigningKey] | RunListError] = {}
+    lists: dict[str, VerifiedRunList | RunListError] = {}
     for path in sorted(path for path in files if path.startswith("run-lists/")):
         try:
             lists[path] = verify_run_list(files[path], keys, signature_check)
@@ -439,10 +437,10 @@ def _record_vectors_inputs(source: Mapping[str, Any], signature_check: Signature
     files, _, given, package = _record_vectors_package(source)
     unfinished = {entry["run_id"] for entry in source["runs"] if entry["check_did_not_finish"]}
     packaged = packaged_runs(package)
-    runs = tuple(
-        run_reading(each, package, RunFiles(files, given), each.run_id in unfinished, signature_check)
-        for each in packaged
-    )
+    keys_file = vector_reader_signing_keys_file()
+    listed = {key_id: key for key_id, key in keys_file.keys.items() if key_id not in source["keys_not_listed"]}
+    held = RunFiles(files, given, replace(keys_file, keys=listed))
+    runs = tuple(run_reading(each, package, held, each.run_id in unfinished, signature_check) for each in packaged)
     return PopulationInputs(package, runs, package_population(package, packaged, _statements(runs), {}))
 
 

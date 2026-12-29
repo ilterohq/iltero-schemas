@@ -1,0 +1,174 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:285dbfafe299a50af1eb5a47f052d524f7c2c88e762c603ee3dd17016980049e"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "refused_by_server"
+  },
+  "trust_root": {
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
+  "run_statement": {
+    "digest": "sha256:5fd94ab08f30a94817690b358ddcccf03dbb839b7c08f076b02c5d9588bfc68e",
+    "listed_as": "refused",
+    "scanner_results_counted": null,
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-11-10T08:30:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": null,
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_opened",
+        "source": "build_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_signing_keys_file_digests": {
+    "plan": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
+  "properties": {
+    "integrity": {
+      "state": "failed",
+      "reason": "refused_by_server",
+      "detail": "the run statement lists this record among the records the server read and refused, at the plan stage, for kept_file_holds_a_hidden_value"
+    },
+    "source_identity": {
+      "state": "not_assessed",
+      "reason": "ci_job_held_by_server",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors"
+    },
+    "bundle_used": {
+      "state": "claimed_by_record",
+      "reason": "server_bundle_named",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "claimed_by_record",
+      "reason": "server",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "failed",
+      "reason": "kept_file_holds_a_hidden_value",
+      "detail": "the run statement lists this record among the records the server read and refused, at the plan stage, for kept_file_holds_a_hidden_value"
+    },
+    "policy_results": {
+      "state": "claimed_by_record",
+      "reason": "decided_by_the_pipeline",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": null
+}

@@ -2,14 +2,16 @@
 statement or admission decision carries, collected from the code, and the file that pins what a release shipped.
 
 A value that a release shipped stays readable in every later version, so ``tests/common/shipped_vocabularies.json``
-only grows. This module collects the lists four ways:
+only grows. This module collects the lists five ways:
 
 1. every module-level ``Literal`` whose name contains ``Reason``;
 2. every ``Literal`` or enumeration reachable from a field of the stored documents' models, keyed
    ``<module>.<Model>.<field>`` (``ROOTS``), except the fields of ``NOT_PINNED``;
 3. the named lists of ``NAMED`` that the code holds as tables of open strings, and every module-level name of the
    modules that hold the codes of a refusal (``CODE_MODULES``);
-4. every module-level constant whose name contains ``REASON``.
+4. every module-level constant whose name contains ``REASON``;
+5. the digest of each table of resource categories a reader accepts: the one the code ships and each earlier one it
+   keeps (``CATEGORY_TABLES_KEY``).
 
 Run ``python -m tests.shipped_vocabularies`` to write the collected lists into the file; it never removes a
 pinned value. Before the first release a renamed value means editing the file by hand; from the first release a
@@ -33,6 +35,7 @@ from typing import Any, Final, Literal, get_args, get_origin
 from pydantic import BaseModel
 
 import iltero_schemas
+from iltero_schemas.categories.common.shipped import EARLIER_CATEGORY_TABLES, RESOURCE_CATEGORIES_DIGEST
 
 PIN_FILE: Final = Path(__file__).resolve().parent / "common" / "shipped_vocabularies.json"
 # The modules whose names are not collected: the sample documents and their builders are not part of a stored document.
@@ -90,8 +93,7 @@ NAMED: Final = (
     ("iltero_schemas.models.iac.resource_exceptions", "RESOURCES_KIND"),
     ("iltero_schemas.models.image.vulnerability_exceptions", "VULNERABILITY_FINDINGS_KIND"),
     ("iltero_schemas.models.common.git", "GitHost"),
-    ("iltero_schemas.kinds.common.vocabulary", "RESOURCE_KINDS"),
-    ("iltero_schemas.kinds.iac.tables", "TOOL_KINDS"),
+    ("iltero_schemas.categories.common.vocabulary", "RESOURCE_CATEGORIES"),
     ("iltero_schemas.models.iac.tool_names", "IacTool"),
 )
 # The modules whose every public name is a code of a refusal or of a difference.
@@ -106,6 +108,9 @@ CAP_PREFIXES: Final = ("MAX_AUDIT_PACKAGE_", "MAX_UNSIGNED_AUDIT_PACKAGE_")
 CAPS_KEY: Final = "iltero_schemas.MAX_AUDIT_PACKAGE_CAPS"
 # The key of the reasons that a module-level constant holds one by one.
 SINGLE_REASONS_KEY: Final = "iltero_schemas.reason_constants"
+# The key of the digests of the tables of resource categories. A release that replaces the table must keep the one it
+# replaces in ``EARLIER_CATEGORIES.json``, or a record that names it could no longer be read.
+CATEGORY_TABLES_KEY: Final = "iltero_schemas.categories.common.shipped.digests_of_readable_tables"
 # Fields named ``reason`` or ``reasons`` that hold an open string, each with the key of the list its values come from
 # (a pinned key, or the start of one), ``FREE_TEXT`` for a sentence a person writes, or ``SERVER_CODE`` for a code the
 # server gives, or ``TOOL_VALUE`` for one the infrastructure tool gives, which the contract does not close. A new open
@@ -369,6 +374,7 @@ def collect() -> dict[str, list[Value]]:
         {f"{owner}.codes" if owner in CODE_MODULES else owner: _sorted(list(codes)) for owner, codes in singles.items()}
     )
     found[CAPS_KEY] = _sorted(caps)
+    found[CATEGORY_TABLES_KEY] = _sorted([RESOURCE_CATEGORIES_DIGEST, *EARLIER_CATEGORY_TABLES])
     for module_name, name in NAMED:
         value = getattr(importlib.import_module(module_name), name)
         values = _from_literal(value)

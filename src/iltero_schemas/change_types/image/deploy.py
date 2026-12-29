@@ -38,7 +38,11 @@ from iltero_schemas.change_types.common.activity import (
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
 from iltero_schemas.change_types.image.build import ImageRef
-from iltero_schemas.change_types.image.cited_scan_checks import check_cited_scans, recorded_cited_scanner_runs
+from iltero_schemas.change_types.image.cited_scan_checks import (
+    check_cited_scans,
+    recorded_cited_scanner_runs,
+    scanner_pin_of_the_cited_scans,
+)
 from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
 from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
@@ -354,6 +358,7 @@ IMAGE_DEPLOY = Activity(
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
     recorded_scanner_runs=_recorded_scanner_runs,
+    scanner_pins_by_stage=lambda car: scanner_pin_of_the_cited_scans(_body(car)),
     stages_that_keep_scanner_reports=frozenset({Stage.PRE_DEPLOY}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,

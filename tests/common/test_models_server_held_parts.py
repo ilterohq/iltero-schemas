@@ -170,13 +170,13 @@ def test_an_approval_made_in_iltero_naming_an_iltero_user_is_read() -> None:
 
 
 def test_a_ci_deployment_review_naming_an_iltero_user_is_refused() -> None:
-    message = "names the approver's account at the CI system, never an Iltero user id"
+    message = "names the approver's account at the CI system, never a user id"
     with pytest.raises(ValidationError, match=message):
         APPROVAL.validate_python({**OF_RUN, "actor": OF_CHANGE["actor"]})
 
 
 def test_an_approval_made_in_iltero_naming_a_github_account_is_refused() -> None:
-    message = "an approval made in Iltero names the approver by their Iltero user id in the organization"
+    message = "an approval made in Iltero names the approver by their user id in the organization"
     with pytest.raises(ValidationError, match=message):
         APPROVAL.validate_python({**OF_CHANGE, "actor": OF_RUN["actor"]})
 

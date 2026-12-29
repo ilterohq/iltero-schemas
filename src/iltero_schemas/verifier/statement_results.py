@@ -7,8 +7,9 @@ pipeline definition the CI system's identity token named for each job), the appr
 server served, the reference times, the bundle the run was held to, and the apply job's details (only the server's own
 times, limit and pinned plan). A stage that ran its scanners under another scanner pin than the shipped one is held to
 it by a statement that holds (a statement of another pin differs from the record), so its ``scanner_reports`` result is
-the one a run under the shipped pin gets. What the statement does not sign stays the record's claim: the received plan
-file and rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
+the one a run under the shipped pin gets; vulnerability scans of an image keep the result that says they were not
+compared with the shipped pin. What the statement does not sign stays the record's claim: the received plan file and
+rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
 
 ``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every stage
 it expects, by the gaps the statement names of the unit, its unanswered results first, then the documents its stages
@@ -44,6 +45,7 @@ from iltero_schemas.models.common.evaluation_batches import evaluation_counts, s
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
 from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
+from iltero_schemas.models.common.policy_result_differences import stated_process_failures
 from iltero_schemas.models.common.report_results import scanner_reports_result
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
@@ -90,6 +92,7 @@ from iltero_schemas.statement.reasons import (
     VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
     VULNERABILITY_DATABASE_DIFFERS,
 )
+from iltero_schemas.statement.scan_settings import scans_accepted_for
 from iltero_schemas.verifier.record_results import exceptions_result, result
 
 if TYPE_CHECKING:
@@ -237,24 +240,34 @@ def _stage_completeness(car: CAR, statement: RunStatement) -> PropertyResult:
 def _decided_again_detail(car: CAR) -> str:
     """The sentence of a ``verified`` ``policy_results``: how many evaluations the server decided again, from which
     inputs, and what it did not, counted from the record's evaluations. The inputs of an infrastructure record are the
-    ones the record kept; those of an image record are worked out from the record and what the server served, and the
-    sentence names the parts that stay the pipeline's word."""
+    ones the record kept, so every value in them that the server did not serve stays the pipeline's word. Those of an
+    image record are worked out from the record and what the server served, and the sentence names the parts that stay
+    the pipeline's word."""
     total, again, scanners, other = evaluation_counts(car)
+    failures = stated_process_failures(car)
+    results = f"it got the same result for {again - failures}"
+    if failures:
+        results = (
+            f"it got the same result for {again - failures}, and pass or not applicable for "
+            f"{_counted(failures, 'error', 'errors')} the record states because the evaluator ran out of time or "
+            "memory, or crashed (each stays an error in the record)"
+        )
     vouches = ACTIVITIES[car.change.activity].inputs_the_pipeline_vouches_for
     if vouches is not None:
         pipeline = vouches([Stage(each) for each in car.stages])
         return (
             f"the server decided again {again} of {total} evaluations from inputs it worked out from the record and "
-            f"from what it served and got the same results; the pipeline's word: {pipeline}, and which assertions "
-            f"were evaluated; not decided again: {other} the policy engine did not run over an input (no subject in "
-            f"scope, or no evaluator ran: the pipeline's word) and {scanners} from a scanner, including scanners not "
-            "run (see scanner_reports)"
+            f"from what it served: {results}; the pipeline's word: {pipeline}, and which assertions were evaluated; "
+            f"not decided again: {other} the policy engine did not run over an input (no subject in scope, or no "
+            f"evaluator ran: the pipeline's word) and {scanners} from a scanner, including scanners not run "
+            "(see scanner_reports)"
         )
     return (
-        f"the server decided again {again} of {total} evaluations from the inputs the record kept and got the same "
-        f"results; not decided again: {other} the policy engine did not run over an input (no subject in scope, or no "
-        f"evaluator ran: the pipeline's word) and {scanners} from a scanner, including scanners not run (see "
-        "scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+        f"the server decided again {again} of {total} evaluations from the inputs the record kept: {results}; not "
+        f"decided again: {other} the policy engine did not run over an input (no subject in scope, or no evaluator "
+        f"ran: the pipeline's word) and {scanners} from a scanner, including scanners not run (see scanner_reports); "
+        "the pipeline's word: which assertions and subjects were evaluated, and every value in the inputs that the "
+        "server did not serve"
     )
 
 
@@ -419,14 +432,18 @@ def refusal_detail(refusal: RefusedRecord | RefusedUpload) -> str:
 
 
 def pins_held_by_statement(car: CAR, statement: RunStatement) -> frozenset[str]:
-    """The scanner pins ``statement``, a run statement that holds for ``car``, holds: the one pin its signed settings
-    name, when a stage of ``car`` that names a scanner pin other than the shipped one states that same pin in its scan
-    settings, which the statement was compared with (``Activity.stated_scan_settings``). Otherwise none."""
-    signed = statement.predicate.settings.scanner_pin_digest
+    """The scanner pins ``statement``, a run statement that holds for ``car``, holds: the one pin it signs for the
+    record's unit, when a stage of ``car`` that names a scanner pin other than the shipped one states that same pin in
+    its scan settings, which the statement was compared with (``Activity.stated_scan_settings``). Otherwise none. The
+    pin it signs is the one its settings name or, for an image deploy, the one the scans of the build or external image
+    accepted for the unit ran under."""
+    unit = next((listed for listed in statement.predicate.units if listed.unit == car.unit), None)
+    accepted = scans_accepted_for(unit)
+    signed = accepted.scanner_pin_digest if accepted is not None else statement.predicate.settings.scanner_pin_digest
     activity = ACTIVITIES[car.change.activity]
     for stage, _ in stages_under_another_scanner_pin(car):
         stated = activity.stated_scan_settings(car, Stage(stage))
-        if signed is not None and stated is not None and stated.scanner_pin_digest == signed:
+        if signed is not None and stated is not None and stated.stated_scanner_pin_digest == signed:
             return frozenset({signed})
     return frozenset()
 
@@ -435,14 +452,16 @@ def scanner_pin_held(found: PropertyResult, car: CAR) -> PropertyResult:
     """``found``, the ``scanner_reports`` result, as a run statement that holds for the record leaves it. A stage under
     another scanner pin than the shipped one is held to that pin by the statement only when the statement was compared
     with the pin the stage states (``Activity.stated_scan_settings``; a statement that held another would differ from
-    the record). When every such stage is one, the result is the one a run under the shipped pin gets; otherwise it is
-    left as it is. Today only the IaC plan stage states its pin and a runtime stage cannot name one, so the guard makes
-    the claim true by construction. A stage naming a held pin that states no scan settings keeps its result."""
+    the record). When every such stage is one whose scanners the record names in the stage itself, as a change made with
+    an IaC tool does, the result is the one a run under the shipped pin gets. Otherwise it is left as it is: a stage
+    that states no scan settings, and the vulnerability scans of an image build, scan or deploy, whose statement signs
+    the pin and nothing of how each scan was run."""
     if (found.state, found.reason) != ("claimed_by_record", "ran_under_another_scanner_pin"):
         return found
     under = stages_under_another_scanner_pin(car)
     activity = ACTIVITIES[car.change.activity]
-    if any(activity.stated_scan_settings(car, Stage(stage)) is None for stage, _ in under):
+    stated = [activity.stated_scan_settings(car, Stage(stage)) for stage, _ in under]
+    if any(settings is None or settings.vulnerability_scans is not None for settings in stated):
         return found
     pins = ", ".join(sorted({pin for _, pin in under}))
     return result("claimed_by_record", "ran_by_iltero_cli", f"the run statement holds the scanner pin {pins}")

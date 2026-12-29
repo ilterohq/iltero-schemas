@@ -25,7 +25,7 @@ SPLIT_LAYERS = {
     PACKAGE / "admission": set(),
     PACKAGE / "canonical": set(),
     PACKAGE / "change_types": set(),
-    PACKAGE / "kinds": set(),
+    PACKAGE / "categories": set(),
     PACKAGE / "redaction": set(),
     PACKAGE / "models": {"providers"},
     PACKAGE / "scanner_check_mappings": set(),

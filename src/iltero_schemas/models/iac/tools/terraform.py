@@ -10,29 +10,43 @@ variant of each part, and changes none here.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Address, Count, Identifier
-from iltero_schemas.models.common.redaction import MaybeRedacted, MaybeRedactedAddress
+from iltero_schemas.models.common.redaction import (
+    MaybeRedacted,
+    MaybeRedactedAddress,
+    is_redaction_marker,
+    is_unknown_marker,
+)
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES
-from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown, StateNotRead
+from iltero_schemas.models.iac.markers import (
+    ApplyLogIncomplete,
+    OutcomeUnknown,
+    ReferencedResourceNotShown,
+    StateNotRead,
+)
+from iltero_schemas.models.iac.tools.terraform_configuration import as_mapping, configured_address
 
 if TYPE_CHECKING:
     from iltero_schemas.models.iac.deployment import Apply
 
 __all__ = [
-    "ConfiguredModule",
+    "ATTRIBUTES_THAT_NAME_A_RESOURCE",
+    "ArgumentThatRefersToAResource",
     "DEPOSED_KEY",
     "DEPOSED_KEY_PATTERN",
     "DeposedDelete",
     "DeposedKey",
+    "MAX_ARGUMENTS_LEFT_OUT",
+    "MAX_ARGUMENTS_THAT_REFER_TO_A_RESOURCE",
     "PLAN_NAMING_FIELDS",
-    "REVIEWED_PROVIDER_SOURCES",
+    "PROVIDER_REGISTRIES",
     "TYPES_THAT_MAKE_NO_OUTSIDE_OBJECT_WITHOUT_A_PROVISIONER",
     "TYPE_PREFIXES_THAT_MAKE_NO_OUTSIDE_OBJECT",
     "TerraformApplyData",
@@ -42,9 +56,7 @@ __all__ = [
     "TerraformRelatedData",
     "TerraformResourceData",
     "check_deposed",
-    "configured_address",
-    "configured_modules",
-    "configured_provisioners",
+    "check_related_names",
     "makes_no_outside_object",
     "provider_short_name",
 ]
@@ -58,8 +70,7 @@ PLAN_NAMING_FIELDS: Mapping[str, str] = MappingProxyType(
 
 def provider_short_name(source: object) -> str | None:
     """The name an assertion targets a provider by, such as ``aws`` for ``registry.terraform.io/hashicorp/aws``; None
-    for a source that is not a full address of a host, a namespace and a type, such as the bare ``aws`` an old
-    Terraform wrote, since it does not say whose provider it is."""
+    for a source that is not a full address of a host, a namespace and a type, which does not say whose it is."""
     if not isinstance(source, str):
         return None
     parts = source.split("/")
@@ -67,89 +78,24 @@ def provider_short_name(source: object) -> str | None:
 
 
 # The registries that publish Terraform's and OpenTofu's providers under the same namespaces.
-_REGISTRIES = ("registry.terraform.io", "registry.opentofu.org")
-# For each provider with a list of resource kinds, the sources whose resource types the kind table was reviewed
-# against. A provider of the same short name at any other source, such as a fork, is still checked by the table, and its
-# resources are counted as a gap, since the table may not describe it.
-REVIEWED_PROVIDER_SOURCES: Mapping[str, frozenset[str]] = MappingProxyType(
-    {"aws": frozenset(f"{registry}/hashicorp/aws" for registry in _REGISTRIES)}
-)
+PROVIDER_REGISTRIES = ("registry.terraform.io", "registry.opentofu.org")
 # The start of the resource types that create no object outside the tool, by the exact source of their provider: a
 # random value, a point in time. A resource of one of them makes nothing a check could find outside, so it is left out
 # of scope.
 TYPE_PREFIXES_THAT_MAKE_NO_OUTSIDE_OBJECT: Mapping[str, str] = MappingProxyType(
     {
-        **{f"{registry}/hashicorp/random": "random_" for registry in _REGISTRIES},
-        **{f"{registry}/hashicorp/time": "time_" for registry in _REGISTRIES},
+        **{f"{registry}/hashicorp/random": "random_" for registry in PROVIDER_REGISTRIES},
+        **{f"{registry}/hashicorp/time": "time_" for registry in PROVIDER_REGISTRIES},
     }
 )
 # The resource types that create no object outside the tool unless the configuration gives them a provisioner, which
 # can run any command: by the exact source of their provider.
 TYPES_THAT_MAKE_NO_OUTSIDE_OBJECT_WITHOUT_A_PROVISIONER: Mapping[str, str] = MappingProxyType(
     {
-        **{f"{registry}/hashicorp/null": "null_resource" for registry in _REGISTRIES},
+        **{f"{registry}/hashicorp/null": "null_resource" for registry in PROVIDER_REGISTRIES},
         "terraform.io/builtin/terraform": "terraform_data",
     }
 )
-# An index of an address: ``[0]``, or ``["key"]`` with its escapes.
-_INDEX = re.compile(r'\[(?:"(?:[^"\\]|\\.)*"|[^\]]*)\]')
-
-
-def configured_address(address: str) -> str:
-    """``module.a["k"].aws_x.y[0]`` → ``module.a.aws_x.y``: the address as the configuration writes it.
-
-    An index needs a closing bracket, so only the text up to the last one is searched: each opening bracket there has
-    one after it, and the search takes time in proportion to the address's length.
-    """
-    end = address.rfind("]") + 1
-    return _INDEX.sub("", address[:end]) + address[end:]
-
-
-def _mapping(value: Any) -> dict[str, Any]:
-    return value if isinstance(value, dict) else {}
-
-
-class ConfiguredModule(NamedTuple):
-    """A module of a plan's configuration: its address prefix (``""`` for the root, ``module.a.`` below it), the module,
-    and the path where it starts in the plan."""
-
-    prefix: str
-    module: dict[str, Any]
-    path: tuple[str | int, ...]
-
-
-def configured_modules(configuration: Any) -> list[ConfiguredModule]:
-    """Every module of a plan's ``configuration``, the root first among them. A section of the wrong shape is read as
-    absent."""
-    modules: list[ConfiguredModule] = []
-    pending = [
-        ConfiguredModule("", _mapping(_mapping(configuration).get("root_module")), ("configuration", "root_module"))
-    ]
-    while pending:
-        found = pending.pop()
-        modules.append(found)
-        for name, call in _mapping(found.module.get("module_calls")).items():
-            pending.append(
-                ConfiguredModule(
-                    f"{found.prefix}module.{name}.",
-                    _mapping(_mapping(call).get("module")),
-                    (*found.path, "module_calls", name, "module"),
-                )
-            )
-    return modules
-
-
-def configured_provisioners(plan: Any) -> Mapping[str, bool]:
-    """Whether each resource the plan's configuration declares has a provisioner, by its configured address. A
-    resource of a module the configuration leaves out is not listed."""
-    provisioners: dict[str, bool] = {}
-    for prefix, module, _path in configured_modules(_mapping(plan).get("configuration")):
-        resources = module.get("resources")
-        for resource in resources if isinstance(resources, list) else []:
-            if isinstance(resource, dict) and isinstance(resource.get("address"), str):
-                listed = resource.get("provisioners", [])
-                provisioners[f"{prefix}{resource['address']}"] = not isinstance(listed, list) or bool(listed)
-    return MappingProxyType(provisioners)
 
 
 def makes_no_outside_object(*, source: str, resource_type: str, address: str, provisioners: Mapping[str, bool]) -> bool:
@@ -173,6 +119,46 @@ DEPOSED_KEY = re.compile(DEPOSED_KEY_PATTERN)
 DeposedKey = Annotated[str, Field(pattern=DEPOSED_KEY_PATTERN)]
 
 
+# The most arguments a resource names as left out: more than any resource type has listed.
+MAX_ARGUMENTS_LEFT_OUT = 16
+# The most arguments a resource lists with the resource they refer to: more than a real resource has.
+MAX_ARGUMENTS_THAT_REFER_TO_A_RESOURCE = 256
+
+
+class ArgumentThatRefersToAResource(StrictModel):
+    """An argument whose expression in the code refers to one other resource of the plan, and to nothing else but the
+    ``count.index`` or ``each.key`` that picks its instance. It shows what the code refers to, not the value the
+    argument will have. The plan does not show which function, condition or comparison the expression holds, nor any
+    text around the reference. So the argument can get another value, such as the provider's default key, even when the
+    reference stands only in a condition."""
+
+    argument: MaybeRedacted
+    """The argument, by its full path: the names of the blocks around it and its own, joined by dots, such as
+    ``encryption_config.provider.key_arn``; the redacted marker when it was hidden."""
+    configured_address: MaybeRedactedAddress
+    """The address of the resource the expression refers to as the code writes it, without instance keys, such as
+    ``module.keys.aws_kms_key.logs``; the redacted marker when it was hidden. Which instance of a repeated resource it
+    is, is not given, even where the code names one."""
+    resource_type: MaybeRedacted
+    """The type of the resource the expression refers to, or the redacted marker when it was hidden."""
+    attribute: MaybeRedacted | None
+    """The attribute the expression refers to, such as ``arn``, or a path into it, such as ``endpoint[0].name``; the
+    redacted marker when it was hidden. Null when the plan does not show which one, as for a resource read by
+    ``count.index``, ``each.key``, ``[*]`` or a ``for`` expression: the code may then use any attribute, several or
+    none."""
+
+    @model_validator(mode="after")
+    def _address_names_the_type(self) -> ArgumentThatRefersToAResource:
+        if isinstance(self.configured_address, str) and isinstance(self.resource_type, str):
+            *modules, resource_type, name = ["", *self.configured_address.split(".")]
+            named = modules[1::2] == ["module"] * (len(modules) // 2) and len(modules) % 2 == 1
+            if "[" in self.configured_address or not name or not named or resource_type != self.resource_type:
+                raise ValueError(
+                    "the address of the resource an argument refers to names its type, and no instance key"
+                )
+        return self
+
+
 class TerraformResourceData(StrictModel):
     """What Terraform's plan says about a resource beyond the neutral core, as the plan wrote it."""
 
@@ -183,6 +169,27 @@ class TerraformResourceData(StrictModel):
     action_reason: MaybeRedacted | None
     """Why Terraform chose the action, such as ``replace_because_tainted``, or the redaction marker that stands for
     it; null when the plan gives no reason."""
+    arguments_left_out: Annotated[list[Identifier], Field(max_length=MAX_ARGUMENTS_LEFT_OUT)]
+    """The arguments the configuration gives no value for, while the plan shows their whole value as known only after
+    the deployment, sorted. Only arguments the contract lists are named, today ``ingress`` of ``aws_security_group`` and
+    ``aws_default_security_group``: a new group whose code gives no ``ingress`` has no inbound rule of its own. An
+    argument given as null is not named, nor is one whose block the code repeats over values not known yet. An empty
+    list does not say that the code gives every argument, and it is always empty in an input made after the deployment,
+    which holds the real values."""
+    arguments_that_refer_to_a_resource: Annotated[
+        list[ArgumentThatRefersToAResource], Field(max_length=MAX_ARGUMENTS_THAT_REFER_TO_A_RESOURCE)
+    ]
+    """The arguments whose expression in the code refers to one other resource of the plan, to one attribute of it where
+    the plan shows it, and to nothing else but the ``count.index`` or ``each.key`` that picks its instance, while the
+    plan shows their whole value as known only after the deployment. They are sorted by argument. It is not proof of the
+    value an argument will have (``ArgumentThatRefersToAResource`` says why): read the argument itself after the
+    deployment for that. This list is empty in an input made after the deployment.
+
+    An argument that is not listed was not read, which never says that it refers to no resource. It is left out when,
+    for example, its value goes through a ``local``, a data source or ``each.value``, a variable stands beside the
+    reference, its block is repeated, its value is already known in the plan, or a name is longer than the contract
+    allows. At most 256 are listed, the first ones by name. An entry that goes through a sensitive input or output of a
+    module cannot be read again from the kept plan, which hides those, nor can one whose names a project hides."""
     previous_address: MaybeRedactedAddress | None
     """The address the resource had before a ``moved`` block renamed it, or the redaction marker that stands for it;
     null when the plan names none."""
@@ -193,16 +200,115 @@ class TerraformResourceData(StrictModel):
     """The attribute paths whose change forces a replacement, as the plan wrote them; null when the plan names
     none."""
 
+    @model_validator(mode="after")
+    def _each_argument_once(self) -> TerraformResourceData:
+        if not sorted_unique(self.arguments_left_out):
+            raise ValueError("the arguments left out are sorted and named once")
+        if not sorted_unique(
+            [each.argument for each in self.arguments_that_refer_to_a_resource if isinstance(each.argument, str)]
+        ):
+            raise ValueError("the arguments that refer to another resource are sorted and named once")
+        return self
+
+
+ATTRIBUTES_THAT_NAME_A_RESOURCE: Mapping[tuple[str, str], tuple[str, str]] = MappingProxyType(
+    {
+        ("aws_flow_log", "vpc_id"): ("aws_vpc", "id"),
+        ("aws_s3_bucket_logging", "bucket"): ("aws_s3_bucket", "bucket"),
+        ("aws_s3_bucket_public_access_block", "bucket"): ("aws_s3_bucket", "bucket"),
+        ("aws_s3_bucket_server_side_encryption_configuration", "bucket"): ("aws_s3_bucket", "bucket"),
+        ("aws_s3_bucket_versioning", "bucket"): ("aws_s3_bucket", "bucket"),
+    }
+)
+"""The attributes that tie a resource to another by a known name alone, with no reference written: a resource type and
+its attribute, then the type it names and the attribute that holds its name or id. Other links need a reference."""
+
+
+def check_related_names(
+    this: tuple[str, Any], related: tuple[str, Any], via: Sequence[Any], *, before: Any, related_is_removed: bool
+) -> None:
+    """Refuse a related resource listed by an attribute whose known value names another resource. ``this`` and
+    ``related`` are each a resource's type and its planned values, or its values before the change when the plan
+    removes it, as ``related_is_removed`` says of the related one. ``before`` is the values this resource had before
+    the change. A removed resource can hold the name this one had then, which a replaced resource no longer has: that
+    name is accepted too, and nothing is refused when it is hidden or this one's new name is not known yet."""
+    for (kind, attribute), (named_kind, name) in ATTRIBUTES_THAT_NAME_A_RESOURCE.items():
+        if (related[0], this[0]) != (kind, named_kind) or attribute not in via:
+            continue
+        held, own = as_mapping(related[1]).get(attribute), as_mapping(this[1]).get(name)
+        if not isinstance(held, str):
+            continue
+        earlier = as_mapping(before).get(name)
+        if related_is_removed and (earlier == held or is_redaction_marker(earlier)):
+            continue
+        if not related_is_removed and is_unknown_marker(own):
+            raise ValueError(
+                f"a related resource is listed by its {attribute} attribute, but the plan shows that attribute's value "
+                f"and this resource's own {name} is known only after the deployment, so the value was not read from it"
+            )
+        if isinstance(own, str) and held != own:
+            raise ValueError(
+                f"a related resource is listed by its {attribute} attribute, but that attribute's known value is the "
+                f"{name} of another resource"
+            )
+
 
 class TerraformRelatedData(StrictModel):
-    """How Terraform matched a related resource: to this instance of a ``count`` or ``for_each``, or to every one."""
+    """How the plan ties a related resource to this one, and how certain that is.
+
+    Each attribute that refers to this resource is judged on its own, by the first of these rules that applies:
+
+    1. The plan shows both values to compare, each a single text, and they are equal, and exactly one of the resources
+       the attribute can name holds that value: ``instance``. When several resources its references can name hold it,
+       the next rules apply; when it holds no reference, each of them gets the unknown marker. An attribute is compared
+       with the value its reference reads. A value marked sensitive on either side is never compared, because the result
+       would show that the two are equal. A resource the plan deletes is judged by its values before. For any attribute
+       but the ones below, a different value shows nothing, because it can be built from this resource's, and the next
+       rules apply.
+
+       An attribute of ``ATTRIBUTES_THAT_NAME_A_RESOURCE`` is always compared with the attribute that holds the other
+       resource's name or id, whatever a reference reads and also when none is written: ``bucket`` of an S3 bucket's
+       logging, public access block, encryption and versioning settings with the bucket's own ``bucket``, and ``vpc_id``
+       of ``aws_flow_log`` with the network's own ``id``. When the two differ, ``via`` does not list the attribute,
+       unless the plan removes the setting and the name or id this resource had before the change is the same or hidden.
+       ``via`` does not list it either when the plan shows the attribute's value after the change and the other
+       resource's own name or id carries the marker of a value known only after the deployment: a value the plan already
+       shows was not read from it. This includes a name that is also sensitive, which carries that same marker; a name
+       hidden by the redacted marker is never used this way.
+
+       A setting the plan replaces can leave one resource for another. When the known value of that attribute before
+       the change is this resource's name or id, the setting is also listed here with its own action, its values before
+       and ``after`` null, matched as ``instance``, or by the unknown marker when several resources have that name. This
+       entry is written also when the new value is not known or names no resource in the plan. It is left out only when
+       the setting's values after are already listed here as ``instance``.
+    2. The attribute's references leave only one planned resource it can name: ``instance``. References are all a plan
+       shows of an expression, so an attribute that builds or chooses a value from this resource's, such as
+       ``"${aws_s3_bucket.a.id}-logs"``, is read as naming it until rule 1 applies.
+       A local value or a data source in the same expression is not followed: it leaves out no resource and adds none,
+       although what it holds can name another one.
+    3. The references leave only the instances of one resource with ``count`` or ``for_each``, and this one has the key
+       the reference is read with: the key of the related resource for ``each.key`` or ``count.index``, or for
+       ``each.value`` when its ``for_each`` is this whole resource; the index written on a module's input or output.
+       This gives ``inferred_instance``: the plan does not show that the keys are used unchanged. Two resources paired
+       by ``count.index`` that have different numbers of instances, counted within the same instance of their module,
+       get the unknown marker instead, because the index is then likely shifted or wrapped. ``for_each`` keys are paired
+       whatever the numbers.
+    4. Any other attribute can name this resource or another: the unknown marker.
+    """
 
     tool: Literal["terraform"]
     """Always ``terraform``, which tells Terraform's own data about the related resource apart from another
     tool's."""
-    match: Literal["instance", "every_instance"]
-    """How Terraform matched the related resource: ``instance``, to this one instance of a ``count`` or ``for_each``
-    resource; ``every_instance``, to every instance."""
+    match: Literal["instance", "inferred_instance"] | ReferencedResourceNotShown
+    """How the plan ties the related resource to this one. ``instance``: the plan shows that it refers to this one, by
+    its address, a fixed index or its known name. This includes a value built from this one's, such as its name with a
+    suffix, until the plan shows the value. ``inferred_instance``: the plan does not show the index the reference uses,
+    such as ``each.key``, and the two were paired by a ``count`` or ``for_each`` key, or by an index written on a
+    module's input or output. The unknown marker: the plan does not show whether it refers to this resource or to
+    another, as when ``count.index`` pairs resources with different numbers of instances. When ``via`` lists several
+    attributes, this is the least certain of their results; ``count``, ``for_each``, ``depends_on``, ``provisioner`` and
+    ``module`` are considered only when ``via`` lists no attribute. A check that depends on the link reads this
+    value."""
 
 
 class TerraformApplySummary(StrictModel):

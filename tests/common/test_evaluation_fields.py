@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
@@ -15,12 +15,16 @@ from iltero_schemas.models.common.evaluation_fields import (
     evaluation_fields,
 )
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
-from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, PolicyStatus, validate_answer
-from tests.conftest import VECTORS, evaluate_with_opa
+from iltero_schemas.opa.output import EvaluatorFailure, FailureReason, PolicyAnswer, PolicyStatus, validate_answer
+from tests.conftest import EVALUATION_CASE_FILES, VECTORS, evaluate_with_opa
 
 KIND = "resource"
 KEY = "sha256:" + "a" * 64
-EVALUATION_CASES = json.loads((VECTORS / "evaluation" / "cases.json").read_text(encoding="utf-8"))
+EVALUATION_CASES = [
+    case
+    for name in EVALUATION_CASE_FILES
+    for case in json.loads((VECTORS / "evaluation" / name).read_text(encoding="utf-8"))
+]
 
 
 def _answer(
@@ -74,7 +78,7 @@ def test_every_reason_a_policy_may_give_is_taken() -> None:
 
 
 def test_a_failure_gives_error_with_its_reason() -> None:
-    for reason in ("evaluator_crash", "evaluator_timeout", "evaluator_memory_limit", "output_overflow"):
+    for reason in get_args(FailureReason):
         found = evaluation_fields(EvaluatorFailure(reason, "words that are never compared"), KIND, KEY)
         assert found == EvaluationFields("error", reason, None, None)
 

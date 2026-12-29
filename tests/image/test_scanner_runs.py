@@ -27,9 +27,9 @@ RAW: dict[str, Any] = strict_json(
 CONFIGURATION_DIGESTS = {
     ("grype", "container_image"): "2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
     ("grype", "vulnerability_database_import"): "bd84d606d2951f232b298ddbc07e2ae0511a6eab997bdcbd21c2b14b68c689bc",
-    ("trivy", "container_image"): "6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
-    ("trivy", "java_database_download"): "342f0ecc0c26aad75fdc0aed70e5de9d63d6437a0d5310351cac85007afaf204",
-    ("trivy", "vulnerability_database_download"): "4c310e033a6ad4f85a8835ae3948c408eb1e68641e4bcaf1c900b9c8050be1ab",
+    ("trivy", "container_image"): "31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
+    ("trivy", "java_database_download"): "3de377de32f4e0c101a1f2ee6e8df4ac0d27ff6ddd5d2badeecac45b65b33ab3",
+    ("trivy", "vulnerability_database_download"): "eb87bd6a776b14845afe53f0600cd8b0727d3832e42a6d0fea8a51250d5896e3",
 }
 ALL_RUNS = sorted((tool, kind) for tool, runs in REQUIRED_SCANNER_SETTINGS.items() for kind in runs)
 
@@ -107,6 +107,12 @@ def test_the_trivy_scan_keeps_no_cache_names_its_ignore_file_by_a_fixed_name_and
     for flag in ("--skip-db-update", "--skip-java-db-update", "--offline-scan", "--list-all-pkgs", "--show-suppressed"):
         assert flag in run.arguments
     assert "--platform" not in run.arguments
+
+
+def test_every_trivy_run_may_take_an_hour_instead_of_the_five_minutes_trivy_stops_itself_after() -> None:
+    kinds = [kind for tool, kind in ALL_RUNS if tool == "trivy"]
+    assert len(kinds) == 3
+    assert {_argument_after("trivy", kind, "--timeout") for kind in kinds} == {"60m"}
 
 
 def test_the_database_runs_fill_the_stage_folder_by_digest_and_write_text_that_is_never_read() -> None:

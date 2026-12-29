@@ -13,6 +13,7 @@ from typing import Any
 
 from iltero_schemas.redaction.common.credentials import (
     ASSIGNMENT,
+    ASSIGNMENT_SHAPE,
     CREDENTIAL_WORDS,
     IDENTIFIER_WORDS,
     KEY_FORMAT_WORDS,
@@ -29,6 +30,7 @@ __all__ = [
     "TRAILING_DIGITS_PATTERN",
     "WORD_SPLIT",
     "assigns_a_credential",
+    "git_name_is_shaped_like_a_credential",
     "key_is_denied",
     "key_is_shaped_like_a_credential",
     "matching_shape",
@@ -128,6 +130,17 @@ def matching_shape(value: str) -> str | None:
         if pattern.search(value):
             return name
     return None
+
+
+def git_name_is_shaped_like_a_credential(name: str) -> bool:
+    """Whether the name of a Git branch or tag holds a credential's shape. Git allows ``=`` in such a name, so text such
+    as ``token=refresh`` does not count. ``token: refresh`` does, since Git allows neither a colon nor a space there."""
+    # With each equals sign replaced by a space, the shape is found only where a colon joins a
+    # credential word to a value.
+    without_equals_signs = name.replace("=", " ")
+    return any(
+        pattern.search(without_equals_signs if shape == ASSIGNMENT_SHAPE else name) for shape, pattern in VALUE_SHAPES
+    )
 
 
 def _key_is_shaped_like_a_credential(key: str) -> bool:

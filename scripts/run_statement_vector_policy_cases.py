@@ -22,11 +22,15 @@ from run_statement_vector_builders import (
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS, SCANNER_RESULTS_REFUSALS
+from iltero_schemas.vectors.record_cases import valid_case
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 
 # A record of a runtime check, which holds no evaluation of the policy engine to decide again.
 RUNTIME_CHECK = "iac/tracked_run_runtime_check.json"
+# The valid case of ``iac/tracked_run_deployed.json`` in which the evaluator failed on one input of the
+# pre-deploy stage.
+ENDED_IN_AN_ERROR = "pre_deploy_plan_age_evaluation_that_ended_in_an_evaluator_error"
 # A record of a change that ran scanners.
 SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"
 PAYLOAD_NOT_A_RUN_STATEMENT = "payload_not_a_run_statement"
@@ -113,19 +117,7 @@ def policy_results_cases(signed: Callable[..., dict[str, Any]]) -> PolicyCases:
     ]
     # An evaluation the evaluator ran over an input that ended in an error: the server decides it again, as it does any
     # evaluation that ran.
-    ended_badly = {
-        **deployed,
-        "record_set": {
-            f"/events/{index}/evaluation/{field}": value
-            for index, status, reason in ((2, "error", "evaluator_timeout"),)
-            for field, value in (
-                ("status", status),
-                ("status_reason", reason),
-                ("policy_reason", None),
-                ("observations", None),
-            )
-        },
-    }
+    ended_badly = {**deployed, "record_set": valid_case("iac", ENDED_IN_AN_ERROR)["set"]}
     valid: list[Case] = [
         (
             "statement_deciding_again_a_record_with_an_error",

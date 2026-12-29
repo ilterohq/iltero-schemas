@@ -8,40 +8,190 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:085fbfbe53416fca93558ee4f466fa4933c6dcb22b3173433e9ff9c18473e0b0"
+assertion_source_digest := "sha256:1e885963718e415a60541cd8083ba2a33a55050a8de438b8ad6833f985f4255e"
 
-_has_when := false
+_has_when := true
 
-_guard := _true
-
-_check := any_of([
+_guard := any_of([
 	exists_of(lookup("resource.related"), [where_1(e1) | some e1 in elements(lookup("resource.related"))]),
-	all_of([
-		not_of(exists_of(lookup("resource.related"), [where_4(e4) | some e4 in elements(lookup("resource.related"))])),
-		exists_of(lookup("resource.after.server_side_encryption_configuration"), [where_5(e5) | some e5 in elements(lookup("resource.after.server_side_encryption_configuration"))]),
+	exists_of(lookup("resource.related"), [where_2(e2) | some e2 in elements(lookup("resource.related"))]),
+	not_of(any_of([
+		exists_of(lookup("resource.related"), [where_5(e5) | some e5 in elements(lookup("resource.related"))]),
+		exists_of(lookup("resource.after.server_side_encryption_configuration"), [where_8(e8) | some e8 in elements(lookup("resource.after.server_side_encryption_configuration"))]),
+	])),
+	not_of(any_of([
+		all_of([
+			exists_of(lookup("resource.related"), [where_11(e11) | some e11 in elements(lookup("resource.related"))]),
+			not_of(exists_of(lookup("resource.related"), [where_12(e12) | some e12 in elements(lookup("resource.related"))])),
+		]),
+		all_of([
+			exists_of(lookup("resource.related"), [where_13(e13) | some e13 in elements(lookup("resource.related"))]),
+			not_of(exists_of(lookup("resource.related"), [where_15(e15) | some e15 in elements(lookup("resource.related"))])),
+		]),
+		exists_of(lookup("resource.related"), [where_16(e16) | some e16 in elements(lookup("resource.related"))]),
+		exists_of(lookup("resource.related"), [where_18(e18) | some e18 in elements(lookup("resource.related"))]),
+		exists_of(lookup("resource.related"), [where_20(e20) | some e20 in elements(lookup("resource.related"))]),
+		exists_of(lookup("resource.related"), [where_22(e22) | some e22 in elements(lookup("resource.related"))]),
+	])),
+])
+
+_check := all_of([
+	any_of([
+		exists_of(lookup("resource.related"), [where_24(e24) | some e24 in elements(lookup("resource.related"))]),
+		exists_of(lookup("resource.after.server_side_encryption_configuration"), [where_27(e27) | some e27 in elements(lookup("resource.after.server_side_encryption_configuration"))]),
+	]),
+	not_of(exists_of(lookup("resource.related"), [where_30(e30) | some e30 in elements(lookup("resource.related"))])),
+])
+
+where_1(item) := all_of([
+	predicate("in", lookup_item(item, "item.type"), literal(["aws_cloudtrail", "aws_s3_object", "aws_s3_bucket_object", "aws_s3_object_copy", "aws_s3_bucket_website_configuration", "aws_s3_bucket_cors_configuration"])),
+	any_of([
+		predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+		predicate("contains", lookup_item(item, "item.via"), literal("s3_bucket_name")),
 	]),
 ])
 
-where_3(item) := predicate("in", lookup_item(item, "item.sse_algorithm"), literal(["aws:kms", "aws:kms:dsse"]))
+where_4(item) := predicate("equal", lookup_item(item, "item.sse_algorithm"), literal("AES256"))
 
-where_2(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_3(e3) | some e3 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
+where_3(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_4(e4) | some e4 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
 
-where_1(item) := all_of([
-	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+where_2(item) := all_of([
 	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_server_side_encryption_configuration")),
-	exists_of(lookup_item(item, "item.resource.after.rule"), [where_2(e2) | some e2 in elements(lookup_item(item, "item.resource.after.rule"))]),
+	any_of([
+		predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+		predicate("equal", lookup_item(item, "item.resource.after.bucket"), lookup("resource.after.bucket")),
+	]),
+	not_of(exists_of(lookup_item(item, "item.resource.after.rule"), [where_3(e3) | some e3 in elements(lookup_item(item, "item.resource.after.rule"))])),
 ])
 
-where_4(item) := all_of([
-	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
-	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_server_side_encryption_configuration")),
-])
-
-where_7(item) := predicate("in", lookup_item(item, "item.sse_algorithm"), literal(["aws:kms", "aws:kms:dsse"]))
+where_7(item) := predicate("equal", lookup_item(item, "item.sse_algorithm"), literal("AES256"))
 
 where_6(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_7(e7) | some e7 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
 
-where_5(item) := exists_of(lookup_item(item, "item.rule"), [where_6(e6) | some e6 in elements(lookup_item(item, "item.rule"))])
+where_5(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_server_side_encryption_configuration")),
+	predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	exists_of(lookup_item(item, "item.resource.after.rule"), [where_6(e6) | some e6 in elements(lookup_item(item, "item.resource.after.rule"))]),
+])
+
+where_10(item) := predicate("equal", lookup_item(item, "item.sse_algorithm"), literal("AES256"))
+
+where_9(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_10(e10) | some e10 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
+
+where_8(item) := exists_of(lookup_item(item, "item.rule"), [where_9(e9) | some e9 in elements(lookup_item(item, "item.rule"))])
+
+where_11(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_logging")),
+	predicate("contains", lookup_item(item, "item.via"), literal("target_bucket")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	predicate("equal", lookup_item(item, "item.resource.after.target_bucket"), lookup("resource.after.bucket")),
+])
+
+where_12(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_logging")),
+	predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+])
+
+where_14(item) := predicate("equal", lookup_item(item, "item.target_bucket"), lookup("resource.after.bucket"))
+
+where_13(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket")),
+	predicate("contains", lookup_item(item, "item.via"), literal("logging")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	exists_of(lookup_item(item, "item.resource.after.logging"), [where_14(e14) | some e14 in elements(lookup_item(item, "item.resource.after.logging"))]),
+])
+
+where_15(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_logging")),
+	predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+])
+
+where_17(item) := all_of([
+	predicate("equal", lookup_item(item, "item.enabled"), literal(true)),
+	predicate("equal", lookup_item(item, "item.bucket"), lookup("resource.after.bucket")),
+])
+
+where_16(item) := all_of([
+	predicate("in", lookup_item(item, "item.type"), literal(["aws_lb", "aws_alb"])),
+	predicate("contains", lookup_item(item, "item.via"), literal("access_logs")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	predicate("equal", lookup_item(item, "item.resource.after.load_balancer_type"), literal("application")),
+	exists_of(lookup_item(item, "item.resource.after.access_logs"), [where_17(e17) | some e17 in elements(lookup_item(item, "item.resource.after.access_logs"))]),
+])
+
+where_19(item) := all_of([
+	predicate("equal", lookup_item(item, "item.enabled"), literal(true)),
+	predicate("equal", lookup_item(item, "item.bucket"), lookup("resource.after.bucket")),
+])
+
+where_18(item) := all_of([
+	predicate("in", lookup_item(item, "item.type"), literal(["aws_lb", "aws_alb"])),
+	predicate("contains", lookup_item(item, "item.via"), literal("connection_logs")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	predicate("equal", lookup_item(item, "item.resource.after.load_balancer_type"), literal("application")),
+	exists_of(lookup_item(item, "item.resource.after.connection_logs"), [where_19(e19) | some e19 in elements(lookup_item(item, "item.resource.after.connection_logs"))]),
+])
+
+where_21(item) := all_of([
+	predicate("equal", lookup_item(item, "item.enabled"), literal(true)),
+	predicate("equal", lookup_item(item, "item.bucket"), lookup("resource.after.bucket")),
+])
+
+where_20(item) := all_of([
+	predicate("in", lookup_item(item, "item.type"), literal(["aws_lb", "aws_alb"])),
+	predicate("contains", lookup_item(item, "item.via"), literal("health_check_logs")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	predicate("equal", lookup_item(item, "item.resource.after.load_balancer_type"), literal("application")),
+	exists_of(lookup_item(item, "item.resource.after.health_check_logs"), [where_21(e21) | some e21 in elements(lookup_item(item, "item.resource.after.health_check_logs"))]),
+])
+
+where_23(item) := all_of([
+	predicate("equal", lookup_item(item, "item.enabled"), literal(true)),
+	predicate("equal", lookup_item(item, "item.bucket"), lookup("resource.after.bucket")),
+])
+
+where_22(item) := all_of([
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_elb")),
+	predicate("contains", lookup_item(item, "item.via"), literal("access_logs")),
+	predicate("not_equal", lookup_item(item, "item.resource.after"), literal(null)),
+	exists_of(lookup_item(item, "item.resource.after.access_logs"), [where_23(e23) | some e23 in elements(lookup_item(item, "item.resource.after.access_logs"))]),
+])
+
+where_26(item) := predicate("in", lookup_item(item, "item.sse_algorithm"), literal(["aws:kms", "aws:kms:dsse"]))
+
+where_25(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_26(e26) | some e26 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
+
+where_24(item) := all_of([
+	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_server_side_encryption_configuration")),
+	predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	exists_of(lookup_item(item, "item.resource.after.rule"), [where_25(e25) | some e25 in elements(lookup_item(item, "item.resource.after.rule"))]),
+])
+
+where_29(item) := predicate("in", lookup_item(item, "item.sse_algorithm"), literal(["aws:kms", "aws:kms:dsse"]))
+
+where_28(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_29(e29) | some e29 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
+
+where_27(item) := exists_of(lookup_item(item, "item.rule"), [where_28(e28) | some e28 in elements(lookup_item(item, "item.rule"))])
+
+where_32(item) := predicate("in", lookup_item(item, "item.sse_algorithm"), literal(["aws:kms", "aws:kms:dsse"]))
+
+where_31(item) := exists_of(lookup_item(item, "item.apply_server_side_encryption_by_default"), [where_32(e32) | some e32 in elements(lookup_item(item, "item.apply_server_side_encryption_by_default"))])
+
+where_30(item) := all_of([
+	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_server_side_encryption_configuration")),
+	any_of([
+		predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+		predicate("equal", lookup_item(item, "item.resource.after.bucket"), lookup("resource.after.bucket")),
+	]),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	not_of(exists_of(lookup_item(item, "item.resource.after.rule"), [where_31(e31) | some e31 in elements(lookup_item(item, "item.resource.after.rule"))])),
+])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

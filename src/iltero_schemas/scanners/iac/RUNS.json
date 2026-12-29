@@ -51,6 +51,8 @@
         "--skip-version-check",
         "--disable-telemetry",
         "--skip-check-update",
+        "--timeout",
+        "15m",
         "--cache-dir",
         "{cache_folder}",
         "--config",

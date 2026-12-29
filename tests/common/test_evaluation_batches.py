@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any
+from typing import Any, cast
+
+import pytest
 
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.evaluation_batches import (
+    INPUT_SIZE_NOT_GIVEN,
     decided_again_order,
     evaluation_batches,
     evaluation_counts,
@@ -18,7 +21,7 @@ from iltero_schemas.models.common.evaluation_batches import (
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
-from iltero_schemas.opa.limits import EVALUATIONS_PER_PROCESS
+from iltero_schemas.opa.limits import EVALUATIONS_PER_PROCESS, INPUT_BYTES_PER_PROCESS
 from tests.conftest import VECTORS
 
 RECORDS = VECTORS / "records"
@@ -91,9 +94,34 @@ def test_an_event_naming_an_input_but_no_evaluator_is_not_decided_again() -> Non
     assert named.provenance.input_digest is not None and not is_decided_again(named)
 
 
+def _sizes(car: CAR, size: int = 1) -> dict[str, int]:
+    """Every input the record's evaluations name, each of ``size`` bytes."""
+    return {str(event.provenance.input_digest): size for event in car.events_if_listed}
+
+
+def test_the_inputs_of_one_assertion_are_cut_by_their_size_too() -> None:
+    car = _with_events(_copies(5))
+    batches = evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car, INPUT_BYTES_PER_PROCESS // 2))
+    assert batches == [[0, 1], [2, 3], [4]]
+    assert decided_again_order(car) == list(range(5))
+
+
+def test_an_input_whose_size_is_not_given_is_refused() -> None:
+    with pytest.raises(ValueError, match=INPUT_SIZE_NOT_GIVEN):
+        evaluation_batches(_with_events(_copies(2)), Stage.PRE_DEPLOY, {})
+
+
+def test_the_order_of_one_stage_is_its_part_of_the_order_of_all() -> None:
+    car = _record(POST_VERIFY)
+    stages = [Stage.PLAN, Stage.PRE_DEPLOY, Stage.POST_DEPLOY, Stage.POST_VERIFY]
+    assert [index for stage in stages for index in decided_again_order(car, stage=stage)] == decided_again_order(car)
+    with pytest.raises(ValueError, match="not a valid Stage"):
+        decided_again_order(car, stage=cast(Stage, "no_stage"))
+
+
 def test_seventy_inputs_of_one_assertion_make_two_processes() -> None:
     car = _with_events(_copies(70))
-    batches = evaluation_batches(car, Stage.PRE_DEPLOY)
+    batches = evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car))
     assert [len(batch) for batch in batches] == [EVALUATIONS_PER_PROCESS, 70 - EVALUATIONS_PER_PROCESS]
     assert [index for batch in batches for index in batch] == list(range(70))
 
@@ -102,7 +130,7 @@ def test_a_batch_never_spans_assertions() -> None:
     car = _with_events([*_copies(3), *_copies(2, of=PRE_DEPLOY_EVENT + 1)])
     ids = {event.assertion.id for event in car.events_if_listed}
     assert len(ids) == 2
-    batches = evaluation_batches(car, Stage.PRE_DEPLOY)
+    batches = evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car))
     assert [len(batch) for batch in batches] == [3, 2]
     assert all(len({car.events_if_listed[index].assertion.id for index in batch}) == 1 for batch in batches)
 
@@ -112,14 +140,14 @@ def test_assertions_run_sorted_by_id_and_version() -> None:
     earlier_version = _copies(1, id="ILT.IAC.CHANGE.TIMING.ZZZ", version="0.9.0")
     first = _copies(1, id="ILT.IAC.CHANGE.TIMING.AAA", version="1.0.0")
     car = _with_events([*later, *earlier_version, *first])
-    assert [index for batch in evaluation_batches(car, Stage.PRE_DEPLOY) for index in batch] == [2, 1, 0]
+    assert [index for batch in evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car)) for index in batch] == [2, 1, 0]
 
 
 def test_assertions_with_no_subject_or_only_scanners_run_no_process() -> None:
     no_subject = _event(POST_VERIFY, 0)
     assert no_subject.evaluation.stage is Stage.PLAN and not is_decided_again(no_subject)
     car = _record(POST_VERIFY)
-    assert evaluation_batches(car, Stage.PLAN) == []
+    assert evaluation_batches(car, Stage.PLAN, _sizes(car)) == []
     scanned = _record(SCANNED)
     decided = decided_again_order(scanned)
     assert len(decided) == evaluation_counts(scanned)[1] < len(scanned.events_if_listed)
@@ -127,13 +155,13 @@ def test_assertions_with_no_subject_or_only_scanners_run_no_process() -> None:
 
 def test_an_assertion_with_no_subject_keeps_its_place_in_event_order() -> None:
     car = _with_events([_copies(1, of=0)[0], *_copies(2)])
-    assert evaluation_batches(car, Stage.PLAN) == []
-    assert evaluation_batches(car, Stage.PRE_DEPLOY) == [[1, 2]]
+    assert evaluation_batches(car, Stage.PLAN, _sizes(car)) == []
+    assert evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car)) == [[1, 2]]
 
 
 def test_a_stage_with_no_evaluator_runs_no_process() -> None:
     car = _record(RUNTIME_CHECK)
-    assert evaluation_batches(car, Stage.RUNTIME) == []
+    assert evaluation_batches(car, Stage.RUNTIME, _sizes(car)) == []
     assert decided_again_order(car) == []
 
 
@@ -145,7 +173,7 @@ def test_postponed_checks_run_after_the_post_verify_stages_own_in_their_listed_o
     assert listed is not None and len(listed) == 1
     (settled,) = (index for index in verify if car.events_if_listed[index].subject.key == listed[0].subject_key)
     (own,) = (index for index in verify if index != settled)
-    assert evaluation_batches(car, Stage.POST_VERIFY) == [[own], [settled]]
+    assert evaluation_batches(car, Stage.POST_VERIFY, _sizes(car)) == [[own], [settled]]
 
 
 def test_a_postponed_checks_inputs_follow_the_order_the_plan_stage_lists_them() -> None:
@@ -167,7 +195,7 @@ def test_a_postponed_checks_inputs_follow_the_order_the_plan_stage_lists_them() 
     held = [*car.listed_events, AssuranceEvent.model_validate(second_event)]
     stages = {**car.stages, Stage.PLAN: plan.model_copy(update={"postponed_checks": listed})}
     changed = car.model_copy(update={"events": held, "stages": stages})
-    assert evaluation_batches(changed, Stage.POST_VERIFY)[-1] == [len(held) - 1, first]
+    assert evaluation_batches(changed, Stage.POST_VERIFY, _sizes(changed))[-1] == [len(held) - 1, first]
 
 
 def test_the_server_states_same_results_for_a_record_that_holds_an_evaluation_to_decide_again() -> None:
@@ -178,4 +206,12 @@ def test_the_server_states_same_results_for_a_record_that_holds_an_evaluation_to
 def test_the_counts_split_the_evaluations_by_what_decided_them() -> None:
     assert evaluation_counts(_record(POST_VERIFY)) == (12, 11, 0, 1)
     total, again, scanners, other = evaluation_counts(_record(SCANNED))
-    assert (total, again, scanners + other + again) == (7, 4, 7) and scanners == 3
+    assert (total, again, scanners + other + again) == (8, 5, 8) and scanners == 3
+
+
+def test_a_stage_given_as_text_is_the_stage_it_names_and_another_name_is_refused() -> None:
+    car = _record(POST_VERIFY)
+    given = evaluation_batches(car, cast(Stage, "pre_deploy"), _sizes(car))
+    assert given and given == evaluation_batches(car, Stage.PRE_DEPLOY, _sizes(car))
+    with pytest.raises(ValueError, match="not a valid Stage"):
+        evaluation_batches(car, cast(Stage, "no_stage"), _sizes(car))

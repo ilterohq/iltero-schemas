@@ -32,7 +32,7 @@ from pathlib import Path
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.car import CAR
 
-text = Path("record.json").read_text(encoding="utf-8")
+text = Path("./record.json").read_text(encoding="utf-8")
 record = CAR.model_validate_json(text)
 print(record.run.opened_by)  # "server" for a tracked run, "local" for a local run
 print(record.verdict.value)  # met, not_met, undecided or incomplete

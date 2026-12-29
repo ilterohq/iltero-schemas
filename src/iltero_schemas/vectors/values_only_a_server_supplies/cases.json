@@ -1,0 +1,996 @@
+{
+  "description": "Each entry of checks is one check, of one assertion about one subject, at one stage. evaluations holds every evaluation the stage has of the check. opened_by says who opened the run: local, the tool, or server. assertion_id and assertion_source name the assertion and where it came from, policy_observations holds the evaluation.observations of each evaluation the policy evaluator, opa, made of the check, and scanner_requirements holds the groups of scanners the run requires. A check counts only when each of its policy_observations holds, in predicates, at least one entry whose clause is assert, and every such entry has the status true, or the status unknown while its path or the ref it expects is a value only a server supplies. value_only_a_server_supplies says whether the check stayed unknown because it needs a value only a server supplies: a plan stage counts such a check in a gap, and it does not make the stage undecided when at least one other check passed. details holds the sentence the evidence status gives for a number of such checks.",
+  "checks": [
+    {
+      "name": "a_shipped_assertion_in_a_local_run_at_plan",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": true
+    },
+    {
+      "name": "a_shipped_assertion_that_needs_no_value_from_a_server",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_database_of_a_class_allowed_in_production",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "when",
+              "path": "organization_scope.environment.production",
+              "expected": true,
+              "status": "unknown"
+            },
+            {
+              "clause": "assert",
+              "path": "resource.after.instance_class",
+              "expected": null,
+              "status": "true"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": true
+    },
+    {
+      "name": "a_database_of_a_class_not_allowed_in_production",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "when",
+              "path": "organization_scope.environment.production",
+              "expected": true,
+              "status": "unknown"
+            },
+            {
+              "clause": "assert",
+              "path": "resource.after.instance_class",
+              "expected": null,
+              "status": "false"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_database_whose_class_is_not_known",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "when",
+              "path": "organization_scope.environment.production",
+              "expected": true,
+              "status": "unknown"
+            },
+            {
+              "clause": "assert",
+              "path": "resource.after.instance_class",
+              "expected": null,
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_build_that_names_no_commit",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown",
+              "actual": null,
+              "resolved": null
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": true
+    },
+    {
+      "name": "the_servers_value_is_what_the_comparison_expects",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "artifact.build_commit",
+              "expected": {
+                "ref": "verified_source.commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": true
+    },
+    {
+      "name": "one_of_two_conditions_is_known_to_be_false",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            },
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": null,
+              "status": "false"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "one_of_two_conditions_needs_no_server",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            },
+            {
+              "clause": "assert",
+              "path": "artifact.digest",
+              "expected": null,
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_comparison_without_a_path",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "the_policy_evaluator_made_no_evaluation",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "no_observations",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        null
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "observations_without_comparisons",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {}
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "comparisons_that_are_not_a_list",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": {
+            "clause": "assert",
+            "path": "verified_source.commit",
+            "expected": {
+              "ref": "artifact.build_commit"
+            },
+            "status": "unknown"
+          }
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "no_comparison_of_the_condition",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "when",
+              "path": "organization_scope.environment.production",
+              "expected": true,
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_comparison_that_is_not_an_object",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            },
+            "false"
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_comparison_that_names_no_clause",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            },
+            {}
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_comparison_without_a_status",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_comparison_whose_status_is_not_text",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": null,
+              "status": false
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_run_the_server_opened",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "server",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "the_pre_deploy_stage",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "pre_deploy",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_projects_own_assertion",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "local",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_rule_written_by_hand",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "custom_rego",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "another_reason",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_reported_by_tool"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_value_known_only_after_the_deployment",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "known_after_deploy"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_scanner_unknown_for_another_reason",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        },
+        {
+          "engine": "checkov",
+          "status": "unknown",
+          "status_reason": "not_reported_by_tool"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_scanner_passes_the_check",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        },
+        {
+          "engine": "checkov",
+          "status": "pass",
+          "status_reason": null
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": true
+    },
+    {
+      "name": "a_scanner_fails_the_check",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        },
+        {
+          "engine": "checkov",
+          "status": "fail",
+          "status_reason": null
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_required_scanner_was_not_run",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        },
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov"
+          ]
+        }
+      ],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "a_scanner_ended_in_an_error",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "unknown",
+          "status_reason": "not_supplied_by_the_server"
+        },
+        {
+          "engine": "checkov",
+          "status": "error",
+          "status_reason": "timeout"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "the_check_passes",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "pass",
+          "status_reason": null
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "the_evaluator_ended_in_an_error",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "error",
+          "status_reason": "timeout"
+        }
+      ],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [
+        {
+          "predicates": [
+            {
+              "clause": "assert",
+              "path": "verified_source.commit",
+              "expected": {
+                "ref": "artifact.build_commit"
+              },
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    },
+    {
+      "name": "no_evaluation_of_the_check",
+      "evaluations": [],
+      "opened_by": "local",
+      "stage": "plan",
+      "assertion_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "assertion_source": "contract_starter",
+      "policy_observations": [],
+      "scanner_requirements": [],
+      "value_only_a_server_supplies": false
+    }
+  ],
+  "details": [
+    {
+      "count": 1,
+      "detail": "1 check needs a value only a server supplies, and no server opened this run, so it was not decided"
+    },
+    {
+      "count": 2,
+      "detail": "2 checks need a value only a server supplies, and no server opened this run, so they were not decided"
+    }
+  ]
+}

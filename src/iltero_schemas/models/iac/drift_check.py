@@ -5,11 +5,15 @@ read every resource its state holds back from the cloud, twice, without
 changing anything (a refresh-only plan). A resource has drifted when a reading
 finds it changed or gone since the apply wrote it. The second reading, the
 latest, says what drifted. A resource that differed in the first reading but
-not in the latest is listed apart, and the check does not say why. The
-readings are at least ``minimum_interval_seconds`` apart, by the times the tool
-wrote into each. Neither reading writes the state, so both compare the
-resources with the state as it stands when the tool reads it: after the apply
-of a change, the state the apply wrote.
+not in the latest is listed apart, and the check does not say why. A resource
+whose only difference is that the state held its tags as not set, and the
+reading found them empty, is listed apart too and does not count as drifted:
+the IaC tool can report this difference for a new resource without tags even
+when nobody changed it. The check does not say why it appears. The readings are
+at least ``minimum_interval_seconds`` apart, by the times the tool wrote into
+each. Neither reading writes the state, so both compare the resources with the
+state as it stands when the tool reads it: after the apply of a change, the
+state the apply wrote.
 
 The check keeps addresses only: no attribute value, and no copy of either
 reading. The same pipeline took the apply and both readings, so the check
@@ -106,12 +110,20 @@ class DriftReadings(StrictModel):
     minimum_interval_seconds: Annotated[int, Field(gt=0, le=MAX_MINIMUM_INTERVAL_SECONDS)]
     """The least time, in seconds, the two readings had to be apart; at most one day."""
     differences: Annotated[list[DriftedResource], Field(max_length=MAX_RESOURCES)]
-    """The resources the second reading, the latest, found changed or gone; sorted by address, each once."""
+    """The resources the second reading, the latest, found changed or gone, without those in
+    ``empty_tags_only_differences``; sorted by address, each once."""
     differences_count: Count
     """The number of entries in ``differences``, which an assertion can compare."""
     first_reading_only_differences: Annotated[list[DriftedResource], Field(max_length=MAX_RESOURCES)]
-    """Each resource that differed in the first reading but not in the second, as the first reading found it; sorted
-    by address, each once."""
+    """Each resource that was changed or gone in the first reading but not in the second, as the first reading found
+    it; sorted by address, each once."""
+    empty_tags_only_differences: Annotated[list[Address], Field(max_length=MAX_RESOURCES)]
+    """The addresses of the resources whose only difference, in the latest reading that found one, is their tags, which
+    the state held as not set and the reading found empty; sorted, each once. The infrastructure as code (IaC) tool
+    lists them as changed, and the check does not count them in ``differences``. A resource is listed here only when
+    every other value was compared and equal: one with a value that is unknown or redacted is in ``differences``. That
+    nothing else differed is what the pipeline reports: the record keeps no reading to check it with. A resource may
+    also be in ``first_reading_only_differences``, when the first reading found it changed or gone."""
 
     @model_validator(mode="after")
     def _consistent(self) -> DriftReadings:
@@ -133,11 +145,21 @@ class DriftReadings(StrictModel):
             )
         if set(first_only) & {resource.address for resource in self.differences}:
             raise ValueError(
-                "a resource that differed in the latest reading is not listed as differing in the first only"
+                "a resource the latest reading found changed or deleted is not listed as differing in the first only"
             )
-        if len(self.differences) + len(first_only) > self.resources_read:
+        empty_tags_only = self.empty_tags_only_differences
+        if not sorted_unique(empty_tags_only):
+            raise ValueError("the resources that differ only by empty tags are sorted by address and named once")
+        if set(empty_tags_only) & {resource.address for resource in self.differences}:
+            raise ValueError("a resource that differs only by empty tags is not listed as changed or deleted")
+        if len(self.addresses_that_differed()) > self.resources_read:
             raise ValueError("only a resource that was read can differ")
         return self
+
+    def addresses_that_differed(self) -> set[str]:
+        """The address of every resource a reading found different in any way."""
+        listed = {resource.address for resource in [*self.differences, *self.first_reading_only_differences]}
+        return listed | set(self.empty_tags_only_differences)
 
 
 class DriftCheck(DriftReadings):

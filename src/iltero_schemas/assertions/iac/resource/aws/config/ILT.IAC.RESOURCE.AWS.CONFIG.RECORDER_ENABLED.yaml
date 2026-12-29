@@ -3,23 +3,74 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED
   version: "1.0.0"
-  title: An AWS Config recorder is turned on and records all supported resource types
+  title: An AWS Config recorder is set to be turned on and to record all supported resource types
   description: >-
-    An AWS Config recorder status resource the change defines passes this assertion when it turns recording on for a
-    recorder the plan also defines, and that recorder does not turn off recording of all supported resource types.
-    Iltero does not check this itself; a scanner check mapped to it decides it. It does not show a recorder that has
-    no status resource in the change.
-  remediation: Set is_enabled to true on the recorder status and all_supported to true on its recorder.
+    A recorder passes when its recording group sets all_supported to true and an
+    aws_config_configuration_recorder_status turns it on: the status's name argument refers to this recorder, holds
+    its name, and is_enabled is true. No such status may set it to false. With no such status it fails. The check is
+    unknown for a new recorder with no recording group, when the change removes a status, or when the plan does not
+    show either name or which recorder a status is for. A status paired only by a shared key can pass or fail it. A
+    mapped scanner check can also fail it, even for a status whose name is only built from this recorder's, or leave
+    it undecided. Regions and accounts are not compared, so a status in another region that refers to this recorder
+    can pass it. A status that gives the name as plain text is not seen, even one that turns the recorder off. It
+    does not show a delivery channel, delivered recordings or global resources (see
+    ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED).
+  remediation: >-
+    In the recorder's recording_group, set all_supported to true and remove any list of types to record or leave out.
+    Add an aws_config_configuration_recorder_status with is_enabled set to true and name set to
+    aws_config_configuration_recorder.<recorder>.name.
 spec:
   change_type: iac_change
-  evidence:
-    stages: [plan]
+  stage: plan
   target:
     kind: resource
     resources:
       - tool: terraform
         provider: aws
-        resource_types: [aws_config_configuration_recorder_status]
-  # Iltero does not check this itself. A scanner such as Checkov does, and the
-  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
-  assert: null
+        resource_types: [aws_config_configuration_recorder]
+  assert:
+    all:
+      - exists:
+          in: resource.after.recording_group
+          where:
+            path: item.all_supported
+            equal: true
+      # A status resource for the recorder turns it on.
+      - exists:
+          in: resource.related
+          where:
+            all:
+              - path: item.relation
+                equal: configures
+              - path: item.type
+                equal: aws_config_configuration_recorder_status
+              - path: item.via
+                contains: name
+              # The name can be built from this recorder's, so it can be the name of another one.
+              - path: item.resource.after.name
+                equal:
+                  path: resource.after.name
+              # Unknown when the plan does not show which recorder the status is for.
+              - path: item.tool_data.match
+                in: [instance, inferred_instance]
+              - path: item.resource.after.is_enabled
+                equal: true
+      # No status resource for the recorder turns it off.
+      - not:
+          exists:
+            in: resource.related
+            where:
+              all:
+                - path: item.relation
+                  equal: configures
+                - path: item.type
+                  equal: aws_config_configuration_recorder_status
+                - path: item.via
+                  contains: name
+                - path: item.resource.after.name
+                  equal:
+                    path: resource.after.name
+                - path: item.tool_data.match
+                  in: [instance, inferred_instance]
+                - path: item.resource.after.is_enabled
+                  equal: false

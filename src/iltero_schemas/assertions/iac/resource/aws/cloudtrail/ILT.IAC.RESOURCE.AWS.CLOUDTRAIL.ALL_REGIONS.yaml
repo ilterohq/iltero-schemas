@@ -3,22 +3,22 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS
   version: "1.0.0"
-  title: A CloudTrail trail records events in all regions
+  title: A CloudTrail trail is set to record events in all regions
   description: >-
-    A CloudTrail trail the change defines passes this assertion when it is a multi-region trail. Iltero does not check
-    this itself; a scanner check mapped to it decides it. It does not show trails the change does not define, or
+    A CloudTrail trail the change defines passes this assertion when is_multi_region_trail is true. Each trail is
+    checked on its own, so a second trail for one region fails. A scanner check mapped to it can also fail it or
+    leave it undecided. It does not show whether the trail is logging, how trails outside the change are set, or
     whether an account has a trail at all.
   remediation: Set is_multi_region_trail to true on the trail.
 spec:
   change_type: iac_change
-  evidence:
-    stages: [plan]
+  stage: plan
   target:
     kind: resource
     resources:
       - tool: terraform
         provider: aws
         resource_types: [aws_cloudtrail]
-  # Iltero does not check this itself. A scanner such as Checkov does, and the
-  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
-  assert: null
+  assert:
+    path: resource.after.is_multi_region_trail
+    equal: true

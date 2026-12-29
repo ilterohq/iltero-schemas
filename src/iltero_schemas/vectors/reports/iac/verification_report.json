@@ -10,15 +10,22 @@
   },
   "record": {
     "uuid": "59513f58-9f81-52fb-9f0b-73ba8be57054",
-    "digest": "sha256:acbff640e1e13695e677fbeb93aad274cbafc88be74e124560a684a375e6d864"
+    "digest": "sha256:b396456d8435295ca0b7e8d6cfa63cbdce2aac21b81808c2841264dec03baf06"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "run_opened_locally"
   },
   "trust_root": null,
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
   "run_statement": null,
-  "stage_trust_data_digests": {
+  "stage_signing_keys_file_digests": {
     "plan": null
   },
   "properties": {

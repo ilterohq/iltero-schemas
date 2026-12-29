@@ -111,15 +111,17 @@ def test_the_resources_that_configure_each_other_are_the_same_on_the_plan_as_wri
 @pytest.mark.parametrize("name", NAMES)
 def test_the_kept_plan_holds_nothing_the_policy_would_hide_again(name: str) -> None:
     kept = _kept(_plan(name))
-    marks, anchors, names = plan_reading(kept)
-    found = redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names)
+    marks, anchors, names, shown_settings = plan_reading(kept)
+    found = redaction_problems(
+        BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names, shown_settings=shown_settings
+    )
     assert found.count == 0
 
 
 def test_the_names_of_a_plan_are_those_of_modules_variables_outputs_and_the_arguments_of_resources_and_modules() -> (
     None
 ):
-    _marks, _anchors, names = plan_reading(_plan("secrets"))
+    _marks, _anchors, names, _settings = plan_reading(_plan("secrets"))
     root = ("configuration", "root_module", "module_calls", "secrets")
     inside = (*root, "module")
     assert set(names) == {
@@ -176,7 +178,7 @@ def test_a_root_variable_keeps_its_name_and_its_value_is_hidden(name: str) -> No
 
 
 def test_the_names_of_a_plan_include_each_root_variable() -> None:
-    _marks, _anchors, names = plan_reading(_plan_with_root_variable("db_password"))
+    _marks, _anchors, names, _settings = plan_reading(_plan_with_root_variable("db_password"))
     assert ("variables", "db_password") in names
 
 

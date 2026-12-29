@@ -3,12 +3,12 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN
   version: "1.0.0"
-  title: The image's build provenance is validly signed and names this image and this run
+  title: The image's build provenance names this image and carries a valid signature made in this run
   description: >-
     Build provenance is a statement of how, where and from what source the image was built. This passes when Iltero
-    checked the signature of the build provenance, and the provenance names the built image's digest and the CI
-    provider, instance, repository, commit, run and run attempt of this run. It does not show that the build steps
-    were sound, only that the signed statement names this image and this run.
+    found the provenance's signature valid, the provenance names the built image's digest, and the certificate that
+    signed it names the CI provider, instance, repository, commit, run and run attempt of this run. It does not show
+    that the build steps were sound, or that what the provenance says about them is true.
   remediation: >-
     Attest the pushed image's digest with SLSA (Supply-chain Levels for Software Artifacts) provenance signed in the
     run, and give the build the attestation.

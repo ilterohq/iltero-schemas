@@ -38,9 +38,12 @@ class Mark:
 
 class Reading(NamedTuple):
     """What a reader of a tool's output gives: the ``marks`` the tool put on paths, the ``anchors`` where a resource's
-    values (or a value the tool declared sensitive whole) start, and the ``names`` an author chose (a module's, a
-    variable's, an output's, an argument's), which are never tested as a credential's key."""
+    values (or a value the tool declared sensitive whole) start, the ``names`` an author chose (a module's, a
+    variable's, an output's, an argument's), which are never tested as a credential's key, and the
+    ``shown_settings``, whose value is shown although their name reads like a credential's, each with its resource's
+    type (``shown_settings_in``)."""
 
     marks: list[Mark]
     anchors: list[TreePath]
     names: list[TreePath]
+    shown_settings: dict[TreePath, str]

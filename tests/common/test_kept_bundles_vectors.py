@@ -48,13 +48,6 @@ def test_the_kept_bundle_check_lists_the_problems_each_case_names(case: dict[str
     assert problems_of(case) == case["problems"]
 
 
-def test_a_tarball_pinned_with_an_audit_package_key_is_refused_as_not_for_signing_assertion_bundles() -> None:
-    (case,) = [case for case in CASES if case["name"] == "tarball_pinned_with_an_audit_package_key"]
-    assert {key.purpose for key in TRUST_SETS[case["trust_set"]].values()} == {"audit_package"}
-    refused = "is the stage's served bundle tarball, and the key the stage names is not for signing assertion bundles"
-    assert {message for _, message in problems_of(case)} == {refused}
-
-
 def test_every_change_type_has_a_record_whose_kept_bundles_hold_every_module_its_events_ran() -> None:
     assert {case["vector"].split("/")[0] for case in CASES if case["problems"] == []} == set(CHANGE_TYPES)
 
@@ -67,7 +60,7 @@ def test_an_assertion_a_stage_excluded_is_one_the_signed_manifest_of_its_kept_bu
     by_name = {case["name"]: case for case in CASES}
     assert problems_of(by_name["record_whose_excluded_assertions_its_signed_manifest_lists"]) == []
     (not_listed,) = problems_of(by_name["excluded_assertion_its_signed_manifest_does_not_list"])
-    assert not_listed == ["stages.plan.excluded_assertions.27.id", EXCLUDED_NOT_IN_THE_MANIFEST]
+    assert not_listed == ["stages.plan.excluded_assertions.28.id", EXCLUDED_NOT_IN_THE_MANIFEST]
     other = problems_of(
         by_name["excluded_assertion_naming_another_version_and_document_digest_than_its_signed_manifest"]
     )

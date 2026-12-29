@@ -18,8 +18,8 @@ SCANNER_DECIDED_SENTENCE = "Iltero does not check this itself; a scanner check m
 # "writer".
 FORBIDDEN_WORDS = re.compile(r"\b(?:evaluated|evaluates|evaluate|writer|writers)\b", re.IGNORECASE)
 # The longest a starter title is, so a pipeline log line stays readable. The limit leaves room for a title to list the
-# resource kinds it covers or keep a limit a reader would otherwise assume away. A title joins its limits with "but",
-# "though" or "except", never with a colon, a semicolon or a bracket.
+# resource categories it covers or keep a limit a reader would otherwise assume away. A title joins its limits with
+# "but", "though" or "except", never with a colon, a semicolon or a bracket.
 TITLE_READABLE_MAX_LENGTH = 150
 # A last sentence that says what the check does not show.
 STATES_A_LIMIT = re.compile(
@@ -49,6 +49,11 @@ def test_a_starter_title_is_one_short_sentence_with_no_colon_semicolon_or_bracke
     title = DOCUMENTS[assertion_id]["metadata"]["title"]
     assert len(title) <= TITLE_READABLE_MAX_LENGTH
     assert ":" not in title and ";" not in title and "(" not in title
+
+
+def test_no_starter_title_names_iltero() -> None:
+    """A title says what must be true. A description may name Iltero where a reader needs to know who acts."""
+    assert [each for each, document in DOCUMENTS.items() if "iltero" in document["metadata"]["title"].lower()] == []
 
 
 @pytest.mark.parametrize("assertion_id", sorted(DOCUMENTS))

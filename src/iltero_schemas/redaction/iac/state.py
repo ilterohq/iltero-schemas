@@ -38,8 +38,9 @@ def redact_state(tool: IacTool, state: Any, policy: RedactionPolicy) -> Redacted
     every copy of a sensitive string hidden too, and without the top-level keys its reader never reads. Raises
     ``RedactionError`` for a state of another shape than the tool writes, one that already holds an object a reader
     could take for a redaction or unknown marker, or one redaction cannot report on;
-    ``CanonicalizationError`` for a state with no canonical form, such as one holding an integer beyond 2**53 or a
-    number that is not finite; and ``ValueError`` for a tool with no state reader."""
+    ``CanonicalizationError`` for a state with no canonical form, such as one holding a number that is not finite,
+    or one that would be written as an integer too large for JSON to hold exactly (``canonical_bytes``); and
+    ``ValueError`` for a tool with no state reader."""
     reader = STATE_MARK_READERS.get(tool)
     if reader is None:
         raise ValueError("no state reader for this tool")
@@ -47,7 +48,15 @@ def redact_state(tool: IacTool, state: Any, policy: RedactionPolicy) -> Redacted
         state = {key: value for key, value in state.items() if key not in STATE_KEYS_NOT_READ[tool]}
     refuse_planted_markers(state, STATE_SUBJECT)
     reading = reader(state)
-    return redact(state, reading.marks, policy, subject=STATE_SUBJECT, anchors=reading.anchors, names=reading.names)
+    return redact(
+        state,
+        reading.marks,
+        policy,
+        subject=STATE_SUBJECT,
+        anchors=reading.anchors,
+        names=reading.names,
+        shown_settings=reading.shown_settings,
+    )
 
 
 def redacted_state_digest(tool: IacTool, state: dict[str, Any], policy: RedactionPolicy) -> str:

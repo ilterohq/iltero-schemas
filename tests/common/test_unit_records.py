@@ -425,7 +425,7 @@ def test_the_sentence_of_several_evidence_entries_says_so_in_the_plural() -> Non
     assert found is not None
     [lacking] = [each for each in found.disagreements if each.reason == "evidence_entry_missing"]
     assert "lacks 3 evidence entries that record" in lacking.sentence
-    assert "the first path is in part" in lacking.sentence
+    assert "the first path is given in the field `part`" in lacking.sentence
 
 
 def test_the_vector_where_the_counted_record_lacks_an_earlier_entry_names_the_earlier_record_as_not_counted() -> None:

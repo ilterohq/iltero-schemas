@@ -11,7 +11,6 @@
       "changes": [
         {
           "position": 0,
-          "beyond_runner_limits": false,
           "answer_set": {
             "status": "fail"
           }
@@ -32,7 +31,6 @@
       "changes": [
         {
           "position": 0,
-          "beyond_runner_limits": false,
           "answer_set": {
             "policy_reason": "another reason"
           }
@@ -45,7 +43,6 @@
       "changes": [
         {
           "position": 0,
-          "beyond_runner_limits": false,
           "answer_set": {
             "observations": {
               "unknown": {
@@ -69,7 +66,6 @@
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": false,
           "answer_set": {
             "observations": {
               "flag": 1
@@ -79,7 +75,7 @@
       ]
     },
     {
-      "name": "an_error_is_matched_by_the_same_failure",
+      "name": "a_stated_timeout_is_accepted_when_the_server_got_a_pass",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
@@ -90,7 +86,26 @@
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": false,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_timeout_is_refused_when_the_servers_own_process_failed_the_same_way",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
           "failure": {
             "reason": "evaluator_timeout"
           }
@@ -98,18 +113,19 @@
       ]
     },
     {
-      "name": "a_server_answer_for_an_evaluation_the_record_states_as_an_error_differs",
+      "name": "a_stated_memory_limit_is_accepted_when_the_server_got_a_pass",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
-        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/status_reason": "evaluator_memory_limit",
         "/events/5/evaluation/policy_reason": null,
-        "/events/5/evaluation/observations": null
+        "/events/5/evaluation/observations": null,
+        "/events/5/provenance/evaluator/limits/memory_limit/enforced": true,
+        "/events/5/provenance/evaluator/limits/memory_limit/kind": "rlimit_data"
       },
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": false,
           "answer_set": {
             "status": "pass",
             "policy_reason": "assert: true",
@@ -119,18 +135,37 @@
       ]
     },
     {
-      "name": "a_runner_timeout_matches_a_server_answer_beyond_the_runners_limits",
+      "name": "a_stated_memory_limit_is_refused_when_the_servers_own_process_failed_the_same_way",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
-        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/status_reason": "evaluator_memory_limit",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null,
+        "/events/5/provenance/evaluator/limits/memory_limit/enforced": true,
+        "/events/5/provenance/evaluator/limits/memory_limit/kind": "rlimit_data"
+      },
+      "changes": [
+        {
+          "position": 4,
+          "failure": {
+            "reason": "evaluator_memory_limit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_is_accepted_when_the_server_got_a_pass",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
         "/events/5/evaluation/policy_reason": null,
         "/events/5/evaluation/observations": null
       },
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": true,
           "answer_set": {
             "status": "pass",
             "policy_reason": "assert: true",
@@ -140,39 +175,55 @@
       ]
     },
     {
-      "name": "a_runner_timeout_does_not_match_a_server_unknown_beyond_the_runners_limits",
+      "name": "a_stated_crash_is_refused_when_the_servers_own_process_failed_the_same_way",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
-        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
         "/events/5/evaluation/policy_reason": null,
         "/events/5/evaluation/observations": null
       },
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": true,
+          "failure": {
+            "reason": "evaluator_crash"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_is_accepted_when_the_server_got_not_applicable",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
           "answer_set": {
-            "status": "unknown",
-            "policy_reason": "assert: unknown",
+            "status": "not_applicable",
+            "policy_reason": "when: false",
             "observations": {}
           }
         }
       ]
     },
     {
-      "name": "a_runner_timeout_does_not_match_a_server_fail_beyond_the_runners_limits",
+      "name": "a_stated_crash_differs_from_a_server_fail",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
-        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
         "/events/5/evaluation/policy_reason": null,
         "/events/5/evaluation/observations": null
       },
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": true,
           "answer_set": {
             "status": "fail",
             "policy_reason": "assert: false",
@@ -182,33 +233,346 @@
       ]
     },
     {
-      "name": "a_runner_timeout_matches_the_servers_own_timeout",
+      "name": "a_stated_crash_differs_from_a_server_unknown",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {
         "/events/5/evaluation/status": "error",
-        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
         "/events/5/evaluation/policy_reason": null,
         "/events/5/evaluation/observations": null
       },
       "changes": [
         {
           "position": 4,
-          "beyond_runner_limits": false,
-          "failure": {
-            "reason": "evaluator_timeout"
+          "answer_set": {
+            "status": "unknown",
+            "policy_reason": "a: path_missing",
+            "observations": {
+              "unknown": {
+                "path": "a",
+                "reason": "path_missing"
+              }
+            }
           }
         }
       ]
     },
     {
-      "name": "a_failure_the_record_does_not_state_is_a_difference",
+      "name": "a_stated_crash_differs_from_a_server_pass_about_another_subject",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {},
+            "subject": {
+              "kind": "change",
+              "key": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_differs_from_a_server_pass_about_no_subject",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {},
+            "subject": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "one_failing_answer_among_evaluations_stated_as_crashed_is_the_one_that_differs",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/3/evaluation/status": "error",
+        "/events/3/evaluation/status_reason": "evaluator_crash",
+        "/events/3/evaluation/policy_reason": null,
+        "/events/3/evaluation/observations": null,
+        "/events/4/evaluation/status": "error",
+        "/events/4/evaluation/status_reason": "evaluator_crash",
+        "/events/4/evaluation/policy_reason": null,
+        "/events/4/evaluation/observations": null,
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_crash",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 3,
+          "answer_set": {
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_beside_a_scanners_pass_is_accepted_when_the_server_got_pass",
+      "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+      "record_set": {
+        "/events/2/evaluation/status": "error",
+        "/events/2/evaluation/status_reason": "evaluator_crash",
+        "/events/2/evaluation/policy_reason": null,
+        "/events/2/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 1,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_beside_a_scanners_pass_is_accepted_when_the_server_got_not_applicable",
+      "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+      "record_set": {
+        "/events/2/evaluation/status": "error",
+        "/events/2/evaluation/status_reason": "evaluator_crash",
+        "/events/2/evaluation/policy_reason": null,
+        "/events/2/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 1,
+          "answer_set": {
+            "status": "not_applicable",
+            "policy_reason": "when: false",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_beside_a_scanners_pass_differs_from_a_server_fail",
+      "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+      "record_set": {
+        "/events/2/evaluation/status": "error",
+        "/events/2/evaluation/status_reason": "evaluator_crash",
+        "/events/2/evaluation/policy_reason": null,
+        "/events/2/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 1,
+          "answer_set": {
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_crash_beside_a_scanners_pass_differs_from_a_server_unknown",
+      "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+      "record_set": {
+        "/events/2/evaluation/status": "error",
+        "/events/2/evaluation/status_reason": "evaluator_crash",
+        "/events/2/evaluation/policy_reason": null,
+        "/events/2/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 1,
+          "answer_set": {
+            "status": "unknown",
+            "policy_reason": "a: path_missing",
+            "observations": {
+              "unknown": {
+                "path": "a",
+                "reason": "path_missing"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_output_overflow_differs_from_a_server_pass",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "output_overflow",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_output_overflow_matches_the_same_server_result",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "output_overflow",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "failure": {
+            "reason": "output_overflow"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_policy_evaluation_error_differs_from_a_server_pass",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "policy_evaluation_error",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_policy_evaluation_error_matches_the_same_server_result",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "policy_evaluation_error",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "failure": {
+            "reason": "policy_evaluation_error"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_policy_error_stated_for_a_whole_group_differs_where_an_input_run_alone_fails",
+      "vector": "iac/local_run.json",
+      "record_set": {
+        "/events/2/evaluation/status": "error",
+        "/events/2/evaluation/status_reason": "policy_evaluation_error",
+        "/events/2/evaluation/policy_reason": null,
+        "/events/2/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 3,
+          "answer_set": {
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          }
+        }
+      ],
+      "repeat_event": {
+        "event": 2,
+        "times": 3
+      }
+    },
+    {
+      "name": "a_stated_output_contract_violation_differs_from_a_server_pass",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "output_contract_violation",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_stated_output_contract_violation_matches_the_same_server_result",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "output_contract_violation",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "failure": {
+            "reason": "output_contract_violation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an_answer_the_record_states_is_not_compared_with_a_failure_of_the_servers_own_process",
       "vector": "iac/tracked_run_post_verify.json",
       "changes": [
         {
           "position": 0,
-          "beyond_runner_limits": false,
           "failure": {
             "reason": "evaluator_crash"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an_output_failure_the_record_does_not_state_is_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [
+        {
+          "position": 0,
+          "failure": {
+            "reason": "output_overflow"
           }
         }
       ]
@@ -219,14 +583,12 @@
       "changes": [
         {
           "position": 0,
-          "beyond_runner_limits": false,
           "answer_set": {
             "status": "pass"
           }
         },
         {
           "position": 7,
-          "beyond_runner_limits": false,
           "answer_set": {
             "status": "pass"
           }
@@ -246,6 +608,76 @@
         "event": 2,
         "times": 70
       },
+      "changes": []
+    },
+    {
+      "name": "five_inputs_of_six_mebibytes_run_two_to_a_group",
+      "vector": "iac/local_run.json",
+      "changes": [],
+      "repeat_event": {
+        "event": 2,
+        "times": 5
+      },
+      "input_size": 6291456
+    },
+    {
+      "name": "an_input_of_the_largest_size_runs_alone",
+      "vector": "iac/local_run.json",
+      "changes": [],
+      "repeat_event": {
+        "event": 2,
+        "times": 3
+      },
+      "input_size": 16777216
+    },
+    {
+      "name": "one_stage_is_compared_with_the_outcomes_of_that_stage_alone",
+      "vector": "iac/tracked_run_post_verify.json",
+      "stage": "post_deploy",
+      "changes": [
+        {
+          "position": 0,
+          "answer_set": {
+            "status": "fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_missing_outcome_of_one_stage_is_refused",
+      "vector": "iac/tracked_run_post_verify.json",
+      "stage": "post_deploy",
+      "changes": [],
+      "leave_out_the_last_outcome": true
+    },
+    {
+      "name": "a_stage_the_record_does_not_hold_has_nothing_to_compare",
+      "vector": "iac/tracked_run_deployed.json",
+      "stage": "post_verify",
+      "changes": []
+    },
+    {
+      "name": "one_group_is_compared_alone",
+      "vector": "iac/tracked_run_post_verify.json",
+      "group": [
+        3,
+        4
+      ],
+      "changes": [
+        {
+          "position": 1,
+          "answer_set": {
+            "status": "fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_group_naming_an_evaluation_the_server_does_not_decide_again_is_refused",
+      "vector": "iac/tracked_run_post_verify.json",
+      "group": [
+        0
+      ],
       "changes": []
     }
   ]

@@ -14,13 +14,13 @@
     "kind": "change",
     "resources": [
       {
-        "kinds": [
+        "categories": [
           "kms_key"
         ],
         "provider": "aws"
       },
       {
-        "kinds": [
+        "categories": [
           "iam_role"
         ],
         "provider": "aws"

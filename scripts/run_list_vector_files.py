@@ -8,7 +8,6 @@ from typing import Any
 
 from run_list_chain_cases import ChainCases, checked
 from run_list_population_cases import PopulationCases
-from run_list_vector_builders import IMAGE_RUN_RECORD, SAMPLE_RUN_RECORD, Statements
 from run_list_vector_cases import RunListVectors, TrustSets
 from run_statement_vector_builders import Signer
 from run_statement_vector_reissue_cases import ReissueCases
@@ -17,27 +16,22 @@ from iltero_schemas.vectors.vector_run_lists import CHAIN_MONTHS
 
 
 def run_list_vector_files(
-    signers: dict[str, Signer],
-    statements: dict[str, dict[str, Any]],
+    signer: Signer,
+    vectors: RunListVectors,
     reissues: ReissueCases,
     run_list_trust_sets: TrustSets,
     statement_trust_sets: TrustSets,
     package_trust_sets: TrustSets,
 ) -> dict[str, Any]:
-    """The documents of the run list vectors by path. ``signers`` holds ``run_list``, ``successor``, ``operator``,
-    ``run_statement`` and ``audit_package``; ``statements`` the run statements, by their path from
-    ``vectors/run_statements``."""
-    held = Statements(statements[SAMPLE_RUN_RECORD], statements[IMAGE_RUN_RECORD])
-    vectors = RunListVectors(
-        signers["run_list"], signers["successor"], signers["operator"], signers["run_statement"], held
-    )
+    """The documents of the run list vectors by path. ``signer`` signs the run statements and audit packages the
+    cases need."""
     chain = ChainCases(
         vectors,
-        signers["run_statement"],
+        signer,
         statement_trust_sets,
         (reissues.original_envelope, reissues.first_envelope, reissues.second_envelope),
     )
-    population = PopulationCases(vectors, chain, signers["audit_package"])
+    population = PopulationCases(vectors, chain, signer)
     files: dict[str, Any] = {f"run_lists/{name}": signed for name, signed in vectors.files().items()}
     files["run_lists_valid/cases.json"] = vectors.valid_cases(run_list_trust_sets)
     files["run_lists_invalid/signed_cases.json"] = vectors.invalid_cases(run_list_trust_sets)

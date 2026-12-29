@@ -19,7 +19,7 @@ from iltero_schemas.bundle.build import SIGNATURES, signatures_file, tarball
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.bundle import BundleDescriptor
 from iltero_schemas.signing.signature import P256_ORDER
-from iltero_schemas.trust import SigningKey, parse_signing_keys
+from iltero_schemas.trust import SigningKey, read_signing_keys_file
 
 SOURCES = [path.read_text(encoding="utf-8") for path in SHIPPED_DOCUMENTS.values()]
 KEY_ID = "iltero-signing-test"
@@ -42,8 +42,6 @@ def bundle_keys(status: str = "active") -> Mapping[str, SigningKey]:
         "algorithm": "ES256",
         "public_key": base64.b64encode(der).decode("ascii"),
         "spki_sha256": "sha256:" + hashlib.sha256(der).hexdigest(),
-        "purpose": "check_definitions",
-        "server": "iltero.example",
         "status": status,
         "valid_from": "2026-09-01T00:00:00Z",
         "retired_at": None,
@@ -51,10 +49,16 @@ def bundle_keys(status: str = "active") -> Mapping[str, SigningKey]:
         "revocation_reason": None,
         **dates,
     }
-    return parse_signing_keys(
-        json.dumps({"apiVersion": "iltero.com/v1", "kind": "SigningKeys", "keys": [entry]}).encode(),
-        development=False,
-    )
+    document = {
+        "apiVersion": "iltero.com/v1",
+        "kind": "SigningKeys",
+        "operator": "Example Operator",
+        "server": "iltero.example",
+        "issued_at": "2026-12-01T00:00:00Z",
+        "expires_at": None,
+        "keys": [entry],
+    }
+    return read_signing_keys_file(json.dumps(document).encode(), development=False).keys
 
 
 def raw_signature(der_signature: bytes) -> bytes:

@@ -17,7 +17,8 @@ every verification report under ``vectors/reports`` and every set of scanner
 observations under ``vectors/scanner_observations``, each validated against
 its model first. Redaction vectors: the built-in redaction policy, what
 redaction and its check give for each case of ``vectors/redaction`` and
-``vectors/redaction_problems``, and the redacted state and its digest for each
+``vectors/redaction_problems``, what its check finds in each evaluation input of
+``vectors/evaluation_input_redaction``, and the redacted state and its digest for each
 state of ``redaction/iac/state_inputs.json``, inline or under ``raw_states``.
 Run statement vectors: the digest of every run statement under
 ``vectors/run_statements``, its payload read as a run statement first (``sign_run_statement_vectors.py`` signs them).
@@ -89,7 +90,9 @@ from pydantic import BaseModel
 from redaction_vector_cases import redaction_vectors
 from run_list_vector_digests import run_list_vectors
 from scanner_report_vectors import scanner_report_vectors
+from scanner_results_not_required_cases import cases as scanner_results_not_required_cases
 from unsigned_audit_package_cases import unsigned_audit_package_vectors
+from values_only_a_server_supplies_cases import cases as values_only_a_server_supplies_cases
 
 from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse, source_digest, to_json
@@ -185,6 +188,7 @@ DISPLAY_WORDS_VECTORS = VECTORS / "display_words"
 VULNERABILITY_FINDINGS_VECTORS = VECTORS / "vulnerability_findings"
 VULNERABILITY_EXCEPTION_VECTORS = VECTORS / "vulnerability_exceptions"
 ASSERTION_APPLICABILITY_VECTORS = VECTORS / "assertion_applicability"
+SCANNER_RESULTS_NOT_REQUIRED_VECTORS = VECTORS / "scanner_results_not_required"
 CONFORMANCE_DOCUMENT = ROOT / "docs" / "03-conformance-vectors.md"
 # Each folder holds one kind of document, and one digests.json that lists them all.
 DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
@@ -472,6 +476,8 @@ def main(argv: list[str]) -> int:
     expected.update(vulnerability_exception_vectors())
     expected.update(policy_result_vectors())
     expected[ASSERTION_APPLICABILITY_VECTORS / "cases.json"] = _dump(assertion_applicability_cases())
+    expected[SCANNER_RESULTS_NOT_REQUIRED_VECTORS / "cases.json"] = _dump(scanner_results_not_required_cases())
+    expected[VECTORS / "values_only_a_server_supplies" / "cases.json"] = _dump(values_only_a_server_supplies_cases())
     expected.update({SCHEMA_FOLDER / name: data for name, data in schema_files().items()})
     expected.update(folder_table_document())
     unwritten = unwritten_digests(VECTORS, expected) + sorted(set(SCHEMA_FOLDER.glob("*")) - set(expected))

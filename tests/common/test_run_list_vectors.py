@@ -32,16 +32,10 @@ from iltero_schemas.run_list import (
 )
 from iltero_schemas.signing.envelope import dsse_signing_input
 from iltero_schemas.statement import verify_run_statement
-from iltero_schemas.vectors.vector_run_lists import (
-    CHAIN_MONTHS,
-    REISSUED_MONTH,
-    RUN_LIST_KEY_ID,
-    RUN_LISTS,
-    SUCCESSOR_RUN_LIST_KEY_ID,
-    TOO_MANY_RUNS_MONTH,
-)
+from iltero_schemas.vectors.vector_run_lists import CHAIN_MONTHS, REISSUED_MONTH, RUN_LISTS, TOO_MANY_RUNS_MONTH
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID, SUCCESSOR_KEY_ID
 from iltero_schemas.vectors.vector_trust_sets import RUN_LIST_TRUST_SETS, RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
@@ -69,10 +63,10 @@ def _statement(name: str) -> Any:
 
 
 @pytest.mark.parametrize("month", CHAIN_MONTHS)
-def test_each_run_list_of_the_chain_verifies_and_is_signed_with_a_run_list_key(month: str) -> None:
+def test_each_run_list_of_the_chain_verifies_and_is_signed_with_the_servers_key(month: str) -> None:
     data = (RUN_LISTS / f"{month}.json").read_bytes()
     verified = verify_run_list(data, TRUST_SETS["development"], verify_es256)
-    assert verified.key.purpose == "run_list" and verified.key.key_id == RUN_LIST_KEY_ID
+    assert verified.key.key_id == SERVER_KEY_ID
     assert verified.statement.predicate.period_start == f"{month}-01T00:00:00Z"
 
 
@@ -132,7 +126,7 @@ def test_each_valid_run_list_verifies_and_states_what_the_case_records(case: dic
 
 def test_retired_key_still_verifies() -> None:
     case = next(each for each in _cases("run_lists_valid") if "retired" in each["name"])
-    assert TRUST_SETS[case["trust_set"]][RUN_LIST_KEY_ID].status == "retired"
+    assert TRUST_SETS[case["trust_set"]][SERVER_KEY_ID].status == "retired"
 
 
 @pytest.mark.parametrize("case", _cases("run_lists_invalid", "signed_cases.json"), ids=lambda case: case["name"])
@@ -162,8 +156,8 @@ def test_the_reissued_run_list_replaces_the_first_by_digest_and_key_and_keeps_it
     )
     replaces = reissued.statement.predicate.replaces
     assert replaces is not None
-    assert (replaces.digest, replaces.key_id) == (digest(read_envelope(original).payload), RUN_LIST_KEY_ID)
-    assert reissued.key.key_id == SUCCESSOR_RUN_LIST_KEY_ID
+    assert (replaces.digest, replaces.key_id) == (digest(read_envelope(original).payload), SERVER_KEY_ID)
+    assert reissued.key.key_id == SUCCESSOR_KEY_ID
     assert run_list_reissue_differences(original, reissued.statement) == []
     compared = read_run_list_for_comparison(original, TRUST_SETS["run_list_key_revoked"], verify_es256)
     assert compared.digest == replaces.digest
@@ -213,11 +207,6 @@ def test_every_chain_statement_and_record_problem_is_given_by_a_case() -> None:
     given = {code for case in cases for code in case["problems"]}
     assert CHAIN_PROBLEMS | STATEMENT_PROBLEMS | RECORD_PROBLEMS <= given
     assert {code for case in cases for code in case["notes"]} == RUN_LIST_NOTES
-
-
-def test_the_run_list_keys_are_listed_with_the_purpose_run_list_and_no_other_checker_accepts_them() -> None:
-    for key_id in (RUN_LIST_KEY_ID, SUCCESSOR_RUN_LIST_KEY_ID, "dev-operator-run-lists"):
-        assert KEYS[key_id].purpose == "run_list"
 
 
 def test_each_chain_envelope_is_signed_over_its_payload() -> None:

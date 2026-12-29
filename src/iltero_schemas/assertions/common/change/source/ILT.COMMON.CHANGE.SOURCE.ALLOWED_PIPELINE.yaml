@@ -7,9 +7,10 @@ metadata:
   description: >-
     The deploy job is the CI job that deploys the change. The environment lists the pipeline definitions it allows,
     the files that define CI jobs, each by repository and path with a ref or a commit. This passes when the definition
-    the server verified for the job matches an entry, or when a protected tag that an allowed entry names admitted it.
-    An environment that lists none fails. It does not show that the job's steps did what the definition says, only
-    which definition the job ran from.
+    the server verified for the job matches an entry. It also passes when the job started from a protected tag and the
+    server admitted its definition because the tagged commit is on the branch an entry names. An environment that
+    lists none fails. It does not show that the job's steps did what the definition says, only which definition the
+    job ran from.
   remediation: >-
     Add the pipeline definition the job runs from to the environment's allowed list, by repository and path with a ref
     or a commit, and run the change from it.

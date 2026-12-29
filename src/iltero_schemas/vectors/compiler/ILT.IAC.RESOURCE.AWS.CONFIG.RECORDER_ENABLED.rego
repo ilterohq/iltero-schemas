@@ -8,13 +8,37 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:67659a19f3866706ea0eb61692a34fa7a7dfea65ce5ee9b7a43f6992d0e96739"
+assertion_source_digest := "sha256:7f0f978909ba483bc80315a25adaa29790ee89d94b9f447e5fe5a4918cdbaecd"
 
 _has_when := false
 
 _guard := _true
 
-_check := {"status": "unknown", "unknown": {"path": "assert", "reason": "observed_by_scanners"}, "predicates": []}
+_check := all_of([
+	exists_of(lookup("resource.after.recording_group"), [where_1(e1) | some e1 in elements(lookup("resource.after.recording_group"))]),
+	exists_of(lookup("resource.related"), [where_2(e2) | some e2 in elements(lookup("resource.related"))]),
+	not_of(exists_of(lookup("resource.related"), [where_3(e3) | some e3 in elements(lookup("resource.related"))])),
+])
+
+where_1(item) := predicate("equal", lookup_item(item, "item.all_supported"), literal(true))
+
+where_2(item) := all_of([
+	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_config_configuration_recorder_status")),
+	predicate("contains", lookup_item(item, "item.via"), literal("name")),
+	predicate("equal", lookup_item(item, "item.resource.after.name"), lookup("resource.after.name")),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	predicate("equal", lookup_item(item, "item.resource.after.is_enabled"), literal(true)),
+])
+
+where_3(item) := all_of([
+	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_config_configuration_recorder_status")),
+	predicate("contains", lookup_item(item, "item.via"), literal("name")),
+	predicate("equal", lookup_item(item, "item.resource.after.name"), lookup("resource.after.name")),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	predicate("equal", lookup_item(item, "item.resource.after.is_enabled"), literal(false)),
+])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

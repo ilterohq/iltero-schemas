@@ -9,7 +9,8 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, WITH_A_PROBLEM_REASONS
+from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, WITH_A_PROBLEM_REASONS, AssignedTrustLevel
+from iltero_schemas.models.common.report_trust_unit_records import unit_records_trust_problem
 from iltero_schemas.models.common.report_unit_records import (
     ComparedRecord,
     UnitRecordDisagreement,
@@ -181,8 +182,7 @@ def test_a_record_whose_integrity_failed_keeps_that_reason_beside_records_that_d
         reader_checks_hold=False,
         unpackaged_paths=None,
         statement=None,
-        iltero=given.iltero,
-        operator=None,
+        signing_keys_file=given.signing_keys_file,
         signature_check=verify_es256,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,
@@ -204,7 +204,7 @@ def test_a_statement_that_refuses_the_record_keeps_that_reason_beside_records_th
     car = report_source(
         "iac", {"every_accepted_record_required": False, "record": {"vector": "iac/local_run_runtime_check.json"}}
     ).record
-    level = _trust_level(car, True, False, refused.run_statement, disagreeing)
+    level = _trust_level(car, True, None, refused.run_statement, disagreeing)
     assert (level.level, level.reason) == ("self_attested", "refused_by_server")
 
 
@@ -222,8 +222,26 @@ def test_a_statement_that_says_the_server_did_not_check_the_record_keeps_that_re
     car = report_source(
         "iac", {"every_accepted_record_required": False, "record": {"vector": "iac/local_run_runtime_check.json"}}
     ).record
-    level = _trust_level(car, True, False, not_checked.run_statement, disagreeing)
+    level = _trust_level(car, True, None, not_checked.run_statement, disagreeing)
     assert (level.level, level.reason) == ("self_attested", "not_checked_by_the_server")
+
+
+def test_records_that_disagree_come_before_a_run_statement_whose_key_is_not_held() -> None:
+    source = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_signed_with_a_key_not_trusted"},
+    }
+    not_held = vector_report("iac", source, verify_es256)
+    assert not_held.trust_level.reason == "run_statement_key_not_held"
+    disagreeing = _read(LOCAL_IMAGE).unit_records
+    level = _trust_level(report_source("iac", source).record, True, None, not_held.run_statement, disagreeing)
+    assert (level.level, level.reason) == ("self_attested", DISAGREE)
+    assert unit_records_trust_problem(level, not_held.run_statement, disagreeing) is None
+    for reason in ("run_statement_key_not_held", "signing_key_not_held"):
+        other = AssignedTrustLevel(level="self_attested", reason=reason)
+        assert unit_records_trust_problem(other, not_held.run_statement, disagreeing) == (
+            "records of a unit that disagree give a trust level whose reason says so"
+        )
 
 
 def test_a_record_with_this_reason_is_one_an_audit_package_lists_as_having_a_problem() -> None:

@@ -8,11 +8,17 @@ from collections.abc import Callable
 
 import pytest
 
-from iltero_schemas.redaction.common.credentials import CREDENTIAL_WORDS, IDENTIFIER_WORDS, VALUE_SHAPES
+from iltero_schemas.redaction.common.credentials import (
+    ASSIGNMENT_SHAPE,
+    CREDENTIAL_WORDS,
+    IDENTIFIER_WORDS,
+    VALUE_SHAPES,
+)
 from iltero_schemas.redaction.common.words import (
     DIGITS,
     TRAILING_DIGITS_PATTERN,
     assigns_a_credential,
+    git_name_is_shaped_like_a_credential,
     key_is_denied,
     key_is_shaped_like_a_credential,
     matching_shape,
@@ -260,3 +266,23 @@ def test_every_credential_shape_has_a_sample_here() -> None:
 @pytest.mark.parametrize("shape", sorted(SHAPE_SAMPLES))
 def test_each_credential_shape_is_found_by_its_name(shape: str) -> None:
     assert matching_shape(SHAPE_SAMPLES[shape]) == shape
+
+
+@pytest.mark.parametrize("shape", sorted(set(SHAPE_SAMPLES) - {ASSIGNMENT_SHAPE}))
+def test_a_git_name_is_judged_by_every_shape_a_credential_has(shape: str) -> None:
+    sample = SHAPE_SAMPLES[shape]
+    assert git_name_is_shaped_like_a_credential(sample)
+    # A credential written after a name and an equals sign is still found by its own shape.
+    assert git_name_is_shaped_like_a_credential(f"fix/token={sample}")
+
+
+@pytest.mark.parametrize(
+    "name", ["main", "refs/heads/fix/token=refresh", "db_password=1", "password=='x'", "token", "a=b"]
+)
+def test_a_git_name_holding_a_name_and_a_value_joined_by_an_equals_sign_is_no_credential(name: str) -> None:
+    assert not git_name_is_shaped_like_a_credential(name)
+
+
+@pytest.mark.parametrize("name", ["password: refresh", "token:refresh", "fix=1 secret : refresh"])
+def test_text_no_git_name_can_be_is_still_judged_by_a_name_and_a_value(name: str) -> None:
+    assert git_name_is_shaped_like_a_credential(name)

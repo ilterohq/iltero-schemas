@@ -9,16 +9,23 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "1cfd69c2-1d1a-5a07-95e6-a3c56ee37a0c",
-    "digest": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d"
+    "uuid": "c14d95cd-ef9a-58bc-a990-93969b4daf7a",
+    "digest": "sha256:4686a76b87b925a1266f8ed2dc734ab38b1653e2a295c208b8b3722cbf0802a5"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "records_of_the_unit_disagree"
   },
   "trust_root": null,
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
+  },
   "run_statement": null,
-  "stage_trust_data_digests": {
+  "stage_signing_keys_file_digests": {
     "post_deploy": null,
     "post_verify": null,
     "pre_deploy": null
@@ -133,13 +140,13 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a",
+        "digest": "sha256:9d8d94afc677766a93721955eb652ef39a2902fe7ba06077fd381c6eb919cf1f",
         "under_verification": false,
         "listed_by_the_run_statement": false,
         "counts_at_a_stage": false
       },
       {
-        "digest": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d",
+        "digest": "sha256:4686a76b87b925a1266f8ed2dc734ab38b1653e2a295c208b8b3722cbf0802a5",
         "under_verification": true,
         "listed_by_the_run_statement": false,
         "counts_at_a_stage": false
@@ -150,11 +157,11 @@
         "reason": "fixed_part_differs",
         "stage": "pre_deploy",
         "part": "subject",
-        "record": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d",
-        "reference": "sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a",
+        "record": "sha256:4686a76b87b925a1266f8ed2dc734ab38b1653e2a295c208b8b3722cbf0802a5",
+        "reference": "sha256:9d8d94afc677766a93721955eb652ef39a2902fe7ba06077fd381c6eb919cf1f",
         "affected": 1,
         "reference_counts": false,
-        "sentence": "Records sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d and sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a hold the subject part differently, though it does not change between the records of a unit."
+        "sentence": "Records sha256:4686a76b87b925a1266f8ed2dc734ab38b1653e2a295c208b8b3722cbf0802a5 and sha256:9d8d94afc677766a93721955eb652ef39a2902fe7ba06077fd381c6eb919cf1f hold the subject part differently, though it does not change between the records of a unit."
       }
     ],
     "accepted_records_not_given": null,

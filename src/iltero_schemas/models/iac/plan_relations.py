@@ -5,8 +5,8 @@ that other resource (``bucket = aws_s3_bucket.logs.id``), within the same
 module. A scanner check that reports on the configuring resource (an S3
 bucket's public access block) is then about the resource it configures. Each
 instance of the configuring resource configures every instance of the
-referred one in the same module instance, so a result can never be credited
-to a resource its configuration does not name.
+referred one in the same module instance, so a result about one instance is
+also read for the other instances of the resource it refers to.
 """
 
 from __future__ import annotations

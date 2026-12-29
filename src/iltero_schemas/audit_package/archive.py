@@ -74,13 +74,13 @@ from iltero_schemas.audit_package.ustar import (
     is_zero_block,
     parse_header,
 )
-from iltero_schemas.audit_package.verify import Key, verify_audit_package_statement
+from iltero_schemas.audit_package.verify import verify_audit_package_statement
 from iltero_schemas.models.common.audit_package import (
     MAX_AUDIT_PACKAGE_FILES,
     MAX_AUDIT_PACKAGE_UNPACKED_BYTES,
     PackageFile,
 )
-from iltero_schemas.trust import SignatureCheck
+from iltero_schemas.trust import SignatureCheck, SigningKey
 
 __all__ = [
     "ArchiveChunks",
@@ -362,7 +362,7 @@ _IS_SIGNED_REFUSAL: Final = (
 
 
 def read_audit_package(
-    stream: BinaryIO, keys: Mapping[str, Key], signature_check: SignatureCheck
+    stream: BinaryIO, keys: Mapping[str, SigningKey], signature_check: SignatureCheck
 ) -> AuditPackageArchive:
     """Open the signed audit package archive in ``stream``: read its gzip stream, read its first file, which must be
     the statement, and verify it against the trust set ``keys`` with ``signature_check``

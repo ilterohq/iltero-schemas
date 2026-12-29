@@ -69,6 +69,7 @@
         },
         "max_output_bytes": 1054720,
         "evaluations_per_process": 64,
+        "input_bytes_per_process": 16777216,
         "capabilities_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
         "platform": "linux-x86_64"
       }

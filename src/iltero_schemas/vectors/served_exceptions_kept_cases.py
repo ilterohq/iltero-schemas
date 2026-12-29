@@ -86,6 +86,7 @@ def iac_case_problems(case: Mapping[str, Any]) -> list[list[str]]:
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings={},
         image_indexes={},
         evaluation_files=NO_EVALUATION_FILES,
         resolution_files=NO_RESOLUTION_FILES,

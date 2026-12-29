@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from iltero_schemas.models.common.run_list import ListedRun, RunListPredicate, RunListStatement, month_label
 from iltero_schemas.run_list.reasons import RUN_LIST_OF_ANOTHER_ORGANIZATION, RUN_LIST_OF_ANOTHER_SERVER, RunListProblem
-from iltero_schemas.run_list.verify import Key, VerifiedRunList
+from iltero_schemas.run_list.verify import VerifiedRunList
 
 __all__ = ["foreign_list_problem", "listed_runs", "run_lists_by_month"]
 
@@ -29,7 +29,7 @@ def foreign_list_problem(predicate: RunListPredicate, organization_id: str, serv
 
 
 def run_lists_by_month(
-    lists: Sequence[VerifiedRunList[Key]], organization_id: str, server: str
+    lists: Sequence[VerifiedRunList], organization_id: str, server: str
 ) -> tuple[dict[str, RunListStatement], list[RunListProblem]]:
     """The run list of each month, by the first instant of the month, of the organization ``organization_id`` and the
     server ``server``, the first given when more than one is; and a problem for each run list of another organization or

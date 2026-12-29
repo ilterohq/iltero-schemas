@@ -23,9 +23,7 @@ from iltero_schemas.statement import (
 from iltero_schemas.statement.served_input_parts import served_input_part_digests
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
-from iltero_schemas.vectors.vector_run_statements import (
-    OPERATOR_RUN_STATEMENT_KEY_ID,
-)
+from iltero_schemas.vectors.vector_signing_keys import OPERATOR_KEY_ID
 from tests.statements import (
     DEPLOYED,
     IMAGE_DEPLOY,
@@ -535,17 +533,17 @@ def test_the_bundle_enforcement_mode_and_scanner_check_mapping_are_compared_with
 
 
 def test_a_bundle_signed_by_a_key_of_another_server_than_the_statements_differs() -> None:
-    operator = KEYS[OPERATOR_RUN_STATEMENT_KEY_ID]
+    operator = KEYS[OPERATOR_KEY_ID]
     assert operator.server != KEYS["dev-signing-key-vectors"].server
     assert [d.reason for d in compare_with_statement(lambda _s, _p: None, key=operator).differences] == [
         "bundle_of_another_server"
     ] * 3
 
 
-def test_a_bundle_signed_by_a_key_the_trust_set_does_not_hold_differs() -> None:
+def test_a_bundle_signed_by_a_key_the_reader_does_not_hold_differs_for_that_reason() -> None:
     keys = {key_id: key for key_id, key in KEYS.items() if key_id != "dev-signing-key-vectors"}
     assert [d.reason for d in compare_with_statement(lambda _s, _p: None, keys=keys).differences] == [
-        "bundle_of_another_server"
+        "bundle_signing_key_not_held"
     ] * 3
 
 

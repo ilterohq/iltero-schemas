@@ -21,12 +21,12 @@ from iltero_schemas.signing.signature import (
     signing_input,
     split_raw_signature,
 )
-from iltero_schemas.vectors.vector_signing_keys import scanner_check_mapping_keys, vector_signing_keys
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 from tests.conftest import VECTORS
 
 # The development keys the vectors sign with: the one that signs the sample servers' bundles and mappings, and the one
 # that signs the sample descriptor of its own file.
-KEYS = {**vector_signing_keys(), **scanner_check_mapping_keys()}
+KEYS = vector_signing_keys()
 DESCRIPTORS_FOLDER = "scanner_check_mapping_descriptors"
 # The refused descriptor cases hold bad signatures on purpose.
 BAD_ON_PURPOSE_FOLDER = "scanner_check_mapping_descriptors_invalid"

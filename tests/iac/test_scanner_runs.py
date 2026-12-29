@@ -46,6 +46,11 @@ def test_the_trivy_run_names_its_configuration_and_ignore_files_and_both_are_wri
     assert run.arguments[-1] == "{input_file}"
 
 
+def test_the_trivy_run_may_take_fifteen_minutes_instead_of_the_five_trivy_stops_itself_after() -> None:
+    run = IAC_SCANNER_RUNS["trivy"]["plan"]
+    assert run.arguments[run.arguments.index("--timeout") + 1] == "15m"
+
+
 def test_the_checkov_run_loads_its_packages_by_their_folders_repr_and_skips_its_update_check() -> None:
     run = IAC_SCANNER_RUNS["checkov"]["plan"]
     assert "sys.path.append({packages_folder!r})" in run.arguments[run.arguments.index("-c") + 1]

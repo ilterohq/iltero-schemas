@@ -1,13 +1,13 @@
 """The accounts the contract names: who did something, and what kind of account that is.
 
 An account is named by the system that knows it (the git host, the CI system or Iltero): by that system's stable account
-id, or for an Iltero user by their Iltero user id in the organization; never by a login, a name or an address. Its
+id, or for an Iltero user by their user id in the organization; never by a login, a name or an address. Its
 ``provider`` is the namespace its id lives in, one of a closed list: ``github``, GitHub's account namespace, where the
 server writes the account's numeric GitHub account id as the id; ``iltero_user_id``, an Iltero user, named by their
-Iltero user id in the organization. An Iltero user id is a random lowercase UUID, one per organization and user, not
-derived from their Iltero account or any other id of theirs, so a person has a different Iltero user id in each
-organization. Iltero keeps which person an Iltero user id stands for; the record does not, so naming the person needs
-Iltero, and once Iltero erases that link the record still shows which Iltero user id acted but no longer who it was. The
+user id in the organization. A user id is a random lowercase UUID, one per organization and user, not
+derived from their Iltero account or any other id of theirs, so a person has a different user id in each
+organization. Iltero keeps which person a user id stands for; the record does not, so naming the person needs
+Iltero, and once Iltero erases that link the record still shows which user id acted but no longer who it was. The
 contract compares ids exactly as given. A new git host or CI system adds a value.
 Each CI system names its accounts in one namespace (``ACCOUNT_PROVIDER_OF_CI_SYSTEM``): the accounts that started a run
 or an attempt, and the accounts that approved a deployment review. A verifier compares such accounts as given and never
@@ -18,7 +18,7 @@ rewrites a provider. An account's kind is what the starter assertions treat as a
   this kind.
 - ``machine_user``: a user account the organization listed as a machine user.
 - ``app``: an app's account as the git host reports it. For an approval made in Iltero, a token or key of an Iltero
-  user, not a signed-in session; the approval names that user's Iltero user id.
+  user, not a signed-in session; the approval names that user's id.
 
 The git host does not tell a machine user from a person, so a machine user the organization has not listed is a
 ``user``.
@@ -59,7 +59,7 @@ ACCOUNT_KINDS: tuple[str, ...] = get_args(AccountKind)
 # The namespaces an account's id may live in; a new git host or CI system adds its name here.
 AccountProvider = Literal["github", IlteroUserIdProvider]
 ACCOUNT_PROVIDERS: tuple[str, ...] = get_args(AccountProvider)
-# The namespace of Iltero user ids, one per organization and user
+# The namespace of user ids, one per organization and user
 # (``iltero_user.IlteroUserIdProvider``).
 ILTERO_USER_ID_PROVIDER: Final[AccountProvider] = "iltero_user_id"
 # The namespace of the accounts a CI system names: who started a run or an attempt, and who approved a deployment
@@ -82,9 +82,7 @@ class Actor(StrictModel):
     @model_validator(mode="after")
     def _iltero_user_id_is_a_uuid(self) -> Actor:
         if self.provider == ILTERO_USER_ID_PROVIDER and not _UUID.fullmatch(self.id):
-            raise ValueError(
-                "an Iltero user is named by their Iltero user id in the organization, which is a lowercase UUID"
-            )
+            raise ValueError("an Iltero user is named by their user id in the organization, which is a lowercase UUID")
         return self
 
 

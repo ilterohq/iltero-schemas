@@ -23,6 +23,15 @@ plan was run with, is never tested as a credential's key, whatever it is called
 argument named ``secret_id`` keeps its references. Everything below a name is judged by every rule, and a name shaped
 like a credential's value is still refused.
 
+In the name of a Git branch or tag that an evaluation input holds, text such as ``token=refresh`` is not read as a
+credential, because Git allows ``=`` in such a name (``GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT``). So a secret written
+that way in a branch or tag name stays readable in the input; the record's own ``subject.source`` names the branch or
+tag as well, and is never redacted. Every other rule still judges the name.
+
+A few settings have a name that reads like a credential's and a value that is one of a few public words, such as
+``http_tokens`` (``optional`` or ``required``). Such a value is shown at its own path on the resource types the policy
+lists, and only when it is exactly one of those words (``shown_settings``).
+
 Still readable in a plan: an output the project did not mark sensitive (in the prior state too), the id an import names,
 the keys of a map, the index keys an author writes in a reference, the descriptions of variables and outputs, the
 sources of modules, the names and instance keys of resources, and a value another attribute holds under another path.
@@ -70,11 +79,13 @@ from iltero_schemas.redaction.common.credentials import (
     VALUE_SHAPES,
 )
 from iltero_schemas.redaction.common.paths import COPIED_ATTRIBUTES, PathPattern, TreePath, parse_path, path_of_copy
+from iltero_schemas.redaction.common.shown_settings import SHOWN_SETTINGS
 from iltero_schemas.redaction.common.words import TRAILING_DIGITS_PATTERN, WORD_SPLIT
 
 __all__ = [
     "BUILT_IN_REDACTION_POLICY",
     "ExemptPaths",
+    "GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT",
     "HIDDEN_PLAN_PLACES",
     "NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS",
     "POLICY_ID",
@@ -112,6 +123,15 @@ NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS: tuple[str, ...] = (
     "the name of an output",
     "the name of an argument of a resource or a module call",
     "the name of a root variable the configuration declares, among the values a plan was run with",
+)
+
+# The names of Git branches and tags in which text such as ``token=refresh`` is not read as a credential. Part of what
+# identifies the policy, like the names above. ``git_names`` finds them in an input.
+GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT: tuple[str, ...] = (
+    "the branch or tag an evaluation input's source names",
+    "the Git reference of a pipeline definition an evaluation input's environment allows",
+    "the Git reference of a pipeline definition a verified source in an evaluation input names",
+    "the Git reference a build's verified attestation in an evaluation input names",
 )
 
 # Paths whose values a policy keeps, each with the reason it keeps them.
@@ -166,6 +186,10 @@ class RedactionPolicy:
             "hidden_plan_places": list(HIDDEN_PLAN_PLACES),
             # The names of a plan's configuration that are not tested as a credential's key.
             "names_not_tested_as_credential_keys": list(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS),
+            # The names of Git branches and tags in which text such as token=refresh is not read as a credential.
+            "git_names_not_tested_for_an_assignment": list(GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT),
+            # The settings named like a credential whose value is shown when it is one of a few public words.
+            "shown_settings": [setting.as_dict() for setting in SHOWN_SETTINGS],
             "additional_paths": [pattern.text for pattern in self.additional_paths],
             "exempt_paths": [{"path": pattern.text, "reason": reason} for pattern, reason in self.exempt_paths],
         }

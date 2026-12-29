@@ -3,7 +3,7 @@
 Every set is taken from the contract's own constants: the result statuses and their reasons (``event.STATUS_REASONS``),
 the verdicts and their reasons (``coverage.VERDICT_RANKING``), the reasons a served exception does not cover a result
 an exception was about (``served_exceptions.NoServedExceptionReason``), the trust levels and their reasons
-(``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``),
+(``report_trust.TRUST_LEVEL_RESULTS``),
 whose an assertion is (``assertion_origin.AssertionOrigin``), why a server re-issued a run statement
 (``run_statement.RunStatementReissueReason``), an audit package (``audit_package.AuditPackageReissueReason``) or a run
 list (``run_list.RunListReissueReason``), what the run statement says of the scanner results of an accepted record
@@ -46,9 +46,9 @@ from iltero_schemas.models.common.run_statement import RunStatementReissueReason
 from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSALS
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
 from iltero_schemas.models.common.setting_sources import SettingSource
-from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, RUNTIME_FILES_NOT_GIVEN
+from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
-from iltero_schemas.models.common.verification_states import Result, VerificationState
+from iltero_schemas.models.common.verification_states import NOT_GIVEN_RESULTS, Result, VerificationState
 from iltero_schemas.models.iac.resource_exceptions import NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE
 from iltero_schemas.models.image.vulnerability_exceptions import NO_EXCEPTION_FOR_THE_ASSERTION_AND_FINDING
 from iltero_schemas.models.image.vulnerability_markers import FROM_THE_BUILD_AT_A_DEPLOY
@@ -61,7 +61,6 @@ from iltero_schemas.run_list.reasons import (
     STATEMENT_PROBLEMS,
 )
 from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS
-from iltero_schemas.trust.operator import ListedIn
 
 __all__ = ["completeness_problems", "near_miss_reasons", "reported_results", "result_in_words"]
 
@@ -77,10 +76,10 @@ def _literal_values(annotation: Any) -> frozenset[str]:
 
 def reported_results(name: str) -> frozenset[Result]:
     """Every result a verification report may give property ``name``: those of ``PROPERTY_RESULTS``, the result a
-    record whose integrity failed gives it, and the result a record some of whose files are not given gives it."""
+    record whose integrity failed gives it, and those a record with a file or a signing key not given gives it."""
     return PROPERTY_RESULTS[name] | {
         INTEGRITY_FAILED if name == "integrity" else COULD_NOT_DECIDE,
-        RUNTIME_FILES_NOT_GIVEN,
+        *NOT_GIVEN_RESULTS.values(),
     }
 
 
@@ -183,9 +182,7 @@ def completeness_problems(words: DisplayWords) -> list[str]:
         ),
         *_difference("trust_levels", words.trust_levels, _literal_values(TrustLevel)),
         *_reason_problems(words),
-        *_difference("signed_by", words.signed_by, _literal_values(ListedIn)),
         *_difference("assertion_origins", words.assertion_origins, _literal_values(AssertionOrigin)),
-        *_difference("audit_package.signed_by", words.audit_package.signed_by, _literal_values(ListedIn)),
         *_difference(
             "audit_package.replaced_package",
             words.audit_package.replaced_package,
@@ -196,7 +193,6 @@ def completeness_problems(words: DisplayWords) -> list[str]:
             words.audit_package.population_not_checked,
             MONTH_NOT_CHECKED_REASONS,
         ),
-        *_difference("run_list.signed_by", words.run_list.signed_by, _literal_values(ListedIn)),
         *_difference(
             "run_list.replaced_run_list", words.run_list.replaced_run_list, _literal_values(RunListReissueReason)
         ),

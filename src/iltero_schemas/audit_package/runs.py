@@ -59,7 +59,7 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import nanoseconds_between
 from iltero_schemas.models.common.run_statement import ACCEPTED_LISTINGS, RunStatement
 from iltero_schemas.statement.differences import RecordComparison
-from iltero_schemas.statement.verify import Key, VerifiedRunStatement
+from iltero_schemas.statement.verify import VerifiedRunStatement
 from iltero_schemas.verifier.unit_records import accepted_records
 
 __all__ = [
@@ -140,7 +140,7 @@ RUN_CHECK_DID_NOT_FINISH_PROBLEM: Final = RunProblem(
 )
 
 
-def server_files(verified: VerifiedAuditPackageStatement[Key]) -> list[PackageFile]:
+def server_files(verified: VerifiedAuditPackageStatement) -> list[PackageFile]:
     """The listed files outside ``RUNS_FOLDER`` and ``RUN_LISTS_FOLDER``, which the server added, in the statement's
     order."""
     return [
@@ -283,7 +283,7 @@ def _listed_digest(packaged: PackagedRun, unit: str) -> str | None:
 
 def run_problems(
     packaged: PackagedRun,
-    statement: VerifiedRunStatement[Key] | None,
+    statement: VerifiedRunStatement | None,
     predicate: AuditPackageDescription,
     records: Mapping[str, RecordRead | RecordNotRead],
     *,

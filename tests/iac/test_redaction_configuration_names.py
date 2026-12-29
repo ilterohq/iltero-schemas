@@ -80,7 +80,7 @@ def _at(tree: Any, path: TreePath) -> Any:
 )
 def test_the_value_under_a_name_called_constant_value_is_hidden_and_the_name_stays(path: TreePath) -> None:
     plan = _named_plan()
-    marks, _anchors, _names = plan_reading(plan)
+    marks, _anchors, _names, _settings = plan_reading(plan)
     assert path in {mark.path for mark in marks}
     kept = _kept(plan)
     assert is_redaction_marker(_at(kept, path))
@@ -95,7 +95,7 @@ def test_a_module_called_constant_value_keeps_its_name_and_its_content_is_read_b
 
 
 def test_no_mark_is_put_on_a_name_or_on_a_part_of_the_plan_that_is_not_a_fixed_value() -> None:
-    marks, _anchors, _names = plan_reading(_named_plan())
+    marks, _anchors, _names, _settings = plan_reading(_named_plan())
     assert {mark.path for mark in marks} == {
         (*INSIDE, "variables", NAME, "default"),
         (*INSIDE, "outputs", NAME, "expression", NAME),
@@ -110,7 +110,7 @@ def test_a_resource_argument_named_like_a_list_of_names_keeps_no_value() -> None
         "outputs": {"constant_value": "an-argument-value"},
         "variables": {"constant_value": "another-value"},
     }
-    marks, _anchors, _names = plan_reading(plan)
+    marks, _anchors, _names, _settings = plan_reading(plan)
     arguments = (*INSIDE, "resources", 0, "expressions")
     assert {(*arguments, "outputs", NAME), (*arguments, "variables", NAME)} <= {mark.path for mark in marks}
 
@@ -171,7 +171,7 @@ def test_the_text_of_a_problem_a_state_the_plan_carries_lists_is_hidden() -> Non
     problem = {"message": "the bucket must be named acme-logs"}
     checks = [{"instances": [{"problems": [problem]}]}]
     plan = {"format_version": "1.2", "checks": checks, "prior_state": {"checks": checks}}
-    marks, _anchors, _names = plan_reading(plan)
+    marks, _anchors, _names, _settings = plan_reading(plan)
     assert {mark.path for mark in marks} == {
         ("checks", 0, "instances", 0, "problems", 0, "message"),
         ("prior_state", "checks", 0, "instances", 0, "problems", 0, "message"),
@@ -235,7 +235,7 @@ def _every_place_plan() -> dict[str, Any]:
 
 
 def test_each_place_the_policy_names_is_a_place_the_plan_hides_and_each_place_it_hides_is_named() -> None:
-    marks, _anchors, _names = plan_reading(_every_place_plan())
+    marks, _anchors, _names, _settings = plan_reading(_every_place_plan())
     found = {_place_of(mark) for mark in marks if mark.reason != "declared_sensitive"}
     assert found == set(HIDDEN_PLAN_PLACES)
 

@@ -3,12 +3,12 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES
   version: "1.0.0"
-  title: The apply job sent the same saved plan file that the plan stage checked
+  title: The apply job sent the same saved plan file that was checked
   description: >-
-    This applies when the apply job runs in its own job, separate from the plan. The plan stage is the pipeline step
-    where Iltero checks the plan. It passes when the digest of the saved plan file the apply job's pipeline sent with
-    its request equals the digest of the plan file the plan stage kept. It does not show what the file holds or that
-    the apply used it.
+    This applies when the apply runs in its own job, separate from the plan, or in a job Iltero could not identify.
+    The plan stage is the pipeline step where Iltero checks the plan. It passes when the digest of the saved plan file
+    the apply job's pipeline sent with its request equals the digest of the saved plan file the plan stage checked. It
+    does not show what the file holds or that the apply used it.
   remediation: Give the apply job the saved plan file the plan stage checked.
 spec:
   change_type: iac_change

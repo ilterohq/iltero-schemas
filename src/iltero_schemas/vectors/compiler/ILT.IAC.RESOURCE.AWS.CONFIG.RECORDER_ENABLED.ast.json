@@ -1,20 +1,141 @@
 {
-  "assert": null,
-  "ast_version": 1,
-  "change_type": "iac_change",
-  "evidence": {
-    "stages": [
-      "plan"
+  "assert": {
+    "all": [
+      {
+        "exists": {
+          "in": "resource.after.recording_group",
+          "where": {
+            "predicate": {
+              "literal": true,
+              "op": "equal",
+              "path": "item.all_supported"
+            }
+          }
+        }
+      },
+      {
+        "exists": {
+          "in": "resource.related",
+          "where": {
+            "all": [
+              {
+                "predicate": {
+                  "literal": "configures",
+                  "op": "equal",
+                  "path": "item.relation"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "aws_config_configuration_recorder_status",
+                  "op": "equal",
+                  "path": "item.type"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "name",
+                  "op": "contains",
+                  "path": "item.via"
+                }
+              },
+              {
+                "predicate": {
+                  "op": "equal",
+                  "path": "item.resource.after.name",
+                  "ref": "resource.after.name"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": [
+                    "instance",
+                    "inferred_instance"
+                  ],
+                  "op": "in",
+                  "path": "item.tool_data.match"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": true,
+                  "op": "equal",
+                  "path": "item.resource.after.is_enabled"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "not": {
+          "exists": {
+            "in": "resource.related",
+            "where": {
+              "all": [
+                {
+                  "predicate": {
+                    "literal": "configures",
+                    "op": "equal",
+                    "path": "item.relation"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": "aws_config_configuration_recorder_status",
+                    "op": "equal",
+                    "path": "item.type"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": "name",
+                    "op": "contains",
+                    "path": "item.via"
+                  }
+                },
+                {
+                  "predicate": {
+                    "op": "equal",
+                    "path": "item.resource.after.name",
+                    "ref": "resource.after.name"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": [
+                      "instance",
+                      "inferred_instance"
+                    ],
+                    "op": "in",
+                    "path": "item.tool_data.match"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": false,
+                    "op": "equal",
+                    "path": "item.resource.after.is_enabled"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
     ]
   },
+  "ast_version": 1,
+  "change_type": "iac_change",
   "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+  "stage": "plan",
   "target": {
     "kind": "resource",
     "resources": [
       {
         "provider": "aws",
         "resource_types": [
-          "aws_config_configuration_recorder_status"
+          "aws_config_configuration_recorder"
         ],
         "tool": "terraform"
       }

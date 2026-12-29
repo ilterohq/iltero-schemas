@@ -9,11 +9,13 @@ __all__ = [
     "COULD_NOT_DECIDE",
     "INTEGRITY_FAILED",
     "LATER_RECORD_HOLDS_THE_LATER_STAGES",
+    "NOT_GIVEN_RESULTS",
     "REFUSED_BY_SERVER",
     "RUNTIME_FILES_NOT_GIVEN",
     "RUN_STATEMENT",
     "Result",
     "SERVED_PART_DIFFERS",
+    "SIGNING_KEY_NOT_HELD",
     "VerificationState",
     "first_problem_detail",
 ]
@@ -57,6 +59,12 @@ COULD_NOT_DECIDE: tuple[VerificationState, str] = ("could_not_decide", "integrit
 # (if any) show no problem: the verifier could not decide any property, since a file not given may be one that would
 # have shown a problem. It is the result of every property, the integrity property included.
 RUNTIME_FILES_NOT_GIVEN: tuple[VerificationState, str] = ("could_not_decide", "runtime_files_not_given")
+# A record a stage of which kept a served bundle signed with a key the reader's signing keys file does not list, or for
+# which the reader was given no such file, when nothing else is wrong: the signature could not be checked, so no
+# property is decided. A key the file lists as revoked is a failure instead.
+SIGNING_KEY_NOT_HELD: tuple[VerificationState, str] = ("could_not_decide", "signing_key_not_held")
+# The results of a record that is undecided because the reader was not given something, by their reason.
+NOT_GIVEN_RESULTS = {result[1]: result for result in (RUNTIME_FILES_NOT_GIVEN, SIGNING_KEY_NOT_HELD)}
 
 
 def first_problem_detail(problems: list[tuple[str, str]]) -> str:

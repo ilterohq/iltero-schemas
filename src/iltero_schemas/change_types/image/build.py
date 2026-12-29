@@ -44,6 +44,7 @@ from iltero_schemas.change_types.image.vulnerability_scan_checks import (
     check_vulnerability_scans,
     named_scan_documents,
     recorded_image_scanner_runs,
+    scanner_pin_of_the_scans,
 )
 from iltero_schemas.change_types.image.vulnerability_scan_problems import image_scan_problems
 from iltero_schemas.models.common.assertion import Stage
@@ -315,8 +316,9 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
     parts only the server holds exactly when the server opened the run, and that none were given otherwise. On a run
     the tool opened, no attestation was sent to the server, and the signed provenance check is unknown for want of the
     server's reply; on any run, it passes only for an attestation the record keeps and sent the server. The commit check
-    never passes or fails without a build commit to compare, or on a run the tool opened: when it was evaluated, it is
-    unknown for want of the build commit, or of the server's reply."""
+    never passes or fails without a build commit to compare, or on a run the tool opened. When it was evaluated, it is
+    unknown for want of the server's reply on a run the tool opened, whether or not the build names a commit; on a run
+    the server opened, for want of the build commit, or of the server's reply when the server did not answer."""
     opened_by = car.run.opened_by
     expected_source = "server" if opened_by == "server" else "none"
     if any(event.provenance.served_by != expected_source for event in car.listed_events):
@@ -339,19 +341,19 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
         raise ValueError(
             f"{SIGNED_FOR_RUN_ID} passes only for a build whose record keeps the attestation it sent the server"
         )
-    if build.build_commit is None:
-        reason, why = "not_reported_by_tool", "when the build names no commit"
-    elif expected_source == "none":
-        reason, why = "not_supplied_by_the_server", "on a run the tool opened: only the server verifies the commit"
-    else:
-        return
+    reasons, why = {"not_supplied_by_the_server"}, "on a run the tool opened: only the server verifies the commit"
+    if expected_source == "server":
+        if build.build_commit is not None:
+            return
+        reasons, why = {"not_supplied_by_the_server", "not_reported_by_tool"}, "when the build names no commit"
     if any(
         event.evaluation.status in ("pass", "fail")
-        or (event.evaluation.status == "unknown" and event.evaluation.status_reason != reason)
+        or (event.evaluation.status == "unknown" and event.evaluation.status_reason not in reasons)
         for event in car.listed_events
         if event.assertion.id == BUILT_FROM_RUN_COMMIT_ID
     ):
-        raise ValueError(f"{BUILT_FROM_RUN_COMMIT_ID} is unknown with reason {reason}, never pass or fail, {why}")
+        named = " or ".join(sorted(reasons))
+        raise ValueError(f"{BUILT_FROM_RUN_COMMIT_ID} is unknown with reason {named}, never pass or fail, {why}")
 
 
 def _repository_and_tag(name: str) -> tuple[str, str] | None:
@@ -474,6 +476,7 @@ IMAGE_BUILD = Activity(
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
     recorded_scanner_runs=lambda car: recorded_image_scanner_runs(_body(car)),
+    scanner_pins_by_stage=lambda car: scanner_pin_of_the_scans(_body(car)),
     stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,

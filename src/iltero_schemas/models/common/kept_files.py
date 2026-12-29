@@ -22,22 +22,23 @@ class KeptFiles:
     ``ScannerObservations.kept_plan_digest``), each an entry of the record's evidence register, a kept report of a scan
     of a container image (``ImageScan.report_evidence_ref``) as its bytes, or as the ``KeptReportAlreadyRead`` that
     ``check_sent_document`` gave for those same bytes of the same record; a reader of files received from outside gives
-    bytes; ``platform_manifests``, ``package_counts`` and ``vulnerability_database_metadata`` by the digest of the
-    register entry an image build's scan names (``models.image.vulnerability_scans``), or an image deploy's accepted
-    build cites (``models.image.cited_scans``), and ``image_indexes`` by the digest of the raw index an image build
-    names (``ImageBuild.index_evidence_ref``), each as its bytes; ``assertions`` by the
-    digest of the assertion's document (``AssertionRef.digest``), or for a rule written by hand in Rego, of its policy
-    entry; ``local_exceptions`` by the digest of the project's exceptions file a stage applied
-    (``LocalExceptionsUsed.digest``), ``served_exceptions`` by the digest of the exceptions the server served a stage
-    (``ServedExceptionsUsed.digest``), ``inputs`` by the digest each evaluation names its evaluation input by
-    (``Provenance.input_digest``), ``identities`` by the digest of the resource identities document the post-verify
-    stage kept (``models.iac.post_verify_identities``), ``build_metadata`` by the digest of the build tool's metadata
-    file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``),
+    bytes; ``plan_readings`` by the digest a change made with an IaC tool names its plan stage's reading of the plan by
+    (``change.plan.context_digest``), as its bytes; ``platform_manifests``, ``package_counts`` and
+    ``vulnerability_database_metadata`` by the digest of the register entry an image build's scan names
+    (``models.image.vulnerability_scans``), or an image deploy's accepted build cites (``models.image.cited_scans``),
+    and ``image_indexes`` by the digest of the raw index an image build names (``ImageBuild.index_evidence_ref``), each
+    as its bytes; ``assertions`` by the digest of the assertion's document (``AssertionRef.digest``), or for a rule
+    written by hand in Rego, of its policy entry; ``local_exceptions`` by the digest of the project's exceptions file a
+    stage applied (``LocalExceptionsUsed.digest``), ``served_exceptions`` by the digest of the exceptions the server
+    served a stage (``ServedExceptionsUsed.digest``), ``inputs`` by the digest each evaluation names its evaluation
+    input by (``Provenance.input_digest``), ``identities`` by the digest of the resource identities document the
+    post-verify stage kept (``models.iac.post_verify_identities``), ``build_metadata`` by the digest of the build tool's
+    metadata file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``),
     ``attestations`` by the digest of the attestation an image build kept (``ImageBuild.attestation``), and
     ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
-    each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
-    every reader; ``evaluation_files`` and ``resolution_files`` by the digest the record's body lists each file of a
-    runtime check's evaluations and resolutions by, each as its bytes.
+    each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for every
+    reader; ``evaluation_files`` and ``resolution_files`` by the digest the record's body lists each file of a runtime
+    check's evaluations and resolutions by, each as its bytes.
 
     ``evaluation_files`` and ``resolution_files`` may be mappings that open a file only when it is asked for. The
     contract asks for each of them once in each call of ``kept_file_problems``, ``kept_file_findings`` or
@@ -59,6 +60,7 @@ class KeptFiles:
     observations: Mapping[str, object]
     reports: Mapping[str, object]
     plans: Mapping[str, object]
+    plan_readings: Mapping[str, bytes]
     assertions: Mapping[str, object]
     local_exceptions: Mapping[str, bytes]
     served_exceptions: Mapping[str, bytes]

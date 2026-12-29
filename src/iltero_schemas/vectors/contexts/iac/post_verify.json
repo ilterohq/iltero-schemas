@@ -142,7 +142,8 @@
     "minimum_interval_seconds": 60,
     "differences": [],
     "differences_count": 0,
-    "first_reading_only_differences": []
+    "first_reading_only_differences": [],
+    "empty_tags_only_differences": []
   },
   "assurance": null,
   "artifact": null,

@@ -164,7 +164,7 @@ PUBLISHED = {
     "ExecutionBundle.capabilities_digest",
     "ExecutionBundle.content_digest",
     "ExecutionBundle.tarball_digest",
-    "ExecutionBundle.trust_data_digest",
+    "ExecutionBundle.signing_keys_file_digest",
     "ExecutionEvaluator.digest",
     "OpaEvaluator.digest",
     "ScannerCheckMappingUsed.descriptor_digest",
@@ -183,8 +183,12 @@ PUBLISHED = {
     "AcceptedBuild.scanner_pin_digest",
     "ExternalImageScanRun.scanner_pin_digest",
     "TrustRoot.digest",
-    "StatementTrustRoot.trust_data_digest",
-    "VerificationReport.stage_trust_data_digests",
+    # The resource categories a plan's resources and a runtime reading were looked up in, which the contract ships.
+    "IacRuntimeCheck.resource_categories_digest",
+    "Plan.resource_categories_digest",
+    "PlanRecord.resource_categories_digest",
+    "ReportedSigningKeysFile.digest",
+    "VerificationReport.stage_signing_keys_file_digests",
 }
 # A container image by its content address.
 IMAGES = {

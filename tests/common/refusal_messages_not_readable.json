@@ -135,7 +135,7 @@
  {
   "file": "models/common/kept_inputs.py",
   "function": "kept_input_problems",
-  "source": "(f'events.{index}.provenance.input_digest', str(read[key]))",
+  "source": "(f'events.{index}.provenance.input_digest', str(found[key]))",
   "count": 1,
   "reason": "The text is the text of an error caught in kept_input_problems, which is counted where that error is raised."
  },
@@ -516,5 +516,40 @@
   "source": "AuditPackageError(*other_refusal)",
   "count": 1,
   "reason": "The text is one of the two fixed refusal messages that _read_statement is given by its callers, each of which is read where it is written."
+ },
+ {
+  "file": "models/iac/tools/terraform_configuration.py",
+  "function": "configured_resources",
+  "source": "(f\"{prefix}{resource['address']}\", resource)",
+  "count": 1,
+  "reason": "The pairs configured_resources gives are the resources a plan declares with their addresses, never a message."
+ },
+ {
+  "file": "redaction/common/shown_settings.py",
+  "function": "_values_at",
+  "source": "_values_at(child, rest, (*path, index))",
+  "count": 1,
+  "reason": "The pairs _values_at gives are values of a resource with their paths, never a message."
+ },
+ {
+  "file": "redaction/common/shown_settings.py",
+  "function": "_values_at",
+  "source": "_values_at(value[first], rest, (*path, first))",
+  "count": 1,
+  "reason": "The pairs _values_at gives are values of a resource with their paths, never a message."
+ },
+ {
+  "file": "redaction/common/shown_settings.py",
+  "function": "shown_settings_in",
+  "source": "_values_at(values, setting.path.segments, prefix)",
+  "count": 1,
+  "reason": "The pairs shown_settings_in reads are values of a resource with their paths, never a message."
+ },
+ {
+  "file": "vectors/evaluation_input_redaction_cases.py",
+  "function": "written_shown_settings",
+  "source": "(path, resource_type)",
+  "count": 1,
+  "reason": "The pairs written_shown_settings gives are paths and resource types of a sample, never a message."
  }
 ]

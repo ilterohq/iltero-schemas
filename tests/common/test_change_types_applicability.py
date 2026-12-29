@@ -31,8 +31,8 @@ BUILD_STARTERS = (
 ABOUT_ANY_CHANGE = "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED"
 ABOUT_AN_IMAGE = "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD"
 ABOUT_A_RESOURCE = "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED"
-# An assertion only scanners decide, which may name more than one stage.
-OBSERVED_BY_SCANNERS = "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
+# An assertion only scanners decide, about a deployed resource.
+OBSERVED_BY_SCANNERS = "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED"
 IAC = frozenset({"iac_change"})
 IMAGE_DEPLOY = frozenset({"image_deploy"})
 IMAGE_PLAN = frozenset({"image_build", "external_image_scan"})
@@ -69,7 +69,8 @@ EXPECTED: dict[str, frozenset[str]] = {
     "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS": IAC,
     "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC": IAC,
     "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS": IAC,
-    "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED": frozenset({"iac_change", "iac_runtime_check"}),
+    "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED": IAC,
+    "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED": frozenset({"iac_runtime_check"}),
     "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED": IAC,
     "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED": IAC,
     "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN": BUILD_ONLY,
@@ -275,12 +276,19 @@ def test_no_assertion_is_outside_an_activity_when_it_is_given_none() -> None:
     assert assertions_outside_the_activity("iac_change", []) == []
 
 
-def test_a_plan_and_runtime_assertion_is_evaluated_by_the_runtime_check_at_runtime() -> None:
+def test_a_runtime_assertion_is_evaluated_by_the_runtime_check_alone() -> None:
     starter = _starter(OBSERVED_BY_SCANNERS)
     assert evaluates_assertion_at("iac_runtime_check", starter, Stage.RUNTIME)
     assert not evaluates_assertion_at("iac_runtime_check", starter, Stage.PLAN)
-    assert evaluates_assertion_at("iac_change", starter, Stage.PLAN)
-    assert not evaluates_assertion_at("iac_change", starter, Stage.RUNTIME)
+    assert not evaluates_assertion("iac_change", starter)
+
+
+def test_a_plan_and_runtime_assertion_is_evaluated_by_the_change_at_plan_and_the_runtime_check_at_runtime() -> None:
+    both = replace(_starter(OBSERVED_BY_SCANNERS), stages=(Stage.PLAN, Stage.RUNTIME))
+    assert evaluates_assertion_at("iac_runtime_check", both, Stage.RUNTIME)
+    assert not evaluates_assertion_at("iac_runtime_check", both, Stage.PLAN)
+    assert evaluates_assertion_at("iac_change", both, Stage.PLAN)
+    assert not evaluates_assertion_at("iac_change", both, Stage.RUNTIME)
 
 
 def test_it_is_in_no_post_deployment_required_set_of_the_change() -> None:

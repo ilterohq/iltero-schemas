@@ -11,9 +11,9 @@ spec:
     kind: change
     resources:
       - provider: aws
-        kinds: [kms_key]
+        categories: [kms_key]
       - provider: aws
-        kinds: [iam_role]
+        categories: [iam_role]
   when:
     path: organization_scope.environment.production
     equal: true

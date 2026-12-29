@@ -3,8 +3,8 @@
   "payloadType": "application/vnd.in-toto+json",
   "signatures": [
     {
-      "keyid": "dev-run-lists",
-      "sig": "MEUCIQCFw66UYtgXmFUOOZCOW/UXTqvgosFahycTnGwy3zmpVwIgXxQjNudoqkV4QbJz+Drin1l+VBADs78PB7Ca8qoq4I4="
+      "keyid": "dev-server-signing-key",
+      "sig": "MEUCIQCKmGQ5mHa/fcPmt2OrMV0qvfrR56tnlwhF9rhYT75KnQIgUlwqykvx79Z8xyWfuO9oMvnNiW4M0lHvykYflNkS0qI="
     }
   ]
 }

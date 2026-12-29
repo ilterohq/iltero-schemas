@@ -9,21 +9,25 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "a93d61c6-9e0e-5bb2-a745-b3a90bff63db",
-    "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c"
+    "uuid": "83c82602-43b9-57c5-9de3-edd407fdc592",
+    "digest": "sha256:c3a8aed21b0fc4432d2d5b6e468d104ea6f7e73e8bd6a3fa5e699ec37fb92f7d"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "run_statement_does_not_hold"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
+    "digest": "sha256:ff3dcfb742e9ed1842ff3833faf4474d229f3103885fbcc1a0808c318886ab4f",
     "listed_as": "not_listed",
     "scanner_results_counted": null,
     "run": null,
@@ -38,14 +42,14 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
+  "stage_signing_keys_file_digests": {
     "runtime": null
   },
   "properties": {
     "integrity": {
       "state": "could_not_decide",
       "reason": "runtime_files_not_given",
-      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:204a3bdcb21a70d2a6e606b070460791425bde5e0b6aed2bc6bb5977660e5c8f."
+      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:cb93c120c9b59a7502c38d02494fe5e2f1a374b639dbf5b1598746820425ebd3."
     },
     "source_identity": {
       "state": "could_not_decide",

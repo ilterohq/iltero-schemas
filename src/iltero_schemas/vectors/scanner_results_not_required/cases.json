@@ -1,0 +1,635 @@
+{
+  "description": "Each entry of cases is one check, of one assertion about one subject, at the plan stage of an infrastructure change. evaluations holds every evaluation the stage has of the check, and only_scanners_decide says whether its assertion has no condition of its own. scanner_requirements holds the groups of scanners the run requires. mapped_scanners names the scanners with a check mapped to the assertion at that stage, scanners_that_reported those that gave the stage a report, and scanners_with_a_usable_report those of them whose report the stage could use. scanner_result_not_required says whether no scanner decided the check and the run did not need one to: such a check does not make the stage incomplete.",
+  "cases": [
+    {
+      "name": "no_scanner_required_and_none_run",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "a_scanner_that_can_pass_the_check_required_and_not_run",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "either_of_two_scanners_required_and_neither_run",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "either_of_two_scanners_required_and_the_unmapped_one_run",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "either_of_two_scanners_required_and_the_one_that_names_only_failures_run",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        },
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "tool_reports_only_failures"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "either_of_two_scanners_required_and_the_one_run_holds_no_result_of_the_mapped_checks",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        },
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "no_result_of_the_mapped_checks"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_scanner_not_required_holds_no_result_of_the_mapped_checks",
+      "evaluations": [
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "no_result_of_the_mapped_checks"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "a_scanner_not_mapped_to_the_check_required_and_not_run",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "two_groups_required_and_only_the_one_not_sure_to_decide_met",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        },
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "tool_reports_only_failures"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov"
+          ]
+        },
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_scanner_not_required_fails_the_check",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "fail",
+          "status_reason": null
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_scanner_not_required_does_not_report_on_the_check",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "unknown",
+          "status_reason": "not_reported_by_tool"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_result_suppressed_in_the_scanned_source",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "suppressed_in_source"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_result_suppressed_in_the_scanned_source_beside_a_scanner_that_names_only_failures",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "suppressed_in_source"
+        },
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "tool_reports_only_failures"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov",
+        "trivy"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_report_of_a_version_the_mapping_does_not_allow",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_version_not_allowed"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_report_that_holds_no_result_at_all",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "no_result_in_the_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "the_assertions_own_condition_passes_and_a_required_scanner_was_not_run",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "pass",
+          "status_reason": null
+        },
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": false,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_required_scanner_that_names_only_failures_run",
+      "evaluations": [
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "tool_reports_only_failures"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [
+        "trivy"
+      ],
+      "scanner_result_not_required": true
+    },
+    {
+      "name": "a_required_scanner_that_names_only_failures_not_run",
+      "evaluations": [
+        {
+          "engine": "trivy",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "trivy"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_required_scanner_mapped_to_another_version_of_the_assertion_and_not_run",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "either_of_two_scanners_required_and_the_unmapped_one_gave_a_report_that_cannot_be_used",
+      "evaluations": [
+        {
+          "engine": "checkov",
+          "status": "not_evaluated",
+          "status_reason": "scanner_not_run"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "trivy"
+      ],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "a_mapped_scanner_not_required_reported_and_has_no_evaluation_of_the_check",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "either_of_two_mapped_scanners_required_and_the_one_run_has_no_evaluation_of_the_check",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": true,
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ]
+        }
+      ],
+      "mapped_scanners": [
+        "checkov",
+        "trivy"
+      ],
+      "scanners_that_reported": [
+        "checkov"
+      ],
+      "scanners_with_a_usable_report": [
+        "checkov"
+      ],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "no_evaluation_of_the_check",
+      "evaluations": [],
+      "only_scanners_decide": true,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "the_assertions_own_condition_has_no_evaluation",
+      "evaluations": [
+        {
+          "engine": "none",
+          "status": "not_evaluated",
+          "status_reason": "no_scanner_report"
+        }
+      ],
+      "only_scanners_decide": false,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    },
+    {
+      "name": "the_assertions_own_condition_ended_in_an_error",
+      "evaluations": [
+        {
+          "engine": "opa",
+          "status": "error",
+          "status_reason": "timeout"
+        }
+      ],
+      "only_scanners_decide": false,
+      "scanner_requirements": [],
+      "mapped_scanners": [
+        "checkov"
+      ],
+      "scanners_that_reported": [],
+      "scanners_with_a_usable_report": [],
+      "scanner_result_not_required": false
+    }
+  ]
+}

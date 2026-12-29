@@ -1,0 +1,1323 @@
+[
+  {
+    "name": "every_resource_has_its_evaluations",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "every_resource_has_its_evaluations_in_a_run_the_tool_opened",
+    "vector": "iac/local_run.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_resource_whose_evaluation_the_record_leaves_out",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [
+      0
+    ],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "has no evaluation of ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for 1 of the 2 resources the assertion is about in the plan the stage kept"
+      ]
+    ]
+  },
+  {
+    "name": "a_resource_whose_evaluations_of_two_assertions_the_record_leaves_out",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [
+      0,
+      4
+    ],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "has no evaluation of ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for 1 of the 2 resources the assertion is about in the plan the stage kept"
+      ],
+      [
+        "stages.plan",
+        "has no evaluation of ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC for 1 of the 2 resources the assertion is about in the plan the stage kept"
+      ]
+    ]
+  },
+  {
+    "name": "an_evaluation_that_says_no_resource_was_in_scope_though_the_plan_has_one",
+    "vector": "iac/tracked_run.json",
+    "set_record": {
+      "/events/4/provenance/input_digest": null,
+      "/events/4/provenance/evaluator": null,
+      "/events/4/provenance/bundle": null,
+      "/events/4/subject/key": null,
+      "/events/4/subject/identities": [],
+      "/events/4/evaluation/status": "not_applicable",
+      "/events/4/evaluation/status_reason": "no_subject_in_scope",
+      "/events/4/evaluation/observations": null,
+      "/events/4/evaluation/policy_reason": null
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "has no evaluation of ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED for 1 of the 1 resources the assertion is about in the plan the stage kept"
+      ]
+    ]
+  },
+  {
+    "name": "a_resource_the_record_excludes_for_a_reason_the_plan_does_not_give",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {
+      "/stages/plan/coverage/subjects_in_scope/excluded": [
+        {
+          "plan_index": 2,
+          "id": "aws_db_instance.w2",
+          "reason": "makes_no_outside_object"
+        }
+      ]
+    },
+    "events_left_out": [
+      0
+    ],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "has no evaluation of ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for 1 of the 2 resources the assertion is about in the plan the stage kept"
+      ],
+      [
+        "stages.plan.coverage.subjects_in_scope.excluded",
+        "is not what the plan it counted leaves out"
+      ]
+    ]
+  },
+  {
+    "name": "a_resource_the_plan_deletes_needs_no_evaluation",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {
+      "/stages/plan/coverage/subjects_in_scope/value": 13,
+      "/stages/plan/coverage/subjects_in_scope/removed_by_plan": 2
+    },
+    "events_left_out": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "plan": {
+      "set": {
+        "/resource_changes/2/change/actions": [
+          "delete"
+        ]
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_resource_the_plan_replaces_needs_its_evaluation",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [
+      0
+    ],
+    "plan": {
+      "set": {
+        "/resource_changes/2/change/actions": [
+          "delete",
+          "create"
+        ]
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "has no evaluation of ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for 1 of the 2 resources the assertion is about in the plan the stage kept"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_that_is_not_given",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": null,
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a redacted plan that is not among the files given, so whether each resource has its evaluations was not checked"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_with_a_resource_type_that_is_not_text",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/2/type": 5
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a redacted plan whose resources a reader cannot read"
+      ]
+    ]
+  },
+  {
+    "name": "a_reading_that_is_not_given",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": null,
+    "problems": [
+      [
+        "change.plan.context_digest",
+        "names the plan stage's reading of the plan, which is not among the files given, so the settings the stage matched by inference were not recounted"
+      ]
+    ]
+  },
+  {
+    "name": "a_reading_without_a_list_of_related_resources",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {
+        "/resources/0/related": 5
+      },
+      "remove": []
+    },
+    "problems": [
+      [
+        "change.plan.context_digest",
+        "names a reading of the plan that a reader cannot read"
+      ]
+    ]
+  },
+  {
+    "name": "a_setting_matched_by_inference_the_stage_does_not_count",
+    "vector": "iac/tracked_run.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {
+        "/resources/7/related/0/tool_data/match": "inferred_instance"
+      },
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan.coverage.gaps",
+        "counts 0 settings matched to a resource by inference, and the stage's reading of the plan holds 1"
+      ]
+    ]
+  },
+  {
+    "name": "a_setting_matched_by_inference_the_stage_counts",
+    "vector": "iac/tracked_run.json",
+    "set_record": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "settings_matched_by_inference",
+          "count": 1
+        }
+      ]
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {
+        "/resources/7/related/0/tool_data/match": "inferred_instance"
+      },
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_count_of_settings_matched_by_inference_the_reading_does_not_hold",
+    "vector": "iac/tracked_run.json",
+    "set_record": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "settings_matched_by_inference",
+          "count": 1
+        }
+      ]
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan.coverage.gaps",
+        "counts 1 settings matched to a resource by inference, and the stage's reading of the plan holds 0"
+      ]
+    ]
+  },
+  {
+    "name": "a_stage_whose_scanners_read_one_of_the_two_kept_plans_it_names",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set_record": {
+      "/evidence_refs/-": {
+        "canonicalization": "RFC8785",
+        "collected_at": "2026-09-22T00:00:00.000Z",
+        "collector": {
+          "tool": "terraform_plan",
+          "version": "0.1.0"
+        },
+        "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "media_type": "application/json",
+        "path": "units/root/second-plan/sha256-7777777777777777777777777777777777777777777777777777777777777777",
+        "redaction_policy": {
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
+          "id": "iltero.redaction",
+          "version": "1"
+        },
+        "ref_id": "sha256-7777777777777777777777777777777777777777777777777777777777777777",
+        "size_bytes": 63204,
+        "source": {
+          "digest": "hmac-sha256:a1f3ebb6a7854709fa957cf2f8e0384745b2588fb29f442ff2331049683d1794",
+          "name": "plan-create.json"
+        }
+      }
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "names more than one kept file as the redacted plan it evaluated"
+      ]
+    ]
+  },
+  {
+    "name": "a_stage_that_counts_fewer_resources_in_scope_than_the_plan_has",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {
+      "/stages/plan/coverage/subjects_in_scope/value": 13,
+      "/stages/plan/coverage/subjects_in_scope/removed_by_plan": 2
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan.coverage.subjects_in_scope",
+        "does not count the resources the plan keeps and removes"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_that_hides_what_it_does_to_a_resource_the_stage_leaves_out",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/0/change/actions": {
+          "__redacted": true,
+          "present": true,
+          "reason": "provider_configuration",
+          "type": "object"
+        }
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_stage_that_names_two_kept_plans_as_its_own",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {
+      "/evidence_refs/-": {
+        "canonicalization": "RFC8785",
+        "collected_at": "2026-09-22T00:00:00.000Z",
+        "collector": {
+          "tool": "terraform_plan",
+          "version": "0.1.0"
+        },
+        "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "media_type": "application/json",
+        "path": "units/root/second-plan/sha256-7777777777777777777777777777777777777777777777777777777777777777",
+        "redaction_policy": {
+          "digest": "sha256:8504e56c2c603044d4beaa2ff96867fc2895579bb396f98dd31901cd17a1f20f",
+          "id": "iltero.redaction",
+          "version": "1"
+        },
+        "ref_id": "sha256-7777777777777777777777777777777777777777777777777777777777777777",
+        "size_bytes": 96996,
+        "source": {
+          "digest": "hmac-sha256:d9ceaf32fd4e8c6386eb2452a9c64ddcd62dbdeee1d7f85bcf8a59caaf0e3218",
+          "name": "plan-shapes.json"
+        }
+      }
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "names more than one kept file as the redacted plan it evaluated"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_that_changes_nothing_and_lists_no_resources",
+    "vector": "iac/tracked_run.json",
+    "set_record": {
+      "/events/0": {
+        "assertion": {
+          "digest": "sha256:09ed0c1b59b391fb94bc1ffad7d295b1981ef2e817f3c1ec58de34411ca1d13f",
+          "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "iac_change",
+          "observations": null,
+          "policy_reason": null,
+          "stage": "plan",
+          "status": "not_applicable",
+          "status_detail": null,
+          "status_reason": "no_subject_in_scope"
+        },
+        "observed_at": "2026-09-22T00:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:3d306a8f9f94c29e5610ebde88004115d4a2d03f7d70767a1899bff64a93d0a2",
+          "bundle": null,
+          "checked_content": {
+            "digest": "hmac-sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
+            "digest_version": "1",
+            "kind": "plan",
+            "tool": "terraform"
+          },
+          "compiled_digest": "sha256:adb2a7d64b58482263de2fdb1f8815335d89bf240e37ca2227f2304683d4ea8d",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": null,
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": null,
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": null,
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [],
+          "key": null,
+          "kind": "resource"
+        }
+      },
+      "/events/1": {
+        "assertion": {
+          "digest": "sha256:0f38cfa9ac8318a26b24fda4ce745309bb7a4355bc2a476af01bede2cd5c8573",
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "iac_change",
+          "observations": null,
+          "policy_reason": null,
+          "stage": "plan",
+          "status": "not_applicable",
+          "status_detail": null,
+          "status_reason": "no_subject_in_scope"
+        },
+        "observed_at": "2026-09-22T00:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:1e9d8d85a9dc53ea7b0d4686ae79063d24b8e6a669015115957e4d2fbcfeb9f7",
+          "bundle": null,
+          "checked_content": {
+            "digest": "hmac-sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
+            "digest_version": "1",
+            "kind": "plan",
+            "tool": "terraform"
+          },
+          "compiled_digest": "sha256:c22dca47eb72fdeb5e7dc5a1e131cd6da21e92426861797852531f33fbe220e3",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": null,
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": null,
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": null,
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [],
+          "key": null,
+          "kind": "resource"
+        }
+      },
+      "/events/2": {
+        "assertion": {
+          "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2",
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "iac_change",
+          "observations": null,
+          "policy_reason": null,
+          "stage": "plan",
+          "status": "not_applicable",
+          "status_detail": null,
+          "status_reason": "no_subject_in_scope"
+        },
+        "observed_at": "2026-09-22T00:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
+          "bundle": null,
+          "checked_content": {
+            "digest": "hmac-sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
+            "digest_version": "1",
+            "kind": "plan",
+            "tool": "terraform"
+          },
+          "compiled_digest": "sha256:8974165bbd75803d41229c2194834db745066216dac83386bfaf51f848184db6",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": null,
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": null,
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": null,
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [],
+          "key": null,
+          "kind": "resource"
+        }
+      },
+      "/events/3": {
+        "assertion": {
+          "digest": "sha256:8581f40b862cbd186d2ab0ec56d963ad41d675cc2d2a9ab67917e14632849eb2",
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "iac_change",
+          "observations": null,
+          "policy_reason": null,
+          "stage": "plan",
+          "status": "not_applicable",
+          "status_detail": null,
+          "status_reason": "no_subject_in_scope"
+        },
+        "observed_at": "2026-09-22T00:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:951cc1333767a1dd646dc138b95562e6c61b8c2442826353b3b4b8843a4607aa",
+          "bundle": null,
+          "checked_content": {
+            "digest": "hmac-sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
+            "digest_version": "1",
+            "kind": "plan",
+            "tool": "terraform"
+          },
+          "compiled_digest": "sha256:6a04614af9aa35f3010cc3863f5edb319f45c82aedd6ca39328c63784f72d845",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": null,
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": null,
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": null,
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [],
+          "key": null,
+          "kind": "resource"
+        }
+      },
+      "/events/4": {
+        "assertion": {
+          "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
+          "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "iac_change",
+          "observations": null,
+          "policy_reason": null,
+          "stage": "plan",
+          "status": "not_applicable",
+          "status_detail": null,
+          "status_reason": "no_subject_in_scope"
+        },
+        "observed_at": "2026-09-22T00:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:f303e7a615a4236943da5d1e1dbd95a0c72153b4c874d751ad19d266f3d00eaa",
+          "bundle": null,
+          "checked_content": {
+            "digest": "hmac-sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
+            "digest_version": "1",
+            "kind": "plan",
+            "tool": "terraform"
+          },
+          "compiled_digest": "sha256:b6042c66f7740fb6860af3f84623ec97eb37ac39262ce8f7a5b6eba706bbcda1",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": null,
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": null,
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": null,
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [],
+          "key": null,
+          "kind": "resource"
+        }
+      },
+      "/stages/plan/coverage/subjects_in_scope/value": 0
+    },
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": [
+        "/resource_changes"
+      ]
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_plan_whose_resource_list_is_not_a_list",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes": {}
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a redacted plan whose resources a reader cannot read"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_that_names_one_address_twice",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/-": {
+          "address": "aws_db_instance.w2",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "after": {
+              "address": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "allocated_storage": 20,
+              "allow_major_version_upgrade": null,
+              "apply_immediately": false,
+              "arn": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "auto_minor_version_upgrade": true,
+              "availability_zone": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "backup_retention_period": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "backup_target": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "backup_window": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "blue_green_update": [],
+              "ca_cert_identifier": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "character_set_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "copy_tags_to_snapshot": false,
+              "custom_iam_instance_profile": null,
+              "customer_owned_ip_enabled": null,
+              "database_insights_mode": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "db_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "db_subnet_group_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "dedicated_log_volume": false,
+              "delete_automated_backups": true,
+              "deletion_protection": null,
+              "domain": null,
+              "domain_auth_secret_arn": null,
+              "domain_dns_ips": null,
+              "domain_fqdn": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "domain_iam_role_name": null,
+              "domain_ou": null,
+              "enabled_cloudwatch_logs_exports": null,
+              "endpoint": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "engine": "postgres",
+              "engine_lifecycle_support": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "engine_version": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "engine_version_actual": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "final_snapshot_identifier": null,
+              "hosted_zone_id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "iam_database_authentication_enabled": null,
+              "id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "identifier": "w2",
+              "identifier_prefix": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "instance_class": "db.t3.micro",
+              "iops": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "kms_key_id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "latest_restorable_time": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "license_model": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "listener_endpoint": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "maintenance_window": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "manage_master_user_password": null,
+              "master_user_secret": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "master_user_secret_kms_key_id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "max_allocated_storage": null,
+              "monitoring_interval": 0,
+              "monitoring_role_arn": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "multi_az": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "nchar_character_set_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "network_type": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "option_group_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "parameter_group_name": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "password": {
+                "__redacted": true,
+                "present": false,
+                "reason": "declared_sensitive",
+                "type": "null"
+              },
+              "password_wo": {
+                "__redacted": true,
+                "present": false,
+                "reason": "declared_sensitive",
+                "type": "null"
+              },
+              "password_wo_version": 1,
+              "performance_insights_enabled": false,
+              "performance_insights_kms_key_id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "performance_insights_retention_period": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "port": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "publicly_accessible": false,
+              "replica_mode": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "replicas": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "replicate_source_db": null,
+              "resource_id": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "restore_to_point_in_time": [],
+              "s3_import": [],
+              "skip_final_snapshot": true,
+              "snapshot_identifier": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "status": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "storage_encrypted": null,
+              "storage_throughput": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "storage_type": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "tags": null,
+              "tags_all": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "timeouts": null,
+              "timezone": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              },
+              "upgrade_storage_config": null,
+              "username": "u",
+              "vpc_security_group_ids": {
+                "__unknown": true,
+                "present": true,
+                "reason": "known_after_deploy"
+              }
+            },
+            "after_sensitive": {
+              "blue_green_update": [],
+              "listener_endpoint": [],
+              "master_user_secret": [],
+              "password": true,
+              "password_wo": true,
+              "replicas": [],
+              "restore_to_point_in_time": [],
+              "s3_import": [],
+              "tags_all": {},
+              "vpc_security_group_ids": []
+            },
+            "after_unknown": {
+              "address": true,
+              "arn": true,
+              "availability_zone": true,
+              "backup_retention_period": true,
+              "backup_target": true,
+              "backup_window": true,
+              "blue_green_update": [],
+              "ca_cert_identifier": true,
+              "character_set_name": true,
+              "database_insights_mode": true,
+              "db_name": true,
+              "db_subnet_group_name": true,
+              "domain_fqdn": true,
+              "endpoint": true,
+              "engine_lifecycle_support": true,
+              "engine_version": true,
+              "engine_version_actual": true,
+              "hosted_zone_id": true,
+              "id": true,
+              "identifier_prefix": true,
+              "iops": true,
+              "kms_key_id": true,
+              "latest_restorable_time": true,
+              "license_model": true,
+              "listener_endpoint": true,
+              "maintenance_window": true,
+              "master_user_secret": true,
+              "master_user_secret_kms_key_id": true,
+              "monitoring_role_arn": true,
+              "multi_az": true,
+              "nchar_character_set_name": true,
+              "network_type": true,
+              "option_group_name": true,
+              "parameter_group_name": true,
+              "performance_insights_kms_key_id": true,
+              "performance_insights_retention_period": true,
+              "port": true,
+              "replica_mode": true,
+              "replicas": true,
+              "resource_id": true,
+              "restore_to_point_in_time": [],
+              "s3_import": [],
+              "snapshot_identifier": true,
+              "status": true,
+              "storage_throughput": true,
+              "storage_type": true,
+              "tags_all": true,
+              "timezone": true,
+              "vpc_security_group_ids": true
+            },
+            "before": null,
+            "before_sensitive": false
+          },
+          "mode": "managed",
+          "name": "w2",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "type": "aws_db_subnet_group"
+        }
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a redacted plan whose resources a reader cannot read"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_with_a_resource_without_a_type",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/2/type": null
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a redacted plan whose resources a reader cannot read"
+      ]
+    ]
+  },
+  {
+    "name": "a_plan_that_hides_what_it_does_to_a_resource",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/2/change/actions": {
+          "__redacted": true,
+          "present": true,
+          "reason": "provider_configuration",
+          "type": "object"
+        }
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan",
+        "kept a plan whose redaction hides what it does to a resource, or whether the configuration manages it, so whether each resource has its evaluations was not checked"
+      ]
+    ]
+  },
+  {
+    "name": "a_resource_with_a_hidden_address_the_stage_does_not_say_it_left_out",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "plan": {
+      "set": {
+        "/resource_changes/2/address": {
+          "__redacted": true,
+          "present": true,
+          "reason": "provider_configuration",
+          "type": "object"
+        }
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan.coverage.subjects_in_scope.excluded",
+        "is not what the plan it counted leaves out"
+      ],
+      [
+        "stages.plan.coverage.subjects_in_scope",
+        "does not count the resources the plan keeps and removes"
+      ]
+    ]
+  },
+  {
+    "name": "a_provider_source_no_kind_table_describes_the_stage_does_not_count",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {
+        "/resource_changes/3/provider_name": "registry.example.com/acme/aws"
+      },
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": [
+      [
+        "stages.plan.coverage.gaps",
+        "does not list the provider source gaps the plan it counted gives"
+      ]
+    ]
+  },
+  {
+    "name": "a_stage_that_says_its_list_of_evaluations_was_cut_short",
+    "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+    "set_record": {
+      "/stages/plan/coverage/truncated": {
+        "value": true,
+        "limit": 8,
+        "reason": "x"
+      }
+    },
+    "events_left_out": [
+      0
+    ],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {},
+      "remove": []
+    },
+    "problems": []
+  },
+  {
+    "name": "a_reading_whose_resources_are_not_a_list",
+    "vector": "iac/tracked_run.json",
+    "set_record": {},
+    "events_left_out": [],
+    "plan": {
+      "set": {},
+      "remove": []
+    },
+    "reading": {
+      "set": {
+        "/resources": {}
+      },
+      "remove": []
+    },
+    "problems": [
+      [
+        "change.plan.context_digest",
+        "names a reading of the plan that a reader cannot read"
+      ]
+    ]
+  }
+]

@@ -15,13 +15,23 @@ from run_statement_vector_builders import (
     Case,
     Edit,
     differs,
+    no_record_accepted,
     refused,
     sets,
 )
 
-from iltero_schemas.statement.reasons import PAYLOAD_NOT_A_RUN_STATEMENT
+from iltero_schemas.canonical import digest_of
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSAL_PLACES
+from iltero_schemas.statement.reasons import (
+    KEPT_FILE_DIFFERS_FROM_THE_RECORD,
+    KEPT_FILE_HOLDS_A_HIDDEN_VALUE,
+    KEPT_FILE_MISSING_OR_UNREADABLE,
+    PAYLOAD_NOT_A_RUN_STATEMENT,
+    SERVER_COULD_NOT_CHECK_KEPT_FILES,
+)
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
 from iltero_schemas.vectors.vector_kept_file_storage import STORAGE_LATEST_CHECK_AT, STORAGE_LATEST_CHECK_ID
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import POLICY_VERSION
 
 IMAGE_BUILD = "image/tracked_run_build.json"
@@ -63,18 +73,28 @@ REFUSED_RULE = (
     "storage of a run that opened is attested"
 )
 SCANNER_RULE = (
-    "a record of an image_build run is never refused for its scanner results: only the kept files of a record of an "
-    "iac_change run are checked again"
+    "a record of an external_image_scan run is never refused for its scanner results: the server checks no kept "
+    "scanner files of its records"
 )
 STAGE_RULE = (
-    "a record is refused for its scanner results at the plan stage only: the server checks the kept files of that stage"
+    "a record of an {activity} run is refused for its scanner results at the {stage} stage only: the server checks the "
+    "kept files of that stage"
 )
+REASON_RULE = "a record of an {activity} run is never refused for the reason {reason}"
 UPLOAD_RULE = "an upload the server refused before reading it is never refused for its scanner results"
 COUNTED_RULE = (
     "a record of an {activity} run says the server counted its scanner results exactly when the run is an iac_change "
-    "run: the server re-checks the kept files of those records only"
+    "run: the server counts the scanner results of those records only"
 )
 SCANNER_REASON = "scanner_results_differ_from_the_server"
+EXTERNAL_SCAN = "image/tracked_run_external_scan.json"
+# Each image record and reason a server may refuse it for because of its kept files.
+REFUSED_IMAGE_RECORDS = (
+    (IMAGE_BUILD, KEPT_FILE_DIFFERS_FROM_THE_RECORD),
+    (IMAGE_BUILD, KEPT_FILE_HOLDS_A_HIDDEN_VALUE),
+    (IMAGE_BUILD, KEPT_FILE_MISSING_OR_UNREADABLE),
+    (IMAGE, SERVER_COULD_NOT_CHECK_KEPT_FILES),
+)
 
 
 def _setting(value: str, source: dict[str, Any]) -> dict[str, Any]:
@@ -101,6 +121,27 @@ def _refusal(stage: str, reason: str, unit: str | None) -> dict[str, Any]:
         "reason": reason,
         "contract_version": CONTRACT_VERSION,
     }
+
+
+def _refused_image_record(signed: Callable[..., dict[str, Any]], record: str, reason: str) -> Case:
+    """The statement that lists the image record ``record`` as one the server refused for ``reason``, at the stage it
+    refuses such a record for its kept files."""
+    base = {"record": record}
+    car = case_record(base)
+    stage = SCANNER_RESULTS_REFUSAL_PLACES[car.change.activity][0]
+    refusal = {**_refusal(stage, reason, car.unit), "digest": digest_of(car.model_dump(mode="json", by_alias=True))}
+
+    def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+        no_record_accepted(predicate, subjects)
+        predicate["gaps"]["refused_records"] = [refusal]
+
+    return (
+        f"statement_listing_the_{car.change.activity}_record_as_refused_for_{reason}",
+        base,
+        signed(edit, base),
+        "development",
+        differs("record_refused_by_the_server", listed_as="refused"),
+    )
 
 
 def iac_storage_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[Case]]:
@@ -135,7 +176,7 @@ def iac_storage_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case]
         not_a_statement(
             "statement_refusing_a_scanned_record_at_a_stage_whose_kept_files_the_server_does_not_check_scanner_results",
             sets({"/gaps/refused_records": [_refusal("post_deploy", SCANNER_REASON, "root")]}),
-            STAGE_RULE,
+            STAGE_RULE.format(activity="iac_change", stage="plan"),
         ),
         not_a_statement(
             "statement_of_an_iac_change_saying_the_server_does_not_count_its_scanner_results",
@@ -261,10 +302,50 @@ def image_storage_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Cas
             PRODUCTION_RULE,
             deploy,
         ),
-        not_a_statement(
-            "statement_refusing_a_builds_record_for_its_scanner_results",
-            sets({"/gaps/refused_records": [_refusal("plan", SCANNER_REASON, None)]}),
-            SCANNER_RULE,
+        *(
+            not_a_statement(
+                f"statement_refusing_{record}",
+                sets({"/gaps/refused_records": [_refusal(stage, reason, None)]}),
+                rule,
+                base,
+            )
+            for record, stage, reason, rule, base in (
+                (
+                    "a_builds_record_for_scanner_results_that_differ",
+                    "plan",
+                    SCANNER_REASON,
+                    REASON_RULE.format(activity="image_build", reason=SCANNER_REASON),
+                    build,
+                ),
+                (
+                    "a_builds_record_for_a_check_of_its_kept_files_that_failed",
+                    "plan",
+                    SERVER_COULD_NOT_CHECK_KEPT_FILES,
+                    REASON_RULE.format(activity="image_build", reason=SERVER_COULD_NOT_CHECK_KEPT_FILES),
+                    build,
+                ),
+                (
+                    "a_deploys_record_for_a_missing_kept_file",
+                    "pre_deploy",
+                    KEPT_FILE_MISSING_OR_UNREADABLE,
+                    REASON_RULE.format(activity="image_deploy", reason=KEPT_FILE_MISSING_OR_UNREADABLE),
+                    deploy,
+                ),
+                (
+                    "a_deploys_record_for_its_kept_files_after_the_deployment",
+                    "post_deploy",
+                    SERVER_COULD_NOT_CHECK_KEPT_FILES,
+                    STAGE_RULE.format(activity="image_deploy", stage="pre_deploy"),
+                    deploy,
+                ),
+                (
+                    "an_external_scans_record_for_its_kept_files",
+                    "plan",
+                    KEPT_FILE_MISSING_OR_UNREADABLE,
+                    SCANNER_RULE,
+                    {"record": EXTERNAL_SCAN},
+                ),
+            )
         ),
         not_a_statement(
             "statement_refusing_an_upload_before_reading_it_for_its_scanner_results",
@@ -287,6 +368,7 @@ def image_storage_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Cas
             _says_scanner_results("no_scanner_results"),
             COUNTED_RULE.format(activity="image_build"),
         ),
+        *(_refused_image_record(signed, record, reason) for record, reason in REFUSED_IMAGE_RECORDS),
     ]
     switched_off = {"state": "not_attested", "problem": "storage_switched_off"}
     valid: list[Case] = [

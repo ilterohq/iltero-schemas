@@ -13,15 +13,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Final, Literal, get_args
 
 from pydantic import AfterValidator, Field
 
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import (
-    NO_RESOURCE_KINDS_DETAIL,
-    NO_RESOURCE_KINDS_REASON,
+    NO_RESOURCE_CATEGORIES_DETAIL,
+    NO_RESOURCE_CATEGORIES_REASON,
     UNREVIEWED_DETAIL,
     UNREVIEWED_SOURCE_REASON,
     GapReasonValue,
@@ -54,10 +54,14 @@ __all__ = [
     "ProviderSourceGapKind",
     "READ_BEFORE_THE_APPLIED_IDENTITIES",
     "READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE",
+    "SCANNER_RESULT_NOT_REQUIRED",
     "SELECTED_TYPE_GAP_KINDS",
+    "SETTINGS_MATCHED_BY_INFERENCE",
     "StateNotReadGap",
+    "UNIT_DOCUMENT_CLAUSES",
     "UNIT_DOCUMENT_GAP_KINDS",
     "UnitDocumentGap",
+    "VALUE_ONLY_A_SERVER_SUPPLIES",
     "WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE",
     "WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE",
     "count_of",
@@ -106,6 +110,25 @@ def postponed_count(gaps: Iterable[object]) -> int:
     return count_of(gaps, CHECKED_AFTER_DEPLOYMENT)
 
 
+# The count gap a plan stage lists for the checks only scanners decide that no scanner decided, where the run did not
+# require a scanner result for them (``models.iac.scanner_results_not_required``). They stay not evaluated, and
+# do not make the stage incomplete.
+SCANNER_RESULT_NOT_REQUIRED = "scanner_result_not_required"
+
+# The count gap a local run's plan stage lists for the checks of assertions this package ships that stayed unknown
+# because they need a value only a server supplies (``models.common.checks_only_a_server_decides``).
+VALUE_ONLY_A_SERVER_SUPPLIES = "value_only_a_server_supplies"
+
+# The count gap a plan stage lists for the settings, such as a bucket's encryption configuration, that were paired with
+# a resource by inference: the plan does not show that they refer to it. It counts pairs, not settings: each entry of
+# ``related``, in every resource of the reading of the plan the stage keeps (the file ``change.plan.context_digest``
+# names), whose relation is ``configures``, whose ``via`` lists an attribute, and whose match is inferred
+# (``inferred_instance`` in ``models.iac.tools.terraform.TerraformRelatedData``), whether or not a check read it. It
+# gives no evidence status reason, since it says nothing is missing. A reader that holds the reading counts them again
+# (``models.iac.plan_stage_recount``). A pair read as ``instance`` from an expression that only mentions the resource is
+# not counted: the plan does not tell it from a plain reference.
+SETTINGS_MATCHED_BY_INFERENCE = "settings_matched_by_inference"
+
 # The count gap a runtime stage lists for the resources a tracked change bound in its unit that the reading did not name
 # (``models.iac.unread_resources``).
 NOT_IN_THE_READING = "not_in_the_reading"
@@ -140,6 +163,16 @@ UNIT_DOCUMENT_GAP_KINDS: tuple[str, ...] = (
     NO_APPLIED_IDENTITIES_FOR_THE_UNIT,
     APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
 )
+# What each gap about the unit's applied identities document says of the checks it left unmade.
+UNIT_DOCUMENT_CLAUSES: Final[dict[str, str]] = {
+    NO_APPLIED_IDENTITIES_FOR_THE_UNIT: (
+        "the server served no applied identities document for the unit, so no resource could be matched to the unit"
+    ),
+    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY: (
+        "the server accepted a later deployment record of the unit but no applied identities document from that "
+        "run, so a resource that run added or replaced could not be matched to the unit"
+    ),
+}
 
 
 def count_of(gaps: Iterable[object], *kinds: str) -> int:
@@ -147,20 +180,25 @@ def count_of(gaps: Iterable[object], *kinds: str) -> int:
     return sum(gap.count for gap in gaps if isinstance(gap, CountGap) and gap.kind in kinds)
 
 
-# What a count gap may name: what the plan left out, checks postponed until after the deployment, resources the reading
-# of a runtime check did not name or could not be compared with (each also counted for the types an assertion of the
-# stage selects: ``SELECTED_TYPE_GAP_KINDS``), and why evaluations did not run or ended in error.
 # The reasons an evaluation is not evaluated or in error. Each is a gap a stage lists with the number of its combined
 # verdicts the reason left without a decision, recomputed from its events
 # (``models.common.verdicts.no_decision_reason_counts``).
 NO_DECISION_REASON_GAP_KINDS: frozenset[str] = STATUS_REASONS["not_evaluated"] | STATUS_REASONS["error"]
+# What a count gap may name: what the plan left out or does not show, checks postponed until after the deployment,
+# checks no scanner decided that the run did not need a scanner to decide, checks that need a value only a server
+# supplies, resources the reading of a runtime check did
+# not name or could not be compared with (each also counted for the types an assertion of the stage selects:
+# ``SELECTED_TYPE_GAP_KINDS``), and why evaluations did not run or ended in error.
 COUNT_GAP_KINDS: frozenset[str] = (
     frozenset(
         {
             "deferred_changes",
             "related_copies_omitted",
+            SETTINGS_MATCHED_BY_INFERENCE,
             "unresolved_references",
             CHECKED_AFTER_DEPLOYMENT,
+            SCANNER_RESULT_NOT_REQUIRED,
+            VALUE_ONLY_A_SERVER_SUPPLIES,
             NOT_IN_THE_READING,
             READ_BEFORE_THE_APPLIED_IDENTITIES,
         }
@@ -180,9 +218,14 @@ class CountGap(_Gap):
     """How many of one thing are missing from what the stage evaluated."""
 
     kind: Annotated[str, AfterValidator(_count_gap_kind)]
-    """What the gap counts, such as ``deferred_changes``, ``unresolved_references``, ``checked_after_deployment``
-    (checks postponed until after the deployment) or ``not_in_the_reading``, or the reason a group of evaluations gave
-    ``not_evaluated`` or ``error``, such as ``timeout``."""
+    """What the gap counts, such as ``deferred_changes``, ``unresolved_references``, ``settings_matched_by_inference``
+    (settings, such as a bucket's encryption configuration, paired with a resource by a ``count`` or ``for_each`` key,
+    or by an index written on a module's input or output, because the plan does not show which one they refer to),
+    ``checked_after_deployment`` (checks postponed until after the deployment), ``scanner_result_not_required`` (checks
+    that only a scanner can decide and no scanner decided, where the run did not require a scanner result for them; each
+    is also counted under the reason it was not evaluated), ``value_only_a_server_supplies`` (checks of assertions
+    Iltero ships that stayed unknown because they need a value only a server supplies) or ``not_in_the_reading``, or the
+    reason a group of evaluations gave ``not_evaluated`` or ``error``, such as ``timeout``."""
     count: Annotated[int, Field(ge=1)]
     """How many the gap counts of what its kind names, such as changes, references, resources or checks; at least
     1."""
@@ -237,17 +280,17 @@ class EvaluatorDidNotDecideGap(_Gap):
     """How many times the evaluator did not decide for the reason the gap names; at least 1."""
 
 
-# Why no check reaches the resources of a provider as its kind table describes them: the provider has no list of
-# resource kinds a selector can name, or it has one but its resources come from a source the table was not reviewed
+# Why no check reaches the resources of a provider as its category table describes them: the provider has no list of
+# resource categories a selector can name, or it has one but its resources come from a source the table was not reviewed
 # against, such as a fork of the same name.
-ProviderSourceGapKind = Literal["provider_has_no_resource_kinds", "provider_source_not_reviewed"]
+ProviderSourceGapKind = Literal["provider_has_no_resource_categories", "provider_source_not_reviewed"]
 PROVIDER_SOURCE_GAP_KINDS: tuple[ProviderSourceGapKind, ...] = get_args(ProviderSourceGapKind)
 
 
 # The evidence status reason each kind of provider source gap gives, with what the reason says.
 PROVIDER_SOURCE_GAP_REASONS: Mapping[ProviderSourceGapKind, tuple[GapReasonValue, str]] = MappingProxyType(
     {
-        "provider_has_no_resource_kinds": (NO_RESOURCE_KINDS_REASON, NO_RESOURCE_KINDS_DETAIL),
+        "provider_has_no_resource_categories": (NO_RESOURCE_CATEGORIES_REASON, NO_RESOURCE_CATEGORIES_DETAIL),
         "provider_source_not_reviewed": (UNREVIEWED_SOURCE_REASON, UNREVIEWED_DETAIL),
     }
 )
@@ -258,9 +301,9 @@ class ProviderSourceGap(_Gap):
     source address the plan wrote, such as ``registry.terraform.io/hashicorp/awscc``."""
 
     kind: ProviderSourceGapKind
-    """Why no check reaches the resources from the source: ``provider_has_no_resource_kinds``, the provider has no
-    list of resource kinds a selector can name; ``provider_source_not_reviewed``, the provider's table of resource kinds
-    was not reviewed against this source, such as a fork of the same name."""
+    """Why no check reaches the resources from the source: ``provider_has_no_resource_categories``, the provider has no
+    list of resource categories a selector can name; ``provider_source_not_reviewed``, the provider's table of resource
+    categories was not reviewed against this source, such as a fork of the same name."""
     provider_source: Identifier
     """The address of the provider source as the plan wrote it, such as ``registry.terraform.io/hashicorp/awscc``."""
     count: Annotated[int, Field(ge=1)]
@@ -278,13 +321,15 @@ Gap = (
     | ProviderSourceGap
 )
 # The order a stage lists its gaps in: by group, then as ``coverage_gap_order`` says within a group. First what the plan
-# leaves out, then what a runtime reading missed, the evaluations that decided nothing, the state not read, and the
+# leaves out, then what a runtime reading missed, the evaluations that decided nothing, the checks among them the run
+# did not need a scanner to decide, the checks that need a value only a server supplies, the state not read, and the
 # checks postponed until after the deployment. It ranks nothing: ``evidence_status.GAP_REASON_PRECEDENCE`` does.
 COVERAGE_GAP_KIND_GROUPS: tuple[frozenset[str], ...] = (
     frozenset({"plan_incomplete"}),
     frozenset({"plan_not_applyable"}),
     frozenset({"deferred_changes"}),
     frozenset({"related_copies_omitted"}),
+    frozenset({SETTINGS_MATCHED_BY_INFERENCE}),
     frozenset({"unresolved_references"}),
     IDENTITY_REASONS,
     frozenset(PROVIDER_SOURCE_GAP_KINDS),
@@ -298,6 +343,8 @@ COVERAGE_GAP_KIND_GROUPS: tuple[frozenset[str], ...] = (
     frozenset({APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY}),
     NO_DECISION_REASON_GAP_KINDS,
     frozenset({"evaluator_did_not_decide"}),
+    frozenset({SCANNER_RESULT_NOT_REQUIRED}),
+    frozenset({VALUE_ONLY_A_SERVER_SUPPLIES}),
     frozenset({"state_not_read"}),
     frozenset({CHECKED_AFTER_DEPLOYMENT}),
 )

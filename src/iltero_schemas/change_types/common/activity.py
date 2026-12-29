@@ -48,6 +48,7 @@ __all__ = [
     "event_decided_at_its_own_stage",
     "no_project_exception_results",
     "no_requirement_places",
+    "scanner_pins_of_the_stages_scanners",
 ]
 
 # The type of the run that records an activity: ``change``, a run that changes a project's unit in an environment;
@@ -77,6 +78,18 @@ def no_requirement_places(_car: CAR) -> Sequence[RequirementPlace]:
     """The places beside its stages' scanners where a record of an activity states scanner requirements, for an activity
     that states none there: none."""
     return ()
+
+
+def scanner_pins_of_the_stages_scanners(car: CAR) -> Mapping[Stage, str]:
+    """The scanner pin each stage of ``car`` names in its scanners, by stage, for an activity whose stages name their
+    scanner runs there; a stage whose scanners name none is left out."""
+    return MappingProxyType(
+        {
+            stage: record.scanners.scanner_pin_digest
+            for stage, record in car.stages.items()
+            if record.scanners is not None and record.scanners.scanner_pin_digest is not None
+        }
+    )
 
 
 def event_decided_at_its_own_stage(event: AssuranceEvent) -> Stage:
@@ -155,6 +168,11 @@ class Activity:
     # Every scanner run a record of this activity names, wherever the record holds it, each with the reviewed run it
     # names: the runs a reader compares with the pin (``models.common.pinned_scanner``), so none is left unchecked.
     recorded_scanner_runs: Callable[[CAR], tuple[RecordedScannerRun, ...]]
+    # The scanner pin the scanners of each stage of a record ran under, by stage, wherever the record holds it: a change
+    # made with an IaC tool names it in the stage's scanners, an image build or scan in its vulnerability scans, and an
+    # image deploy in the build or scan run whose scans it cites. A stage that names no scanner run the Iltero CLI ran
+    # is left out. A reader says which are not the pin it ships (``models.common.pinned_scanner``).
+    scanner_pins_by_stage: Callable[[CAR], Mapping[Stage, str]]
     # The stages that keep scanner reports: no other stage of a record keeps one.
     stages_that_keep_scanner_reports: frozenset[Stage]
     # Every way what a record says of the scanner reports its stages kept does not follow from the kept files, as

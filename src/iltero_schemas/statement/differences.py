@@ -24,10 +24,10 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
    (``Activity.server_reference_times``): when the server issued the stage's token, or the reply it served the stage,
    a stage it issued no reply differing; another served bundle than the settings; for a stage that loaded it, other
    assertions listed as outside its activity than the settings exclude for that reason; a served bundle signed by a
-   key the reader's trust set does not hold, or holds for another server than the statement's; another enforcement
-   mode than the settings, at a stage before the deployment (every stage after it enforces: the record model refuses
-   an advisory one); other checks enforced in advisory mode than the settings list, at a stage before the deployment;
-   another served scanner check mapping than the settings; what the stage says it was held to for its scanners
+   key the reader does not hold, or holds for another server than the statement's; another enforcement mode than the
+   settings, at a stage before the deployment (the record model refuses an advisory one after it); other checks
+   enforced in advisory mode than the settings list, at a stage before the deployment; another served scanner check
+   mapping than the settings; what the stage says it was held to for its scanners
    (``Activity.stated_scan_settings``) other than the settings: other scanner groups, then, at a stage that holds
    vulnerability scans, each database its scans matched against that is not the one of its scanner and role the
    settings name, by its registry, digest, size, schema version or build time (the same instant), another database age
@@ -38,8 +38,7 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
    when the token expires, and the server checks that); an exception the settings refuse, which the stage's kept copy
    of its served exceptions holds (``served_exception_differences``); an ``independent`` approval of a CI deployment
    review whose approver is the account the statement names as the run's starter or as the starter of the attempt the
-   approval is for (``approval_differences``); a reply the statement says the server issued the stage before it issued
-   the stage's token, which the server never does: the CLI asks for the reply with the token;
+   approval is for (``approval_differences``); a reply the statement says was issued before the stage's token;
 7. for an image deploy, another build than the one the server accepted, then another external image than the one it
    accepted (``deploy_acceptance_differences``); for an external image scan, another image than the settings name;
 8. for a runtime check, other applied identities documents than the settings name, a cloud account the settings do not
@@ -49,14 +48,12 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 It never raises for a difference. An accepted record that a later one replaced at its stage is listed, with the note
 ``record_not_the_one_that_counts``. A record of an image deploy whose accepted external image is the one the statement
 signs has the note ``external_image_accepted_by_its_digest``. When the statement names the upload that exceeded the
-run's upload budget, the record whose digest it names has the note ``record_exceeded_the_upload_budget``, and any other
-record the statement does not list the note ``record_may_have_been_refused_for_the_upload_budget``: the server refused
-every later upload without listing it. The upload budget never changes how a record is listed. A part the server
-signed for a stage that the record keeps no copy of (it keeps a marker or nothing) is not compared, and is returned in
-``not_compared``, as is a stage's CI job when an evaluation input of the stage is not given or cannot be read. A stage's
-served
-exceptions are compared by the digest the record names for its copy, which is the digest of the copy's canonical JSON
-(RFC 8785), the form ``payload.served_part_digest`` takes; the record's kept-file checks hold the copy to that digest.
+run's upload budget, the record it names has the note ``record_exceeded_the_upload_budget``, and any other record it
+does not list the note ``record_may_have_been_refused_for_the_upload_budget``: the server refused every later upload
+without listing it. The upload budget never changes how a record is listed. A part the server
+signed for a stage that the record keeps no copy of is not compared, and is returned in ``not_compared``, as is a
+stage's CI job when an evaluation input of the stage is not given or cannot be read. A stage's served exceptions are
+compared by the digest the record names for its copy, which the record's kept-file checks hold the copy to.
 """
 
 from __future__ import annotations
@@ -85,7 +82,7 @@ from iltero_schemas.models.common.run_statement_gaps import Gaps
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
-from iltero_schemas.models.image.deploy import AcceptedImageScans, accepted_scans
+from iltero_schemas.models.image.deploy import AcceptedImageScans
 from iltero_schemas.statement.approval_differences import Starters, approval_differences, starters_of
 from iltero_schemas.statement.deploy_acceptance_differences import deploy_acceptance_differences
 from iltero_schemas.statement.packaged import unpackaged_record_digest
@@ -100,6 +97,7 @@ from iltero_schemas.statement.reasons import (
     ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER,
     BUNDLE_DIFFERS,
     BUNDLE_OF_ANOTHER_SERVER,
+    BUNDLE_SIGNING_KEY_NOT_HELD,
     CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER,
     CI_JOB_DIFFERS,
     ENFORCEMENT_MODE_DIFFERS,
@@ -119,12 +117,13 @@ from iltero_schemas.statement.scan_settings import (
     scan_settings_differences,
     scanner_report_after_the_run_ended,
     scanner_report_before_the_token,
+    scans_accepted_for,
 )
 from iltero_schemas.statement.scan_target_differences import scan_target_differences
 from iltero_schemas.statement.served_exception_differences import served_exception_differences
 from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS, served_input_part_digests
 from iltero_schemas.statement.verified_sources import verified_source_differences
-from iltero_schemas.statement.verify import Key, VerifiedRunStatement
+from iltero_schemas.statement.verify import VerifiedRunStatement
 from iltero_schemas.trust import SigningKey
 
 __all__ = [
@@ -333,7 +332,9 @@ def _held_to_the_settings(car: CAR, stage: StageRecord, signed: StageStatement, 
         found.append(ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER)
     if bundle is not None and bundle.kind == "server":
         key = run.keys.get(bundle.key_id or "")
-        if key is None or key.server != run.server:
+        if key is None:
+            found.append(BUNDLE_SIGNING_KEY_NOT_HELD)
+        elif key.server != run.server:
             found.append(BUNDLE_OF_ANOTHER_SERVER)
     if stage.enforcement_mode != settings.enforcement_mode and stage.stage in ADVISORY_STAGES:
         found.append(ENFORCEMENT_MODE_DIFFERS)
@@ -359,6 +360,7 @@ _SETTINGS_SENTENCES = {
     BUNDLE_DIFFERS: "the {} stage loaded another bundle than the one the run's settings name",
     BUNDLE_OF_ANOTHER_SERVER: "the {} stage loaded a bundle signed by a key that is not one of the server that opened "
     "the run",
+    BUNDLE_SIGNING_KEY_NOT_HELD: "the {} stage loaded a bundle signed by a key the signing keys file does not list",
     ENFORCEMENT_MODE_DIFFERS: "the {} stage ran in another enforcement mode than the run's settings",
     CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER: "the {} stage was held to other checks enforced in advisory mode than the "
     "run's settings list",
@@ -409,7 +411,7 @@ def _stage_differences(
 
 def compare_record(
     car: CAR,
-    verified: VerifiedRunStatement[Key],
+    verified: VerifiedRunStatement,
     keys: Mapping[str, SigningKey],
     files: KeptFiles,
     unpackaged_paths: Mapping[str, str] | None = None,
@@ -474,9 +476,7 @@ def compare_record(
         car.unit,
         record_digest,
         predicate.gaps,
-        accepted_scans(unit.accepted_build if unit.accepted_build is not None else unit.accepted_external_image)
-        if unit is not None
-        else None,
+        scans_accepted_for(unit),
         files,
         run.ended_at,
         starters_of(predicate),

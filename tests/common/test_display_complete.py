@@ -58,21 +58,10 @@ MISSING: list[tuple[str, Change, str]] = [
         lambda d: d["trust_levels"]["self_attested"]["reasons"].pop("integrity_failed"),
         "trust_levels.self_attested.reasons has no entry for integrity_failed",
     ),
-    ("signer", lambda d: d["signed_by"].pop("operator"), "signed_by has no entry for operator"),
-    (
-        "audit_package_signer",
-        lambda d: d["audit_package"]["signed_by"].pop("operator"),
-        "audit_package.signed_by has no entry for operator",
-    ),
     (
         "audit_package_replaced_package",
         lambda d: d["audit_package"]["replaced_package"].pop("rebuilt"),
         "audit_package.replaced_package has no entry for rebuilt",
-    ),
-    (
-        "run_list_signer",
-        lambda d: d["run_list"]["signed_by"].pop("operator"),
-        "run_list.signed_by has no entry for operator",
     ),
     (
         "run_list_replaced_run_list",
@@ -223,21 +212,10 @@ EXTRA: list[tuple[str, Change, str]] = [
         lambda d: d["notes"]["vulnerability_database_age"]["limit"].update(not_set=SENTENCE),
         "notes.vulnerability_database_age.limit has an entry for not_set",
     ),
-    ("signer", lambda d: d["signed_by"].update(stray=SENTENCE), "signed_by has an entry for stray"),
-    (
-        "audit_package_signer",
-        lambda d: d["audit_package"]["signed_by"].update(stray=SENTENCE),
-        "audit_package.signed_by has an entry for stray",
-    ),
     (
         "audit_package_replaced_package",
         lambda d: d["audit_package"]["replaced_package"].update(stray=SENTENCE),
         "audit_package.replaced_package has an entry for stray",
-    ),
-    (
-        "run_list_signer",
-        lambda d: d["run_list"]["signed_by"].update(stray=SENTENCE),
-        "run_list.signed_by has an entry for stray",
     ),
     (
         "run_list_replaced_run_list",

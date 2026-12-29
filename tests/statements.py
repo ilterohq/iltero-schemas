@@ -28,16 +28,12 @@ from iltero_schemas.statement import (
     envelope,
     run_statement_payload,
 )
-from iltero_schemas.trust import KeyPurpose, SigningKey
+from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_accepted_records import stand_in_record
-from iltero_schemas.vectors.vector_run_statements import (
-    RUN_STATEMENT_KEY_ID,
-    run_statement_vector_keys,
-    vector_run_statement_predicate,
-)
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys, vector_run_statement_predicate
+from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, SERVER_KEY_ID
 from tests.conftest import VECTORS
 
 DEPLOYED = "iac/tracked_run_deployed.json"
@@ -108,14 +104,13 @@ class Signer:
         """The envelope of ``payload`` signed with this key under ``key_id``."""
         return envelope(payload, key_id=key_id, signature=self.raw_signature(dsse_signing_input(payload)))
 
-    def key(self, *, key_id: str = KEY_ID, purpose: KeyPurpose = "run_statement") -> SigningKey:
-        """This key as a trust set lists it, active, for ``purpose``."""
+    def key(self, *, key_id: str = KEY_ID) -> SigningKey:
+        """This key as a trust set lists it, active."""
         return SigningKey(
             key_id=key_id,
             algorithm="ES256",
             public_key_der=self.public_der,
             spki_sha256=digest(self.public_der),
-            purpose=purpose,
             server=DEVELOPMENT_SERVER,
             status="active",
             valid_from="2026-01-01T00:00:00Z",
@@ -135,7 +130,7 @@ def compare_with_statement(
     name: str = DEPLOYED,
     car: CAR | None = None,
     *,
-    key: SigningKey = KEYS[RUN_STATEMENT_KEY_ID],
+    key: SigningKey = KEYS[SERVER_KEY_ID],
     keys: Mapping[str, SigningKey] = KEYS,
     files: KeptFiles | None = None,
 ) -> RecordComparison:

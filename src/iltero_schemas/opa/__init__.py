@@ -12,6 +12,12 @@ from iltero_schemas.opa.call import (
     timeout_argument,
 )
 from iltero_schemas.opa.capabilities import CAPABILITIES, CAPABILITIES_DIGEST
+from iltero_schemas.opa.groups import (
+    FAILURES_ONE_INPUT_CAN_CAUSE,
+    INPUT_LARGER_THAN_A_GROUP,
+    evaluation_groups,
+    needs_a_process_for_each_input,
+)
 from iltero_schemas.opa.limits import (
     ANSWER_BUDGET_BYTES,
     EVALUATIONS_PER_PROCESS,
@@ -19,6 +25,7 @@ from iltero_schemas.opa.limits import (
     EVALUATOR_MEMORY_MIN_BYTES,
     EVALUATOR_TIMEOUT_MIN_SECONDS,
     EVALUATOR_TIMEOUT_SECONDS,
+    INPUT_BYTES_PER_PROCESS,
     NO_MEMORY_LIMIT_KIND,
     PROCESS_OUTPUT_OVERHEAD_BYTES,
     SERVER_EVALUATOR_MEMORY_BYTES,
@@ -37,6 +44,9 @@ __all__ = [
     "EVALUATOR_MEMORY_MIN_BYTES",
     "EVALUATOR_TIMEOUT_MIN_SECONDS",
     "EVALUATOR_TIMEOUT_SECONDS",
+    "FAILURES_ONE_INPUT_CAN_CAUSE",
+    "INPUT_BYTES_PER_PROCESS",
+    "INPUT_LARGER_THAN_A_GROUP",
     "KILL_GRACE_SECONDS",
     "NO_MEMORY_LIMIT_KIND",
     "OPA_RELEASE_PIN",
@@ -51,7 +61,9 @@ __all__ = [
     "answers_from_output",
     "evaluator_arguments",
     "evaluator_query",
+    "evaluation_groups",
     "group_input_bytes",
+    "needs_a_process_for_each_input",
     "platform_key",
     "process_failure",
     "process_output_limit_bytes",

@@ -1,54 +1,162 @@
 {
   "assert": {
-    "exists": {
-      "in": "resource.related",
-      "where": {
-        "all": [
-          {
-            "predicate": {
-              "literal": "configures",
-              "op": "equal",
-              "path": "item.relation"
-            }
-          },
-          {
-            "predicate": {
-              "literal": "aws_s3_bucket_public_access_block",
-              "op": "equal",
-              "path": "item.type"
-            }
-          },
-          {
-            "predicate": {
-              "literal": true,
-              "op": "equal",
-              "path": "item.resource.after.block_public_acls"
-            }
-          },
-          {
-            "predicate": {
-              "literal": true,
-              "op": "equal",
-              "path": "item.resource.after.ignore_public_acls"
-            }
-          },
-          {
-            "predicate": {
-              "literal": true,
-              "op": "equal",
-              "path": "item.resource.after.block_public_policy"
-            }
-          },
-          {
-            "predicate": {
-              "literal": true,
-              "op": "equal",
-              "path": "item.resource.after.restrict_public_buckets"
+    "all": [
+      {
+        "exists": {
+          "in": "resource.related",
+          "where": {
+            "all": [
+              {
+                "predicate": {
+                  "literal": "configures",
+                  "op": "equal",
+                  "path": "item.relation"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "aws_s3_bucket_public_access_block",
+                  "op": "equal",
+                  "path": "item.type"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "bucket",
+                  "op": "contains",
+                  "path": "item.via"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": [
+                    "instance",
+                    "inferred_instance"
+                  ],
+                  "op": "in",
+                  "path": "item.tool_data.match"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": true,
+                  "op": "equal",
+                  "path": "item.resource.after.block_public_acls"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": true,
+                  "op": "equal",
+                  "path": "item.resource.after.ignore_public_acls"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": true,
+                  "op": "equal",
+                  "path": "item.resource.after.block_public_policy"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": true,
+                  "op": "equal",
+                  "path": "item.resource.after.restrict_public_buckets"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "not": {
+          "exists": {
+            "in": "resource.related",
+            "where": {
+              "all": [
+                {
+                  "predicate": {
+                    "literal": "configures",
+                    "op": "equal",
+                    "path": "item.relation"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": "aws_s3_bucket_public_access_block",
+                    "op": "equal",
+                    "path": "item.type"
+                  }
+                },
+                {
+                  "any": [
+                    {
+                      "predicate": {
+                        "literal": "bucket",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "op": "equal",
+                        "path": "item.resource.after.bucket",
+                        "ref": "resource.after.bucket"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "predicate": {
+                    "literal": [
+                      "instance",
+                      "inferred_instance"
+                    ],
+                    "op": "in",
+                    "path": "item.tool_data.match"
+                  }
+                },
+                {
+                  "not": {
+                    "all": [
+                      {
+                        "predicate": {
+                          "literal": true,
+                          "op": "equal",
+                          "path": "item.resource.after.block_public_acls"
+                        }
+                      },
+                      {
+                        "predicate": {
+                          "literal": true,
+                          "op": "equal",
+                          "path": "item.resource.after.ignore_public_acls"
+                        }
+                      },
+                      {
+                        "predicate": {
+                          "literal": true,
+                          "op": "equal",
+                          "path": "item.resource.after.block_public_policy"
+                        }
+                      },
+                      {
+                        "predicate": {
+                          "literal": true,
+                          "op": "equal",
+                          "path": "item.resource.after.restrict_public_buckets"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
-        ]
+        }
       }
-    }
+    ]
   },
   "ast_version": 1,
   "change_type": "iac_change",

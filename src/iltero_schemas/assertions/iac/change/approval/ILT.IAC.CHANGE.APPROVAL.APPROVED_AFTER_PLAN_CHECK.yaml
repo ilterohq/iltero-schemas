@@ -3,14 +3,14 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK
   version: "1.0.0"
-  title: >-
-    A person approved the apply job after Iltero recorded the plan check, and no one approved it earlier
+  title: A person approved the apply job after the plan check was recorded, and no one approved it earlier
   description: >-
-    This applies when the apply job runs in its own job, separate from the plan, and the CI system requires an
-    approval for it. Iltero records the plan check when the server records the plan stage's record. It passes when no
-    approval of the apply job, by any kind of account, was given before the server recorded the plan stage's record
-    and at least one approval by a person was given after. A machine user the organization has not listed counts as a
-    person. It does not show who approved or whether the approver is independent of the authors.
+    This applies when the CI system requires an approval for the apply job and the apply runs in its own job, separate
+    from the plan, or in a job Iltero could not identify. Iltero records the plan check when it receives the record of
+    the plan stage, the pipeline step that checks the plan. This passes when Iltero received no approval of the apply
+    job, by any kind of account, before that, and at least one approval by a person after. A machine user the
+    organization has not listed counts as a person. It does not show who approved, whether the approver is independent
+    of the authors, or that an approval received after the plan check was also given after it.
   remediation: >-
     Require a reviewer for the apply job in the CI system, run the apply job again, and approve the new run after
     Iltero records the plan check.

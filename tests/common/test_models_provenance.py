@@ -26,7 +26,7 @@ from iltero_schemas.models.common.provenance import (
 )
 from iltero_schemas.models.common.scanners import RecordedScannerRequirement
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
-from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys_file_digest
 from tests.conftest import VECTORS, documents
 from tests.records import (
     PROJECT_CONFIG,
@@ -113,7 +113,7 @@ def test_a_record_of_a_run_the_tool_opened_names_no_server_bundle(where: str) ->
         document["stages"]["plan"]["execution"]["bundle"] = {
             **document["stages"]["plan"]["execution"]["bundle"],
             **SERVER_BUNDLE,
-            "trust_data_digest": vector_trust_data_digest(),
+            "signing_keys_file_digest": vector_signing_keys_file_digest(),
         }
     with pytest.raises(ValidationError, match="names no server bundle"):
         CAR.model_validate(document)
@@ -125,7 +125,7 @@ def test_a_stage_of_a_run_the_server_opened_that_names_a_bundle_names_the_server
     document = _opened_by_the_server()
     CAR.model_validate(document, context=_READER)
     document["stages"]["plan"]["execution"]["bundle"].update(
-        kind="local_bundle", content_digest=None, key_id=None, trust_data_digest=None
+        kind="local_bundle", content_digest=None, key_id=None, signing_keys_file_digest=None
     )
     with pytest.raises(ValidationError, match=SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE):
         CAR.model_validate(document, context=_READER)
@@ -381,6 +381,7 @@ def _tracked_run_with_limits(**changes: Any) -> dict[str, Any]:
         ("timeout_seconds", 30.0),
         ("max_output_bytes", 1_000_000),
         ("evaluations_per_process", 32),
+        ("input_bytes_per_process", 8 * 1024 * 1024),
         ("memory_limit.bytes", 256 * 1024 * 1024),
         ("memory_limit.bytes", 1024 * 1024 * 1024),
         ("memory_limit.enforced", True),
@@ -405,7 +406,9 @@ def test_a_local_run_may_name_other_limits() -> None:
     for event in document["events"]:
         evaluator = event["provenance"]["evaluator"]
         if evaluator is not None and evaluator["engine"] == "opa":
-            evaluator["limits"].update(timeout_seconds=7.5, evaluations_per_process=3, max_output_bytes=5)
+            evaluator["limits"].update(
+                timeout_seconds=7.5, evaluations_per_process=3, input_bytes_per_process=9, max_output_bytes=5
+            )
     CAR.model_validate(document, context=_READER)
 
 

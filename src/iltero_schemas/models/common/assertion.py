@@ -28,7 +28,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from iltero_schemas.kinds.common.vocabulary import RESOURCE_KINDS
+from iltero_schemas.categories.common.vocabulary import RESOURCE_CATEGORIES
 from iltero_schemas.models.common.assertion_id import (
     ASSERTION_ID_MAX_LENGTH,
     check_assertion_id,
@@ -40,18 +40,18 @@ from iltero_schemas.models.iac.tool_names import RESOURCE_TYPE_PATTERNS, IacTool
 __all__ = [
     "ASSERTION_TYPE_FOR_TARGET",
     "AssertionType",
+    "CATEGORIES_MAX",
+    "CATEGORY_MAX_LENGTH",
     "CHANGE_TYPE_MISSING",
     "COMBINATIONS",
     "CONTROL_CHARACTERS",
+    "CategorySelector",
     "Combination",
     "DESCRIPTION_MAX_LENGTH",
     "Evidence",
     "ID_MAX_LENGTH",
     "ID_PATTERN",
     "KIND",
-    "KINDS_MAX",
-    "KIND_MAX_LENGTH",
-    "KindSelector",
     "Metadata",
     "NAME_PATTERN",
     "PROVIDER_MAX_LENGTH",
@@ -104,9 +104,9 @@ NAME_PATTERN = r"^[a-z][a-z0-9_]*$"
 PROVIDER_MAX_LENGTH = 32
 RESOURCE_TYPE_MAX_LENGTH = 128
 RESOURCE_TYPES_MAX = 64
-# The most kinds one selector names, and the longest kind.
-KINDS_MAX = 64
-KIND_MAX_LENGTH = 64
+# The most categories one selector names, and the longest category.
+CATEGORIES_MAX = 64
+CATEGORY_MAX_LENGTH = 64
 # Characters no human-readable field or literal may contain: C0 and C1 controls, DEL, zero-width and bidirectional
 # formatting characters, the characters that show as nothing (soft hyphen, grapheme joiner, Hangul fillers), every
 # other control and format character, and the tag characters, which spell hidden text. Written as code points, not
@@ -252,29 +252,29 @@ PROVIDER_PATTERN = r"^[a-z][a-z0-9_-]*$"
 ProviderName = Annotated[str, Field(pattern=PROVIDER_PATTERN, max_length=PROVIDER_MAX_LENGTH)]
 
 
-class KindSelector(_Strict):
-    """Resources of one provider, by neutral kinds: names for what a resource is, whichever tool declared it, from the
+class CategorySelector(_Strict):
+    """Resources of one provider, by category: names for what a resource is, whichever tool declared it, from the
     closed list the contract keeps for that provider."""
 
     provider: ProviderName
-    """The short name of the provider whose resources the selector picks, such as ``aws``; one whose resource kinds the
-    contract lists."""
-    kinds: Annotated[
-        list[Annotated[str, Field(pattern=NAME_PATTERN, max_length=KIND_MAX_LENGTH)]],
-        Field(min_length=1, max_length=KINDS_MAX),
+    """The short name of the provider whose resources the selector picks, such as ``aws``; one whose resource categories
+    the contract lists."""
+    categories: Annotated[
+        list[Annotated[str, Field(pattern=NAME_PATTERN, max_length=CATEGORY_MAX_LENGTH)]],
+        Field(min_length=1, max_length=CATEGORIES_MAX),
     ]
-    """The neutral resource kinds of the provider that the selector picks, such as s3_bucket, each named once."""
+    """The resource categories of the provider that the selector picks, such as s3_bucket, each named once."""
 
     @model_validator(mode="after")
-    def _kinds(self) -> KindSelector:
-        known = RESOURCE_KINDS.get(self.provider)
+    def _categories(self) -> CategorySelector:
+        known = RESOURCE_CATEGORIES.get(self.provider)
         if known is None:
-            named = ", ".join(sorted(RESOURCE_KINDS))
-            raise ValueError(f"provider must be one whose resource kinds a selector can name: {named}")
-        if not set(self.kinds) <= known:
-            raise ValueError(f"kinds must be {self.provider} resource kinds: {', '.join(sorted(known))}")
-        if len(set(self.kinds)) != len(self.kinds):
-            raise ValueError("kinds must not repeat a kind")
+            named = ", ".join(sorted(RESOURCE_CATEGORIES))
+            raise ValueError(f"provider must be one whose resource categories a selector can name: {named}")
+        if not set(self.categories) <= known:
+            raise ValueError(f"categories must be {self.provider} resource categories: {', '.join(sorted(known))}")
+        if len(set(self.categories)) != len(self.categories):
+            raise ValueError("categories must not repeat a category")
         return self
 
 
@@ -324,14 +324,14 @@ class ResourceTarget(_Strict):
 class ProcessTarget(_Strict):
     """A process assertion's target: the change, the deployment, the assurance history or the built artifact.
 
-    A change or deployment target may name ``resources``, by kinds so it holds for every tool: it is then in scope
+    A change or deployment target may name ``resources``, by category so it holds for every tool: it is then in scope
     only when the change touches a resource one of its selectors picks.
     """
 
     kind: Literal["change", "deployment", "assurance", "artifact"]
     """What the assertion is about: ``change``, the change; ``deployment``, the deployment; ``assurance``, the assurance
     history; ``artifact``, the built artifact."""
-    resources: Annotated[list[KindSelector], Field(min_length=1, max_length=SELECTORS_MAX)] | None = None
+    resources: Annotated[list[CategorySelector], Field(min_length=1, max_length=SELECTORS_MAX)] | None = None
     """Selectors that limit a ``change`` or ``deployment`` target, in an assertion about an ``iac_change`` at the
     ``pre_deploy`` or ``post_deploy`` stage, to changes touching a resource they pick; null puts every change in
     scope."""

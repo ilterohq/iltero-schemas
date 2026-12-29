@@ -1,11 +1,10 @@
-"""A run list is relied on only when a trusted key of the run list purpose signed exactly its canonical payload while
+"""A run list is relied on only when a trusted key signed exactly its canonical payload while
 the key was valid, and a run list signed with a revoked key is read only to be compared with its re-issue."""
 
 from __future__ import annotations
 
 import dataclasses
 import json
-from typing import Any
 
 import pytest
 
@@ -29,10 +28,8 @@ SUCCESSOR_ID = "dev-run-list-test-successor"
 SIGNER, SUCCESSOR = Signer(), Signer()
 REISSUED_AT = "2027-01-12T00:00:00Z"
 KEYS: dict[str, SigningKey] = {
-    KEY_ID: SIGNER.key(key_id=KEY_ID, purpose="run_list"),
-    SUCCESSOR_ID: dataclasses.replace(
-        SUCCESSOR.key(key_id=SUCCESSOR_ID, purpose="run_list"), valid_from="2027-01-01T00:00:00Z"
-    ),
+    KEY_ID: SIGNER.key(key_id=KEY_ID),
+    SUCCESSOR_ID: dataclasses.replace(SUCCESSOR.key(key_id=SUCCESSOR_ID), valid_from="2027-01-01T00:00:00Z"),
 }
 REVOKED = dataclasses.replace(
     KEYS[KEY_ID],
@@ -73,15 +70,6 @@ def test_a_run_list_signed_by_a_key_the_trust_set_does_not_hold_is_refused() -> 
     assert _reason(signed(VALUE, SIGNER, "dev-other"), KEYS) == (
         "key_not_trusted",
         "the run list's key is not one the trust set holds",
-    )
-
-
-@pytest.mark.parametrize("purpose", ["run_statement", "check_definitions", "audit_package"])
-def test_a_run_list_signed_by_a_key_of_another_purpose_is_refused(purpose: Any) -> None:
-    keys = {KEY_ID: SIGNER.key(key_id=KEY_ID, purpose=purpose)}
-    assert _reason(DATA, keys) == (
-        "key_of_another_purpose",
-        "the run list's key is trusted for another purpose than run lists",
     )
 
 
@@ -160,11 +148,6 @@ def test_a_run_list_re_issued_after_its_key_was_revoked_verifies() -> None:
         (_reissue("dev-other"), AFTER_REVOCATION, "replaced_key_not_trusted"),
         (
             _reissue(),
-            {**AFTER_REVOCATION, KEY_ID: dataclasses.replace(REVOKED, purpose="run_statement")},
-            "replaced_key_of_another_purpose",
-        ),
-        (
-            _reissue(),
             {**AFTER_REVOCATION, KEY_ID: dataclasses.replace(REVOKED, server="iltero.operator.example")},
             "replaced_key_of_another_server",
         ),
@@ -179,7 +162,6 @@ def test_a_run_list_re_issued_after_its_key_was_revoked_verifies() -> None:
     ids=[
         "signed with the key it replaces",
         "replaced key not trusted",
-        "replaced key of another purpose",
         "replaced key of another server",
         "replaced key not revoked",
         "replaced key retired before the period ended",
@@ -206,15 +188,10 @@ def test_revoked_list_read_for_comparison_only() -> None:
         verify_run_list(DATA, AFTER_REVOCATION, verify_es256)
 
 
-def test_a_run_list_read_for_comparison_still_needs_its_signature_purpose_and_server() -> None:
+def test_a_run_list_read_for_comparison_still_needs_its_signature_key_and_server() -> None:
     with pytest.raises(RunListError) as refused:
         read_run_list_for_comparison(signed(VALUE, Signer()), AFTER_REVOCATION, verify_es256)
     assert refused.value.reason == "signature_invalid"
-    with pytest.raises(RunListError) as refused:
-        read_run_list_for_comparison(
-            DATA, {KEY_ID: dataclasses.replace(REVOKED, purpose="run_statement")}, verify_es256
-        )
-    assert refused.value.reason == "key_of_another_purpose"
     with pytest.raises(RunListError) as refused:
         read_run_list_for_comparison(DATA, {}, verify_es256)
     assert refused.value.reason == "key_not_trusted"

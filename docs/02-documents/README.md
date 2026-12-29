@@ -1,9 +1,10 @@
 # Documents
 
-Every Iltero document is JSON, except an assertion, which you write in YAML. A document names itself by `apiVersion`
-(always `iltero.com/v1`) and `kind`. A signed statement is an in-toto statement instead (a
-standard JSON format for a signed claim about some files), named by its `predicateType`.
-Read each document with its model: the model refuses any key it does not define and converts no value.
+You write an assertion in YAML. A scanner check mapping or a project's exceptions file can be YAML or JSON. Every
+other Iltero document is JSON. A document names itself by `apiVersion` (always `iltero.com/v1`) and `kind`. A signed
+statement is an in-toto statement instead (a standard JSON format for a signed claim about some files), named by its
+`predicateType`. Read each document with its model: the model refuses any key it does not define and converts no
+value.
 
 Pages are grouped like the package's code: `common/` for documents every change type shares, `iac/` for changes made
 with an infrastructure-as-code (IaC) tool, and `image/` for container image builds and deployments.
@@ -36,8 +37,7 @@ with an infrastructure-as-code (IaC) tool, and `image/` for container image buil
 | `PolicySource` | A folder of hand-written Rego policies | common | `models.common.policy_source.PolicySource` |
 | `AssertionBundleDescriptor` | How Iltero Platform serves a signed assertion bundle | common | `models.common.bundle.BundleDescriptor` |
 | `AssertionBundle` | The bundle's own description, in its `.manifest` file | common | `bundle.check_descriptor` |
-| `SigningKeys` | The signing keys Iltero publishes, shipped with this package | common | `trust.parse_signing_keys` |
-| `OperatorSigningKeys` | The signing keys of a self-hosted server | common | `trust.parse_operator_signing_keys` |
+| `SigningKeys` | The public keys one server signs with, Iltero Platform or a self-hosted one | common | `trust.read_signing_keys_file` |
 | `DisplayWords` | The words every report shows | common | `display.read_display_words` |
 | `ResourceIdentities` | Each resource of a unit tied to its identifier in the cloud | iac | `models.iac.resource_identities.ResourceIdentities` |
 | `UnresolvedResources` | Resources a runtime reading could not place in a unit | iac | `models.iac.unresolved_resources.UnresolvedResources` |

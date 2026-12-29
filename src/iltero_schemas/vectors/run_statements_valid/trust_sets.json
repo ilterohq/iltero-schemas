@@ -1,30 +1,30 @@
 {
   "development": {
-    "trust_files": [
+    "signing_keys_files": [
       "signing_keys/development.json",
-      "signing_keys/run_statements.json"
+      "signing_keys/another_server.json"
     ],
     "set_on_keys": {}
   },
   "development_key_retired": {
-    "trust_files": [
+    "signing_keys_files": [
       "signing_keys/development.json",
-      "signing_keys/run_statements.json"
+      "signing_keys/another_server.json"
     ],
     "set_on_keys": {
-      "dev-run-statements": {
+      "dev-server-signing-key": {
         "status": "retired",
         "retired_at": "2026-11-26T00:00:00Z"
       }
     }
   },
   "development_key_revoked": {
-    "trust_files": [
+    "signing_keys_files": [
       "signing_keys/development.json",
-      "signing_keys/run_statements.json"
+      "signing_keys/another_server.json"
     ],
     "set_on_keys": {
-      "dev-run-statements": {
+      "dev-server-signing-key": {
         "status": "revoked",
         "retired_at": "2026-11-26T00:00:00Z",
         "revoked_at": "2026-11-27T00:00:00Z",
@@ -33,18 +33,18 @@
     }
   },
   "development_key_and_its_successor_revoked": {
-    "trust_files": [
+    "signing_keys_files": [
       "signing_keys/development.json",
-      "signing_keys/run_statements.json"
+      "signing_keys/another_server.json"
     ],
     "set_on_keys": {
-      "dev-run-statements": {
+      "dev-server-signing-key": {
         "status": "revoked",
         "retired_at": "2026-11-26T00:00:00Z",
         "revoked_at": "2026-11-27T00:00:00Z",
         "revocation_reason": "key_compromised"
       },
-      "dev-run-statements-successor": {
+      "dev-server-signing-key-successor": {
         "status": "revoked",
         "retired_at": "2026-11-28T00:00:00Z",
         "revoked_at": "2026-11-29T00:00:00Z",
@@ -53,21 +53,42 @@
     }
   },
   "development_key_revoked_and_its_successor_retired": {
-    "trust_files": [
+    "signing_keys_files": [
       "signing_keys/development.json",
-      "signing_keys/run_statements.json"
+      "signing_keys/another_server.json"
     ],
     "set_on_keys": {
-      "dev-run-statements": {
+      "dev-server-signing-key": {
         "status": "revoked",
         "retired_at": "2026-11-26T00:00:00Z",
         "revoked_at": "2026-11-27T00:00:00Z",
         "revocation_reason": "key_compromised"
       },
-      "dev-run-statements-successor": {
+      "dev-server-signing-key-successor": {
         "status": "retired",
         "retired_at": "2026-11-28T00:00:00Z"
       }
     }
+  },
+  "assertion_bundle_key_revoked": {
+    "signing_keys_files": [
+      "signing_keys/development.json",
+      "signing_keys/another_server.json"
+    ],
+    "set_on_keys": {
+      "dev-signing-key-vectors": {
+        "status": "revoked",
+        "retired_at": "2026-11-26T00:00:00Z",
+        "revoked_at": "2026-11-27T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  },
+  "assertion_bundle_key_not_listed": {
+    "signing_keys_files": [
+      "signing_keys/development_without_the_bundle_key.json",
+      "signing_keys/another_server.json"
+    ],
+    "set_on_keys": {}
   }
 }

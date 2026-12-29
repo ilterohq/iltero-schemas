@@ -31,6 +31,9 @@ CAPABILITIES = ROOT / "src" / "iltero_schemas" / "opa" / "capabilities.json"
 NOT_ALLOWED = ROOT / "src" / "iltero_schemas" / "vectors" / "opa" / "not_allowed.txt"
 # Language features the evaluator accepts; nothing here reaches outside the policy.
 FEATURES = ["rego_v1", "keywords_in_refs"]
+# The hosts the evaluator may fetch a schema from when a policy's comments name one by its address: none. A
+# capabilities file that leaves the list out allows every host.
+ALLOWED_HOSTS: list[str] = []
 
 
 def report_of(opa: Path) -> dict[str, Any]:
@@ -56,6 +59,7 @@ def render(allowed: list[str], report: dict[str, Any]) -> tuple[str, str]:
         "builtins": [offered[name] for name in sorted(allowed)],
         "future_keywords": [],
         "features": FEATURES,
+        "allow_net": ALLOWED_HOSTS,
     }
     not_allowed = "".join(f"{name}\n" for name in sorted(set(offered) - set(allowed)))
     return json.dumps(document, indent=2) + "\n", not_allowed

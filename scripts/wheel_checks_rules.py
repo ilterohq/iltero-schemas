@@ -27,9 +27,15 @@ from iltero_schemas.canonical import (
 )
 from iltero_schemas.models.common.redaction import RedactionPolicyDocument
 from iltero_schemas.models.image.vulnerability_findings_input import VulnerabilityFindings
+from iltero_schemas.redaction.common.git_names import evaluation_input_git_names
 from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.common.problems import redaction_problems
+from iltero_schemas.redaction.iac.evaluation_inputs import (
+    evaluation_input_reading,
+    evaluation_input_redaction_problems,
+)
 from iltero_schemas.redaction.iac.sent_documents import document_reading
+from iltero_schemas.vectors.evaluation_input_redaction_cases import input_of_case, written_shown_settings
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from iltero_schemas.vectors.vulnerability_exception_cases import case_outcome
@@ -49,6 +55,8 @@ def check_canonical() -> None:
     for path, case in cases("canonical"):
         encoded = canonical_bytes(case["value"])
         require(encoded.decode("utf-8") == case["canonical"] and digest(encoded) == case["digest"], path)
+    for path, case in cases("canonical", "refused_cases.json"):
+        refused_with(path, case["message"], canonical_bytes, case["value"])
     for path, case in cases("canonical", "plan_digest_cases.json", change_types=("iac",), key="cases"):
         require(canonical_keyed_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["keyed_canonical"], path)
         require(
@@ -97,11 +105,23 @@ def check_assertions_invalid() -> None:
 
 
 def check_redaction_problems() -> None:
-    """What a redaction policy would still hide in an already redacted document, rule by rule."""
+    """What a redaction policy would still hide in an already redacted document and in an evaluation input, rule by
+    rule."""
     for path, case in cases("redaction_problems", key="cases"):
-        marks, anchors, names = document_reading(case["document_name"], case["tool"], case["document"])
+        marks, anchors, names, shown_settings = document_reading(case["document_name"], case["tool"], case["document"])
         policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
-        found = redaction_problems(policy, case["document"], marks=marks, anchors=anchors, names=names)
+        found = redaction_problems(
+            policy, case["document"], marks=marks, anchors=anchors, names=names, shown_settings=shown_settings
+        )
+        shown = [{"path": list(each.path), "at": each.at, "rule": each.rule} for each in found.problems]
+        require(shown == case["problems"] and found.count == case["count"], path)
+    for path, case in cases("evaluation_input_redaction", key="cases"):
+        document = input_of_case(case)
+        reading = evaluation_input_reading(document)
+        require([list(anchor) for anchor in reading.anchors] == case["anchors"], path)
+        require(written_shown_settings(reading.shown_settings) == case["shown_settings"], path)
+        require([list(place) for place in evaluation_input_git_names(document)] == case["git_names"], path)
+        found = evaluation_input_redaction_problems(RedactionPolicyDocument.model_validate(case["policy"]), document)
         shown = [{"path": list(each.path), "at": each.at, "rule": each.rule} for each in found.problems]
         require(shown == case["problems"] and found.count == case["count"], path)
 

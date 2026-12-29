@@ -24,6 +24,10 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.advisory_mode_checks import ADVISORY_STAGES, check_checks_enforced_in_advisory_mode
 from iltero_schemas.models.common.assertion import COMBINATIONS, Stage, TargetKind
 from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY, IMAGE_RELEASE_TYPE
+from iltero_schemas.models.common.checks_only_a_server_decides import (
+    check_values_only_a_server_supplies,
+    miscounted_values_only_a_server_supplies,
+)
 from iltero_schemas.models.common.coverage import StageOutcome, stage_outcome, state_not_read_reason_problem
 from iltero_schemas.models.common.coverage_gaps import (
     SELECTED_TYPE_GAP_KINDS,
@@ -47,6 +51,10 @@ from iltero_schemas.models.common.verdicts import stage_scanner_requirements
 from iltero_schemas.models.iac.postponed_checks import check_postponed_checks, open_postponed_checks
 from iltero_schemas.models.iac.runtime_record_rows import record_rows, row_count_problems
 from iltero_schemas.models.iac.scanner_results import check_scanner_results
+from iltero_schemas.models.iac.scanner_results_not_required import (
+    check_scanner_results_not_required,
+    miscounted_from_the_record,
+)
 from iltero_schemas.profiles import reads_part
 
 if TYPE_CHECKING:
@@ -327,6 +335,8 @@ def check_structure(car: CAR) -> None:
     if any(times > 1 for times in evaluated.values()):
         raise ValueError("a stage evaluates an assertion once per subject and evaluator")
     check_scanner_results(car)
+    check_scanner_results_not_required(car)
+    check_values_only_a_server_supplies(car)
     check_postponed_checks(car)
     if stages_of_events != sorted(stages_of_events, key=_ORDER.index):
         raise ValueError("the events are grouped by stage, in the order the stages run")
@@ -397,7 +407,8 @@ def change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 def integrity_problems(car: CAR) -> list[tuple[str, str]]:
     """Every value a reader can recompute that is not what it recomputes to, as (where, what) pairs.
 
-    Call only on a record whose structure holds (``check_structure``).
+    Call only on a record whose structure holds (``check_structure``). The exact count of the checks no scanner decided
+    in a run that requires scanners also needs the kept scanner check mappings (``kept_file_problems``).
     """
     problems = change_digest_problems(car)
     for stage, record in car.stages.items():
@@ -439,6 +450,8 @@ def integrity_problems(car: CAR) -> list[tuple[str, str]]:
     problems.extend(activity.integrity_problems(car))
     # Each built-in check found the status the record gives it, which every activity works out the same way.
     problems.extend(expected_status_problems(car, activity.expected_statuses(car)))
+    problems.extend(miscounted_from_the_record(car))
+    problems.extend(miscounted_values_only_a_server_supplies(car))
     combined = record_outcome(car)
     for key in ("coverage", "verdict", "evidence_status"):
         if getattr(combined, key) != getattr(car, key):

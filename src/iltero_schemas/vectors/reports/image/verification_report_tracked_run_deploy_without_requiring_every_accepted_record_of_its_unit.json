@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+    "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36"
   },
   "trust_level": {
     "level": "policy_enforced",
     "reason": "run_statement"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:49756cc73a5beef19a8b0f51f51aa353e1a41bcffe563f94d213ee2da59c4ca9",
+    "digest": "sha256:70a3457baeb74597ca54f5d3ebccad67cde8e2b60cff50704592c160f15a643b",
     "listed_as": "subject",
     "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
@@ -52,14 +56,14 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:7e813854eb7b48ba5b08fa739281d1fc4eec4497d0b266c6aa453111539dfe44",
-      "bundle_tarball_digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
+      "bundle_content_digest": "sha256:50754f410c648aa1c55a61eb10a3764cfe55dc10949f9e94077cf5c710604874",
+      "bundle_tarball_digest": "sha256:0a4b0a9991ed30f78f2381787a6fd38f1c136eccbfed6d4a359d3fd9583c2249",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "post_deploy": "sha256:9e55634f016eff8faf71a766c0349a5ddb9dc6e1a52fc822fb88c39d427cda21",
-        "post_verify": "sha256:c836498a79c0ad9f334a161c73a9eb91b9c16947b83fcc39a5835dd2ceb95181",
-        "pre_deploy": "sha256:945d23c9d26e10f4d13b921888edbb1ae43fc9d14504daad5729dbf929db0f97"
+        "post_deploy": "sha256:181b85dd07c0ce56034c19a054cb3139767c1b48d6cc151eccdd2f529c62fcce",
+        "post_verify": "sha256:7dffd14457f1201463909b2ba85da3e71b0fe86ebde7e02d3391b831e690d2d1",
+        "pre_deploy": "sha256:e125fd9bf8e3b2bef6eaf839267040413a6f7b4c1b6173fecb4ec4f4ef1e3bb2"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -103,10 +107,10 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "post_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "post_verify": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "pre_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -127,7 +131,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "verified",
@@ -182,7 +186,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 9 of 9 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, reference time of post-deploy and post-verify, change image, deployment, drift check, vulnerability findings, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
+      "detail": "the server decided again 9 of 9 evaluations from inputs it worked out from the record and from what it served: it got the same result for 9; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, reference time of post-deploy and post-verify, change image, deployment, drift check, vulnerability findings, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
     },
     "plan_age": {
       "state": "not_assessed",
@@ -218,13 +222,13 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "digest": "sha256:490bf3215c562f6692f1e8709ab0afce14642111e97a8b0ecc3bd58640659e1d",
         "under_verification": false,
         "listed_by_the_run_statement": true,
         "counts_at_a_stage": true
       },
       {
-        "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+        "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36",
         "under_verification": true,
         "listed_by_the_run_statement": true,
         "counts_at_a_stage": true

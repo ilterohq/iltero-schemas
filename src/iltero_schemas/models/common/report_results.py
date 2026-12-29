@@ -8,8 +8,8 @@ activity reads them (``Activity.project_exception_results``). ``scanner_reports_
 property's one result: the first of ``scanner_reports_order.SCANNER_REPORTS_RESULT_ORDER`` that holds among the
 results the record's activity gives (``Activity.scanner_reports_results``), ``other_scanner_named``, when a scanner
 the Iltero CLI ran names a release, platform or digest the scanner pin does not give
-(``pinned_scanner.pinned_scanner_problems``), and ``ran_under_another_scanner_pin``, when a stage's scanners ran under
-another scanner pin than the one this package ships and so were not compared with it
+(``pinned_scanner.pinned_scanner_problems``), and ``ran_under_another_scanner_pin``, when a stage relies on
+scanner runs made under another scanner pin than the one this package ships, which were not compared with it
 (``pinned_scanner.stages_under_another_scanner_pin``), which comes before ``ran_by_iltero_cli``. A stage that
 names a pin neither this release of the contract nor an earlier one shipped gives ``unknown_scanner_pin`` instead,
 unless a verified run statement holds that pin.
@@ -206,8 +206,8 @@ def scanner_reports_result(
         stage, pin = other_pins[0]
         more = f" (and {len(other_pins) - 1} more stages under one)" if len(other_pins) > 1 else ""
         holding[("claimed_by_record", "ran_under_another_scanner_pin")] = (
-            f"the {stage} stage's scanners ran under the scanner pin {pin}, not the one Iltero ships, so their runs "
-            f"were not compared with it{more}"
+            f"the {stage} stage relies on scanner runs made under the scanner pin {pin}, not the one Iltero ships, so "
+            f"the scanner release and how it was run were not compared with it{more}"
         )
     if not holding:
         reason = "no_scanner_report" if activity.stages_that_keep_scanner_reports else "not_in_activity"

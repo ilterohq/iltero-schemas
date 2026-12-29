@@ -7,18 +7,19 @@ metadata:
     A change with bot or unlinked commits has every commit reviewed in a pull request, or is approved by a person who
     did not write it or start the run
   description: >-
-    A bot is an app, or a machine user the organization listed. This applies when a commit the review counted, or the
-    pull request's author, is a bot, or an account the git host does not link to a person. It passes when every commit
-    was reviewed through a pull request, or when a person who did not start the run and is not an author of the change
-    approved the change or the run. When an author or committer of a counted commit, or the pull request's author, has
-    no linked account, a deleted account or an account of another kind, no approval counts, because Iltero cannot tell
-    the approver is not an author, so the change passes only through pull request reviews. A machine user the
-    organization has not listed counts as a person. A commit's author is what the commit declares: Iltero does not
-    verify it, so an approval by someone who committed under another identity is not detected.
+    A bot is an app, or a machine user the organization listed. This applies when the pull request's author, or an
+    author or committer of a commit the review counted, is a bot, or an account the git host does not link to a
+    person. It passes when every commit was reviewed through a pull request, or when a person who did not start the
+    run and is not an author of the change approved the change or the run. When the pull request's author, or an
+    author or committer of any counted commit the merge did not make, has no linked account, a deleted account or an
+    account of another kind, no approval or review counts, because Iltero cannot tell the approver is not an author,
+    so the change fails. A machine user the organization has not listed counts as a person. A commit's author is what
+    the commit declares: Iltero does not verify it, so an approval by someone who committed under another identity is
+    not detected.
   remediation: >-
     Have each pull request approved before the merge by a person with write access who did not write it, or have a
-    person who did not write the change or start the run approve it or the run. When the git host does not link a
-    commit's email to an account, link it to the person's account.
+    person who did not write the change or start the run approve it or the run. First link every commit's email to an
+    account at the git host: until then, no approval or review counts.
 spec:
   change_type: null
   stage: pre_deploy

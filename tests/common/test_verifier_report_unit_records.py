@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from iltero_schemas.models.common.report_trust import trust_level_problem
+from iltero_schemas.models.common.report_trust import StatementFinding
+from iltero_schemas.models.common.report_trust_agreement import trust_level_problem
 from iltero_schemas.models.common.report_unit_records import MAX_UNIT_RECORDS
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.vectors.vector_reports import (
@@ -49,8 +50,7 @@ def _arguments(name: str, **changes: Any) -> dict[str, Any]:
         "reader_checks_hold": True,
         "unpackaged_paths": given.unpackaged_paths,
         "statement": given.statement,
-        "iltero": given.iltero,
-        "operator": given.operator,
+        "signing_keys_file": given.signing_keys_file,
         "signature_check": verify_es256,
         "verifier_version": REPORT_VERIFIER_VERSION,
         "verified_at": REPORT_VERIFIED_AT,
@@ -143,18 +143,20 @@ def test_records_not_given_come_after_runtime_files_not_given_and_a_wrong_file_c
     not_given = _read(MISSING_ONE)
     wrong = _read(WRONG_FILE)
     assert not_given.run_statement is not None and wrong.run_statement is not None
-    level = _trust_level(car, True, True, not_given.run_statement, not_given.unit_records)
+    level = _trust_level(car, True, "runtime_files_not_given", not_given.run_statement, not_given.unit_records)
     assert level.reason == "runtime_files_not_given"
-    level = _trust_level(car, True, True, wrong.run_statement, wrong.unit_records)
+    level = _trust_level(car, True, "runtime_files_not_given", wrong.run_statement, wrong.unit_records)
     assert level.reason == "other_record_wrong_file"
-    level = _trust_level(car, False, False, not_given.run_statement, not_given.unit_records)
+    level = _trust_level(car, False, None, not_given.run_statement, not_given.unit_records)
     assert level.reason == "integrity_failed"
 
 
 def test_a_statement_with_a_problem_never_gives_other_record_wrong_file() -> None:
     report = _read(WRONG_FILE)
     assert report.run_statement is not None
-    with_problem = report.run_statement.model_copy(update={"problems": [object()]})
+    with_problem = report.run_statement.model_copy(
+        update={"problems": [StatementFinding(reason="another_run", sentence="Another run.")]}
+    )
     results = {name: (result.state, result.reason) for name, result in report.properties}
     message = trust_level_problem(report.trust_level, report.trust_root, with_problem, results)
     assert message == "a run statement with a problem gives a trust level whose reason says so"

@@ -6,13 +6,15 @@ metadata:
   title: >-
     A security group allows no SSH, RDP or all-port inbound traffic from very wide ranges like 0.0.0.0/0
   description: >-
-    A security group (including the default security group), security group rule or VPC security group ingress rule
-    the change defines passes this assertion when no ingress it allows from a very wide address range uses all
-    protocols, covers port 22 or port 3389, or is TCP or UDP and has no first or last port set. A very wide range is
-    an IPv4 range of /7 or wider, or an IPv6 range of /6 or wider, however it is written; 0.0.0.0/0 and ::/0 are the
-    widest, so 10.0.0.0/8 and fc00::/7 pass. Each range is judged alone: several narrower ranges that together cover
-    the internet pass. A Trivy check mapped to it can also fail it. It does not show other ports, egress rules or
-    prefix lists.
+    A security group (also the default one), security group rule or VPC security group ingress rule the change
+    defines passes when no ingress it allows from a very wide address range uses all protocols, covers port 22 or
+    port 3389, or is TCP or UDP with no first or last port set. A very wide range is an IPv4 range of /7 or wider,
+    or an IPv6 range of /6 or wider, however it is written, so 10.0.0.0/8 and fc00::/7 pass. Each range is judged
+    alone: several narrower ranges that together cover the internet pass. With the AWS provider from the Terraform
+    registry, a new or replaced group whose code leaves ingress out passes, and so does a default group the change
+    takes over that way, because the provider removes its old rules. The plan does not show that ingress; the code
+    decides, and it is not checked again after the deployment. A mapped Trivy check can also fail it. It does not
+    show other ports, egress rules, prefix lists or rules added outside this change.
   remediation: >-
     Limit the source of ingress on ports 22 and 3389, and of all-protocol or all-port ingress, to the address ranges
     that need it.
@@ -36,6 +38,11 @@ spec:
         - all:
             - path: resource.type
               in: [aws_default_security_group, aws_security_group]
+            # A new or replaced group whose code leaves ingress out has no inbound rule of its own; the plan shows its
+            # ingress as not known yet.
+            - not:
+                path: resource.tool_data.arguments_left_out
+                contains: ingress
             - exists:
                 in: resource.after.ingress
                 where:

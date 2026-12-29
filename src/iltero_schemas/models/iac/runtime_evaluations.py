@@ -11,7 +11,7 @@ An assertion of the stage gets, for the unit:
   read before the document was recorded, or listed without a cloud identifier), and ``not_applicable`` with
   ``no_subject_in_scope`` when it names none. A unit with no applied identities document has nothing to match what the
   reading names against, so each of its evaluations is ``not_evaluated`` with ``subject_unresolved``: in a run the tool
-  opened, about each resource of a kind the target selects that the reading names, and without a subject when it
+  opened, about each resource in a category the target selects that the reading names, and without a subject when it
   names none.
 
 An assertion about a deployment or the assurance history is never evaluated by a runtime check
@@ -36,6 +36,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from pydantic import ValidationError
 
+from iltero_schemas.categories.common.shipped import categories_of_digest
 from iltero_schemas.models.common.assertion import Stage, Target
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_target
@@ -278,11 +279,12 @@ def check_without_a_subject(
     names and resolves to it (see the module docstring). ``unread`` is what the unit's document leaves unseen, or None
     when the files do not say, so either form of the evaluation without a subject is accepted."""
     if all(entry.unit != car.unit for entry in change.applied_identities):
-        names = named_of_a_selected_type(target, reading) if reading and car.run.opened_by == "local" else []
+        table = categories_of_digest(change.resource_categories_digest)
+        names = named_of_a_selected_type(target, reading, table) if reading and car.run.opened_by == "local" else []
         if reading and names:
             of_names: dict[str | None, Statuses] = {name: (SUBJECT_UNRESOLVED,) for name in names}
             return ListedEvaluationsCheck(
-                assertion_id, of_names, _where_of(car), " for each resource of its kind the reading names"
+                assertion_id, of_names, _where_of(car), " for each resource in its category the reading names"
             )
         allowed: Statuses = (SUBJECT_UNRESOLVED,)
     elif unread is None:

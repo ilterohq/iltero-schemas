@@ -3,8 +3,8 @@ package statements, valid and refused) and ``vectors/unsigned_audit_package_arch
 reader or the signed reader, and what each gives).
 
 Nothing is signed here: an unsigned package has no signature. Its files are the sample run's statement and record (the
-files of ``vectors/audit_packages``, already signed by the run statement key) and run lists of ``vectors/run_lists``
-(already signed by the run list key), packed under a statement no key signs. ``cases.json`` of each folder names each
+files of ``vectors/audit_packages``, already signed) and run lists of ``vectors/run_lists``
+(already signed), packed under a statement no key signs. ``cases.json`` of each folder names each
 case and what reading it gives.
 """
 

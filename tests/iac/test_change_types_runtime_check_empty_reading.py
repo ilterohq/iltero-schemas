@@ -194,13 +194,13 @@ def test_a_local_empty_reading_is_incomplete() -> None:
     assert (car.verdict.value, car.verdict.reason) == ("incomplete", "not_evaluated")
 
 
-def test_a_local_reading_with_findings_of_a_selected_kind_never_takes_the_subject_less_form() -> None:
+def test_a_local_reading_with_findings_of_a_selected_category_never_takes_the_subject_less_form() -> None:
     document, files = _kept_with_events(LOCAL, **{"events.0.subject.key": None, "events.0.subject.identities": []})
     assert _reader_problems(LOCAL, document, files) == [
         (
             "stages.runtime.scanners",
-            "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED "
-            "for each resource of its kind the reading names",
+            "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED "
+            "for each resource in its category the reading names",
         )
     ]
 

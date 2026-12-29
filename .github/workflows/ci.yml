@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The release tags, for the key-history check below.
+          # The release tags, for the check of version and shipped values below.
           fetch-depth: 0
       - uses: pdm-project/setup-pdm@544d7237314ee09c256785bd360f6b30add38b37 # v4.6
         with:
@@ -48,17 +48,20 @@ jobs:
       - run: pdm run lint
       - run: pdm run format
       - run: pdm run typecheck
-      # The trusted signing keys may only move forward from the newest release. A
-      # change to them must raise the version over the base and, as the release
-      # will, the major or minor version over the newest release. A change that
-      # breaks a rule is refused here, before review, not at release. The base is
-      # the pull request's target, the previous main commit on a push, or the parent.
+      # A change may not lower the version or remove a value a release shipped. The
+      # base is the pull request's target, the previous main commit on a push, or the parent.
       # The first push to a new repository has no previous commit (GitHub sends
-      # forty zeros), so it is compared with itself and with the newest release.
-      - name: Trusted-key history and version
+      # forty zeros), so it is compared with itself.
+      - name: Version and shipped values
         env:
           BASE: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || (github.event_name == 'push' && 'HEAD') || 'HEAD~1' }}
-        run: pdm run python scripts/check_release.py --keys "$BASE"
+        run: pdm run python scripts/check_release.py --change "$BASE"
+      # The waiting period before a release is pinned counts from the publication
+      # time the pin gives, so that time must be the one GitHub gives.
+      - name: Publication time of the pinned Open Policy Agent release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pdm run python scripts/check_pinned_releases.py --opa-published-at
       # Dependabot does not read the PDM lock, so the locked runtime
       # dependencies are audited here against known vulnerabilities.
       - name: Audit locked dependencies

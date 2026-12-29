@@ -1,11 +1,12 @@
 """What the evaluator printed, as one answer for each input.
 
-A program asks the evaluator for the answer of one assertion over a group of inputs (``limits.EVALUATIONS_PER_PROCESS``
-at most) and gets back, for each input, its position and the assertion's result. ``answers_from_output`` reads what the
-evaluator printed and gives, for each position, a ``PolicyAnswer`` or an ``EvaluatorFailure``. ``validate_answer``
-checks one answer against the output contract of a compiled assertion: exactly one result with the keys ``subject``,
-``status``, ``reason`` and ``observations``, bounded by the limits the language gives (``compiler.limits``). Nothing is
-trimmed: an answer outside the contract is a violation, and one that is too large is an overflow.
+A program asks the evaluator for the answer of one assertion over a group of inputs (cut by
+``groups.evaluation_groups``) and gets back, for each input, its position and the assertion's result.
+``answers_from_output`` reads what the evaluator printed and gives, for each position, a ``PolicyAnswer`` or an
+``EvaluatorFailure``. ``validate_answer`` checks one answer against the output contract of a compiled assertion: exactly
+one result with the keys ``subject``, ``status``, ``reason`` and ``observations``, bounded by the limits the language
+gives (``compiler.limits``). Nothing is trimmed: an answer outside the contract is a violation, and one that is too
+large is an overflow.
 
 How a process is started, and how its time out, running out of memory or crash is noticed, stays with each program;
 the failure it finds is an ``EvaluatorFailure`` for every input of the process. The same program or server then turns
@@ -42,6 +43,7 @@ __all__ = [
 
 FailureReason = Literal[
     "evaluator_crash",
+    "policy_evaluation_error",
     "evaluator_timeout",
     "evaluator_memory_limit",
     "output_overflow",

@@ -245,12 +245,12 @@ def test_models_are_immutable() -> None:
 
 
 def test_a_kind_selector_names_kinds_its_provider_lists() -> None:
-    target = {"kind": "change", "resources": [{"provider": "aws", "kinds": ["kms_key", "iam_policy"]}]}
+    target = {"kind": "change", "resources": [{"provider": "aws", "categories": ["kms_key", "iam_policy"]}]}
     TechnicalAssertion.model_validate(_document(spec__stage="pre_deploy", spec__target=target))
     for selector, location in (
-        ({"provider": "aws", "kinds": ["warp_drive"]}, "spec.target.change.resources.0"),
-        ({"provider": "acme", "kinds": ["thing"]}, "spec.target.change.resources.0"),
-        ({"provider": "aws", "kinds": ["kms_key", "kms_key"]}, "spec.target.change.resources.0"),
+        ({"provider": "aws", "categories": ["warp_drive"]}, "spec.target.change.resources.0"),
+        ({"provider": "acme", "categories": ["thing"]}, "spec.target.change.resources.0"),
+        ({"provider": "aws", "categories": ["kms_key", "kms_key"]}, "spec.target.change.resources.0"),
     ):
         document = _document(spec__stage="pre_deploy", spec__target={"kind": "change", "resources": [selector]})
         assert _error_locations(document) == [location]
@@ -264,13 +264,13 @@ def test_a_resource_target_names_exactly_one_selector() -> None:
 
 
 def test_an_assurance_target_names_no_resources() -> None:
-    target = {"kind": "assurance", "resources": [{"provider": "aws", "kinds": ["rds_instance"]}]}
+    target = {"kind": "assurance", "resources": [{"provider": "aws", "categories": ["rds_instance"]}]}
     assert _error_locations(_document(spec__stage="runtime", spec__target=target)) == ["spec.target.assurance"]
 
 
-def test_a_resource_target_names_its_tools_types_and_a_change_target_names_kinds() -> None:
-    kinds = {"kind": "resource", "resources": [{"provider": "aws", "kinds": ["rds_instance"]}]}
-    assert "spec.target.resource.resources.0.kinds" in _error_locations(_document(spec__target=kinds))
+def test_a_resource_target_names_its_tools_types_and_a_change_target_names_categories() -> None:
+    categories = {"kind": "resource", "resources": [{"provider": "aws", "categories": ["rds_instance"]}]}
+    assert "spec.target.resource.resources.0.categories" in _error_locations(_document(spec__target=categories))
     tool = {
         "kind": "change",
         "resources": [{"tool": "terraform", "provider": "aws", "resource_types": ["aws_kms_key"]}],
@@ -280,7 +280,7 @@ def test_a_resource_target_names_its_tools_types_and_a_change_target_names_kinds
 
 
 def test_a_scoped_target_has_a_change_to_scope() -> None:
-    target = {"kind": "deployment", "resources": [{"provider": "aws", "kinds": ["rds_instance"]}]}
+    target = {"kind": "deployment", "resources": [{"provider": "aws", "categories": ["rds_instance"]}]}
     TechnicalAssertion.model_validate(_document(spec__stage="post_deploy", spec__target=target))
     assert _error_locations(_document(spec__stage="post_verify", spec__target=target)) == ["spec"]
 
@@ -331,7 +331,7 @@ def test_an_image_release_assertion_targets_the_artifact_then_the_change_and_its
 
 
 def test_an_artifact_target_names_no_resources() -> None:
-    target = {"kind": "artifact", "resources": [{"provider": "aws", "kinds": ["rds_instance"]}]}
+    target = {"kind": "artifact", "resources": [{"provider": "aws", "categories": ["rds_instance"]}]}
     document = _document(spec__change_type="image_release", spec__stage="plan", spec__target=target)
     with pytest.raises(ValidationError, match="an artifact target names no resources"):
         TechnicalAssertion.model_validate(document)
@@ -345,16 +345,16 @@ def test_the_change_type_is_part_of_the_assertions_source_digest() -> None:
 
 @pytest.mark.parametrize("change_type", ["image_release", None])
 def test_only_an_infrastructure_assertion_scopes_its_target_by_resources(change_type: str | None) -> None:
-    target = {"kind": "change", "resources": [{"provider": "aws", "kinds": ["rds_instance"]}]}
+    target = {"kind": "change", "resources": [{"provider": "aws", "categories": ["rds_instance"]}]}
     document = _document(spec__change_type=change_type, spec__stage="pre_deploy", spec__target=target)
     with pytest.raises(ValidationError, match="names resources only in an assertion about an iac_change"):
         TechnicalAssertion.model_validate(document)
 
 
 def test_a_kind_selector_for_a_provider_with_no_kinds_names_the_providers_that_have_them() -> None:
-    selector = {"provider": "acme", "kinds": ["thing"]}
+    selector = {"provider": "acme", "categories": ["thing"]}
     document = _document(spec__stage="pre_deploy", spec__target={"kind": "change", "resources": [selector]})
-    with pytest.raises(ValidationError, match="resource kinds a selector can name: aws") as e:
+    with pytest.raises(ValidationError, match="resource categories a selector can name: aws") as e:
         TechnicalAssertion.model_validate(document)
     assert "acme" not in str(e.value)
 

@@ -5,16 +5,17 @@ tarball beside the record as an entry of its evidence register. A reader finds t
 names, the stage's own entry first (named ``<stage>/bundle.tar.gz``, ``SERVED_BUNDLE_REF_ID``), so it finds it in a
 record package too, which moves every file and keeps each entry's name and digest. The stage's own entry, when the
 register holds one, names the stage's tarball. Given the kept tarballs, its trust set and its signature check, it reads
-each back with ``bundle.read_back.read_signed_bundle``: the key the stage names is in the trust set, for signing
-assertion bundles, the tarball holds its manifest and modules only, the manifest's revision is the digest of its
-metadata, and the signed bytes cover exactly its files under that key. The key must not be revoked, the signature must
+each back with ``bundle.read_back``: the tarball holds its manifest and modules only, the manifest's revision is the
+digest of its metadata, the signed bytes cover exactly its files under the key id the stage names, and that key is in
+the trust set. The key must not be revoked, the signature must
 verify under it, and the content digest and the allowlist digest (``capabilities_digest``) the stage names must be the
 ones the signed manifest gives. The signed manifest must list its assertions in a form the contract can read, and
 exactly its modules, each by the digest of its module. It then checks that every event that ran over a served bundle
 names its stage's, and that each such event's assertion is a module of the tarball whose digest is the event's
 ``compiled_digest``. Every event at a stage whose bundle was read back, whatever ran it, names an assertion the signed
 manifest lists, by version, document digest and source digest, and every assertion the stage excluded is one the signed
-manifest lists, by version and document digest. That shows each listed exclusion is an assertion of the signed bundle;
+manifest lists, by version and document digest. A key the trust set does not hold is a problem, and every check that
+needs no key is still made. That shows each listed exclusion is an assertion of the signed bundle;
 whether the list is complete, and whether the activity evaluates an entry, stays the record's word, and when a run
 statement is given the list is compared with the statement's by id. A tarball the bundle reader refuses is a problem,
 never an exception.
@@ -31,18 +32,16 @@ from typing import TYPE_CHECKING, Final
 
 from iltero_schemas.bundle.build import MANIFEST, SIGNATURES, BundleError
 from iltero_schemas.bundle.read_back import (
-    KEY_NEVER_HELD,
-    PINNED_KEY_OF_ANOTHER_PURPOSE,
     REVISION_NOT_ITS_METADATA,
     SIGNATURE_DOES_NOT_COVER,
-    ReadBackBundle,
+    BundleContents,
+    read_bundle_contents,
     read_signed_bundle,
 )
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.trust import SignatureCheck, SigningKey
-from iltero_schemas.trust.operator import TrustedKey
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, ExecutionBundle
@@ -61,7 +60,6 @@ __all__ = [
     "BUNDLE_NOT_IN_THE_REGISTER",
     "EXCLUDED_NOT_IN_THE_MANIFEST",
     "KEY_NOT_IN_THE_TRUST_SET",
-    "KEY_OF_ANOTHER_PURPOSE",
     "KEY_REVOKED",
     "MANIFEST_ASSERTIONS_NOT_READABLE",
     "MANIFEST_NOT_ITS_MODULES",
@@ -75,9 +73,9 @@ __all__ = [
     "TARBALL_NOT_GIVEN",
     "TARBALL_NOT_READABLE",
     "key_id_of",
+    "revoked_key_detail",
     "served_bundle_problems",
     "served_bundle_results",
-    "stages_with_bundles_signed_by_iltero",
 ]
 
 # The name (``ref_id``) of the register entry a stage keeps the tarball of its served bundle as. Readers find the entry
@@ -92,13 +90,10 @@ TARBALL_NOT_GIVEN = (
     "is the stage's served bundle tarball, and the files given do not hold it with the digest the entry names"
 )
 KEY_NOT_IN_THE_TRUST_SET = (
-    "is the stage's served bundle tarball, and the trust set given holds no key with the id the stage names"
+    "is the stage's served bundle tarball, and no signing keys file given lists the key the stage names"
 )
 REVISION_NOT_THE_METADATA = (
     "is the stage's served bundle tarball, and the revision its manifest names is not the digest of its metadata"
-)
-KEY_OF_ANOTHER_PURPOSE = (
-    "is the stage's served bundle tarball, and the key the stage names is not for signing assertion bundles"
 )
 KEY_REVOKED = "is the stage's served bundle tarball, and the key the stage names is revoked"
 SIGNATURE_NOT_VALID = (
@@ -142,8 +137,6 @@ ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION = (
 _ENTRY_FIELDS: Final = ("id", "version", "digest", "source_digest", "compiled_digest")
 # The problem each refusal of the bundle reader gives; any other refusal gives ``TARBALL_NOT_READABLE``.
 _REFUSALS = {
-    KEY_NEVER_HELD: KEY_NOT_IN_THE_TRUST_SET,
-    PINNED_KEY_OF_ANOTHER_PURPOSE: KEY_OF_ANOTHER_PURPOSE,
     REVISION_NOT_ITS_METADATA: REVISION_NOT_THE_METADATA,
     SIGNATURE_DOES_NOT_COVER: SIGNATURE_NOT_COVERING_THE_FILES,
 }
@@ -163,9 +156,10 @@ class ManifestEntry:
 
 @dataclass(frozen=True)
 class _ReadStage:
-    """A stage's served bundle read back and verified, with the assertions its signed manifest lists, by id."""
+    """A stage's served bundle read back, with the assertions its manifest lists, by id. Its signature was verified
+    unless the reader does not hold its key, which is a problem of its own."""
 
-    read: ReadBackBundle
+    read: BundleContents
     entries: Mapping[str, ManifestEntry]
 
 
@@ -181,12 +175,24 @@ class ServedBundleResults:
     verified_stages: frozenset[str]
 
 
+def revoked_key_detail(problems: list[tuple[str, str]], *, reader_checks_hold: bool) -> str | None:
+    """A failed integrity result's detail: where the record names an assertion bundle whose key was revoked, and whether
+    another check failed too (another of ``problems``, or the reader's own checks). None when ``problems`` name no
+    revoked key."""
+    where = next((where for where, what in problems if what == KEY_REVOKED), None)
+    if where is None:
+        return None
+    named = f"The assertion bundle at {where} names a signing key that was revoked, so its signature was not checked."
+    only_keys = reader_checks_hold and all(what == KEY_REVOKED for _, what in problems)
+    return named if only_keys else f"{named} Other checks of the record failed too."
+
+
 def key_id_of(bundle: ExecutionBundle) -> str:
     """The id of the key a served bundle names: the event and stage models require it."""
     return bundle.key_id or ""
 
 
-def _signed_metadata(read: ReadBackBundle) -> dict[str, object] | None:
+def _signed_metadata(read: BundleContents) -> dict[str, object] | None:
     """The signed manifest's ``metadata.iltero``, or None when it holds none that is an object."""
     try:
         metadata = strict_json(read.files[MANIFEST], MANIFEST)["metadata"]["iltero"]
@@ -217,7 +223,7 @@ def _signed_assertions(metadata: Mapping[str, object] | None) -> dict[str, Manif
     return entries
 
 
-def _lists_exactly_its_modules(entries: Mapping[str, ManifestEntry], read: ReadBackBundle) -> bool:
+def _lists_exactly_its_modules(entries: Mapping[str, ManifestEntry], read: BundleContents) -> bool:
     """Whether ``entries`` are the modules of the tarball, one each, every entry naming its module's digest."""
     modules = {name: data for name, data in read.files.items() if name not in (MANIFEST, SIGNATURES)}
     return {f"{entry.id}.rego" for entry in entries.values()} == set(modules) and all(
@@ -234,7 +240,8 @@ def _read_back(
     verify: SignatureCheck,
 ) -> tuple[tuple[str, str] | None, _ReadStage | None]:
     """The problem of the tarball the stage kept, or the bundle read back from it, signed and verified, with the
-    assertions its signed manifest lists."""
+    assertions its signed manifest lists. Both for a tarball with no other problem whose key ``keys`` does not hold, so
+    the stage's events are still checked against it."""
     own = SERVED_BUNDLE_REF_ID.format(stage=stage)
     named = next(((i, r) for i, r in enumerate(car.evidence_refs) if r.ref_id == own), None)
     if named is not None and named[1].digest != bundle.tarball_digest:
@@ -247,14 +254,20 @@ def _read_back(
     data = bundles.get(ref.digest)
     if data is None or digest(data) != ref.digest:
         return (where, TARBALL_NOT_GIVEN), None
+    pinned = {"tarball_digest": bundle.tarball_digest, "key_id": key_id_of(bundle)}
+    key_problem: tuple[str, str] | None = None
+    read: BundleContents
     try:
-        read = read_signed_bundle(data, tarball_digest=bundle.tarball_digest, key_id=key_id_of(bundle), keys=keys)
+        if pinned["key_id"] in keys:
+            read = signed = read_signed_bundle(data, **pinned, keys=keys)
+            if not signed.key.can_verify:
+                return (where, KEY_REVOKED), None
+            if not verify(signed.key.public_key_der, signed.signed, signed.signature):
+                return (where, SIGNATURE_NOT_VALID), None
+        else:
+            read, key_problem = read_bundle_contents(data, **pinned), (where, KEY_NOT_IN_THE_TRUST_SET)
     except BundleError as error:
         return (where, _REFUSALS.get(str(error), TARBALL_NOT_READABLE)), None
-    if not read.key.can_verify:
-        return (where, KEY_REVOKED), None
-    if not verify(read.key.public_key_der, read.signed, read.signature):
-        return (where, SIGNATURE_NOT_VALID), None
     if read.content_digest != bundle.content_digest:
         return (where, ANOTHER_CONTENT_DIGEST), None
     metadata = _signed_metadata(read)
@@ -265,7 +278,7 @@ def _read_back(
         return (where, MANIFEST_ASSERTIONS_NOT_READABLE), None
     if not _lists_exactly_its_modules(listed, read):
         return (where, MANIFEST_NOT_ITS_MODULES), None
-    return None, _ReadStage(read, listed)
+    return key_problem, _ReadStage(read, listed)
 
 
 def _event_problems(where: str, event: AssuranceEvent, stage: _ReadStage) -> list[tuple[str, str]]:
@@ -343,6 +356,7 @@ def served_bundle_results(
         problem, read_back = _read_back(car, name.value, bundle, bundles, keys, verify)
         if problem is not None:
             problems.append(problem)
+            failed.add(name.value)
         if read_back is not None:
             read[name.value] = read_back
     # A runtime check's record lists no event: each check's row stands for its evaluations, which name the same
@@ -387,28 +401,3 @@ def served_bundle_problems(
 ) -> list[tuple[str, str]]:
     """The problems ``served_bundle_results`` lists."""
     return served_bundle_results(car, bundles, keys, verify).problems
-
-
-def stages_with_bundles_signed_by_iltero(
-    car: CAR, bundles: Mapping[str, bytes], keys: Mapping[str, TrustedKey], verify: SignatureCheck
-) -> frozenset[str]:
-    """The stages whose kept served bundle was signed with a key of Iltero's own: each stage that
-    ``served_bundle_results`` verifies, with the same ``bundles``, ``keys`` and ``verify``, whose bundle names a key
-    that ``keys`` lists in Iltero's trust file (``listed_in == "iltero"``) and that can still verify (it is not
-    revoked, by Iltero or by the operator).
-
-    The report's ``bundle_signature`` result names the file that lists each key in words; this function gives the stages
-    as data, for ``assertion_origin``. A stage whose tarball was not kept, or did not verify, is
-    never in the set. The one trust set ``keys`` reads the bundles and labels their keys, so the two cannot come from
-    different sets.
-    """
-    verified = served_bundle_results(car, bundles, keys, verify).verified_stages
-    signed: set[str] = set()
-    for stage, record in car.stages.items():
-        bundle = record.execution.bundle
-        if bundle is None or bundle.kind != "server" or stage.value not in verified:
-            continue
-        key = keys.get(key_id_of(bundle))
-        if key is not None and key.listed_in == "iltero" and key.can_verify:
-            signed.add(stage.value)
-    return frozenset(signed)

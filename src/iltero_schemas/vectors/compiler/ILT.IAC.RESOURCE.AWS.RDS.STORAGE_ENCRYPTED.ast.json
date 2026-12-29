@@ -1,14 +1,55 @@
 {
-  "assert": null,
-  "ast_version": 1,
-  "change_type": "iac_change",
-  "evidence": {
-    "stages": [
-      "plan",
-      "runtime"
+  "assert": {
+    "all": [
+      {
+        "predicate": {
+          "literal": true,
+          "op": "equal",
+          "path": "resource.after.storage_encrypted"
+        }
+      },
+      {
+        "any": [
+          {
+            "all": [
+              {
+                "predicate": {
+                  "literal": null,
+                  "op": "equal",
+                  "path": "resource.after.replicate_source_db"
+                }
+              },
+              {
+                "not": {
+                  "exists": {
+                    "in": "resource.after.restore_to_point_in_time",
+                    "where": {
+                      "predicate": {
+                        "literal": null,
+                        "op": "not_equal",
+                        "path": "item"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "predicate": {
+              "literal": null,
+              "op": "not_equal",
+              "path": "resource.after.resource_id"
+            }
+          }
+        ]
+      }
     ]
   },
+  "ast_version": 1,
+  "change_type": "iac_change",
   "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+  "stage": "plan",
   "target": {
     "kind": "resource",
     "resources": [

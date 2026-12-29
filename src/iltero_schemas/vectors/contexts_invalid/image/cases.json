@@ -1423,7 +1423,7 @@
           "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
           "run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
           "scanned_at": "2026-11-26T00:18:00Z",
-          "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+          "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
           "verified_source": {
             "ci_instance": "github.com",
             "ci_provider": "github_actions",
@@ -1474,9 +1474,9 @@
                   },
                   "reasons": [],
                   "report": {
-                    "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                    "digest": "sha256:fde9adef6160f35403ad1120e1637326404ccf8e28f2624c7fd4aa31abbe0f99",
                     "media_type": "application/json",
-                    "size_bytes": 9178
+                    "size_bytes": 9254
                   },
                   "run_details": {
                     "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
@@ -1516,7 +1516,7 @@
                     "size_bytes": 493
                   },
                   "run_details": {
-                    "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                    "configuration_digest": "sha256:31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
                     "outbound_network": "not_blocked",
                     "python_version": null,
                     "ran_by": "iltero_cli",
@@ -1636,7 +1636,7 @@
           "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
           "run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
           "scanned_at": "2026-11-26T00:18:00Z",
-          "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+          "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
           "verified_source": {
             "ci_instance": "github.com",
             "ci_provider": "github_actions",
@@ -1687,9 +1687,9 @@
                   },
                   "reasons": [],
                   "report": {
-                    "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                    "digest": "sha256:fde9adef6160f35403ad1120e1637326404ccf8e28f2624c7fd4aa31abbe0f99",
                     "media_type": "application/json",
-                    "size_bytes": 9178
+                    "size_bytes": 9254
                   },
                   "run_details": {
                     "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
@@ -1729,7 +1729,7 @@
                     "size_bytes": 493
                   },
                   "run_details": {
-                    "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                    "configuration_digest": "sha256:31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
                     "outbound_network": "not_blocked",
                     "python_version": null,
                     "ran_by": "iltero_cli",
@@ -1864,7 +1864,7 @@
           "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
           "run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
           "scanned_at": "2026-11-26T00:18:00Z",
-          "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+          "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
           "verified_source": {
             "ci_instance": "github.com",
             "ci_provider": "github_actions",
@@ -1915,9 +1915,9 @@
                   },
                   "reasons": [],
                   "report": {
-                    "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                    "digest": "sha256:fde9adef6160f35403ad1120e1637326404ccf8e28f2624c7fd4aa31abbe0f99",
                     "media_type": "application/json",
-                    "size_bytes": 9178
+                    "size_bytes": 9254
                   },
                   "run_details": {
                     "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
@@ -1957,7 +1957,7 @@
                     "size_bytes": 493
                   },
                   "run_details": {
-                    "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                    "configuration_digest": "sha256:31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
                     "outbound_network": "not_blocked",
                     "python_version": null,
                     "ran_by": "iltero_cli",
@@ -2077,7 +2077,7 @@
           "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
           "run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
           "scanned_at": "2026-11-26T00:18:00Z",
-          "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+          "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
           "verified_source": {
             "ci_instance": "github.com",
             "ci_provider": "github_actions",
@@ -2128,9 +2128,9 @@
                   },
                   "reasons": [],
                   "report": {
-                    "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                    "digest": "sha256:fde9adef6160f35403ad1120e1637326404ccf8e28f2624c7fd4aa31abbe0f99",
                     "media_type": "application/json",
-                    "size_bytes": 9178
+                    "size_bytes": 9254
                   },
                   "run_details": {
                     "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
@@ -2170,7 +2170,7 @@
                     "size_bytes": 493
                   },
                   "run_details": {
-                    "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                    "configuration_digest": "sha256:31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
                     "outbound_network": "not_blocked",
                     "python_version": null,
                     "ran_by": "iltero_cli",
@@ -2245,7 +2245,7 @@
           "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
           "run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
           "scanned_at": "2026-11-26T00:18:00Z",
-          "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+          "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
           "verified_source": {
             "ci_instance": "github.com",
             "ci_provider": "github_actions",
@@ -2296,9 +2296,9 @@
                   },
                   "reasons": [],
                   "report": {
-                    "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                    "digest": "sha256:fde9adef6160f35403ad1120e1637326404ccf8e28f2624c7fd4aa31abbe0f99",
                     "media_type": "application/json",
-                    "size_bytes": 9178
+                    "size_bytes": 9254
                   },
                   "run_details": {
                     "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
@@ -2338,7 +2338,7 @@
                     "size_bytes": 493
                   },
                   "run_details": {
-                    "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                    "configuration_digest": "sha256:31719cf44c4e898972cd15b824a07fdc7a3e8d4d61e3bb94a3e8dd159b1988ac",
                     "outbound_network": "not_blocked",
                     "python_version": null,
                     "ran_by": "iltero_cli",

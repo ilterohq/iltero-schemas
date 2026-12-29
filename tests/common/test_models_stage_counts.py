@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.coverage import Coverage, stage_outcome
-from iltero_schemas.models.common.evidence_status import EVALUATOR_ERROR_REASON
+from iltero_schemas.models.common.evidence_status import EVALUATOR_ERROR_REASON, OWN_CONDITION_REASON
 from iltero_schemas.models.common.scanners import ScannerRequirements
 from iltero_schemas.models.common.stage_counts import evaluator_status_counts
 from iltero_schemas.models.common.verdicts import evaluator_did_not_decide_counts, evaluator_did_not_decide_gaps
@@ -89,6 +89,36 @@ def test_an_evaluator_error_outweighed_by_another_verdict_gives_the_stage_eviden
     assert outweighed.verdict == listed_only.verdict
 
 
+@pytest.mark.parametrize("engine", ["opa", "none"])
+@pytest.mark.parametrize("count", [1, 2])
+def test_an_own_condition_that_was_not_evaluated_gives_the_evidence_gaps_and_keeps_the_verdict(
+    engine: str, count: int
+) -> None:
+    reason = "timeout" if engine == "opa" else "evaluator_unavailable"
+    listed_only = stage_outcome(_coverage([{**GAP, "count": 2}]))
+    outcome = stage_outcome(_coverage([{**GAP, "engine": engine, "reason": reason, "count": count}]))
+    (gap,) = outcome.evidence_status.reasons
+    assert gap.reason == OWN_CONDITION_REASON
+    assert gap.detail == (
+        "1 check's own condition was not evaluated, so its result comes only from a scanner"
+        if count == 1
+        else "2 checks' own conditions were not evaluated, so their results come only from scanners"
+    )
+    assert outcome.verdict == listed_only.verdict
+
+
+@pytest.mark.parametrize(
+    "gap",
+    [
+        {"engine": "trivy", "reason": "scanner_not_run"},
+        {"engine": "checkov", "reason": "scanner_version_not_allowed"},
+        {"engine": "none", "reason": "no_scanner_report"},
+    ],
+)
+def test_a_scanner_that_did_not_decide_beside_another_result_gives_no_reason(gap: dict[str, str]) -> None:
+    assert stage_outcome(_coverage([{**GAP, **gap, "count": 1}])).evidence_status.reasons == []
+
+
 def test_a_stage_that_miscounts_an_evaluator_that_did_not_decide_does_not_hold() -> None:
     record = copy.deepcopy(SCANNED)
     for gap in record["stages"]["plan"]["coverage"]["gaps"]:
@@ -129,7 +159,7 @@ def test_each_evaluator_is_counted_by_its_own_statuses_before_they_combine() -> 
     counts = evaluator_status_counts(events)
     assert counts == {
         "checkov": {**ALL_ZERO, "pass": 2, "fail": 1},
-        "opa": {**ALL_ZERO, "pass": 1, "fail": 2, "unknown": 1},
+        "opa": {**ALL_ZERO, "pass": 2, "fail": 2, "unknown": 1},
         "trivy": {**ALL_ZERO, "not_evaluated": 2},
     }
     assert sum(sum(statuses.values()) for statuses in counts.values()) == len(events)
@@ -157,3 +187,32 @@ def test_a_stage_whose_evaluator_status_counts_are_not_what_its_events_give_does
     record["coverage"]["evaluator_status_counts"]["checkov"] = moved
     with pytest.raises(ValidationError, match="does not count, for each evaluator, the statuses of the evaluations"):
         CAR.model_validate(record)
+
+
+NOT_PUBLIC = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
+
+
+@pytest.mark.parametrize(
+    ("scanner", "required", "counted"),
+    [
+        (("pass", None), NONE, True),
+        (("fail", None), NONE, True),
+        (("unknown", "scanner_report_incomplete"), NONE, True),
+        (("not_evaluated", "scanner_version_not_allowed"), NONE, False),
+        # The required scanner gave only a gap, so nothing decided the check and its verdict says so itself.
+        (("not_evaluated", "scanner_version_not_allowed"), (frozenset({"checkov"}),), False),
+    ],
+)
+def test_an_own_condition_not_evaluated_is_counted_beside_whatever_a_scanner_decided(
+    scanner: tuple[str, str | None], required: ScannerRequirements, counted: bool
+) -> None:
+    record = copy.deepcopy(SCANNED)
+    for event in record["events"]:
+        engine = (event["provenance"]["evaluator"] or {}).get("engine")
+        if event["assertion"]["id"] == NOT_PUBLIC and engine == "opa":
+            event["evaluation"].update(status="not_evaluated", status_reason="timeout")
+        elif event["assertion"]["id"] == NOT_PUBLIC and engine == "checkov":
+            event["evaluation"].update(status=scanner[0], status_reason=scanner[1])
+    events = CAR.model_validate(record, context={"skip_integrity_checks": True}).listed_events
+    counts = evaluator_did_not_decide_counts(events, scanner_requirements=required)
+    assert (("opa", "timeout") in counts) is counted

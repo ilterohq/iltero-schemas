@@ -24,11 +24,8 @@ from iltero_schemas.models.common.audit_package import AuditPackageStatement
 from iltero_schemas.signing.envelope import dsse_signing_input
 from iltero_schemas.statement import read_envelope as read_run_statement_envelope
 from iltero_schemas.statement import read_run_statement
-from iltero_schemas.vectors.vector_run_statements import (
-    AUDIT_PACKAGE_KEY_ID,
-    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
-    run_statement_vector_keys,
-)
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID, SUCCESSOR_KEY_ID
 from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, vector_trust_sets
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
@@ -74,19 +71,18 @@ def test_each_statement_lists_every_file_of_the_package_with_its_digest_and_size
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_each_statement_is_signed_with_a_key_of_the_audit_package_purpose(name: str) -> None:
+def test_each_statement_is_signed_with_a_listed_key(name: str) -> None:
     envelope = read_envelope((FOLDER / "statements" / f"{name}.json").read_bytes())
     key = KEYS[envelope.key_id]
-    assert key.purpose == "audit_package"
     assert verify_es256(key.public_key_der, dsse_signing_input(envelope.payload), envelope.signature)
 
 
 def test_each_statement_is_signed_by_the_key_that_the_sample_names_for_it() -> None:
     signed_by = {name: read_envelope((FOLDER / "statements" / f"{name}.json").read_bytes()).key_id for name in NAMES}
     assert signed_by == {
-        "valid": AUDIT_PACKAGE_KEY_ID,
-        "reissued_signing_key_revoked": SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
-        "reissued_rebuilt": AUDIT_PACKAGE_KEY_ID,
+        "valid": SERVER_KEY_ID,
+        "reissued_signing_key_revoked": SUCCESSOR_KEY_ID,
+        "reissued_rebuilt": SERVER_KEY_ID,
     }
 
 
@@ -96,7 +92,7 @@ def test_each_reissue_replaces_the_first_statement_by_its_digest_and_key_with_it
     for name, reason in (("reissued_signing_key_revoked", "signing_key_revoked"), ("reissued_rebuilt", "rebuilt")):
         replaces = _statement(name).predicate.replaces
         assert replaces is not None
-        assert (replaces.digest, replaces.key_id, replaces.reason) == (digest(first), AUDIT_PACKAGE_KEY_ID, reason)
+        assert (replaces.digest, replaces.key_id, replaces.reason) == (digest(first), SERVER_KEY_ID, reason)
 
 
 def test_a_reissue_is_issued_after_the_statement_it_replaces_and_in_the_same_period() -> None:
@@ -149,7 +145,7 @@ def test_the_sample_holds_the_record_but_not_the_files_it_cites() -> None:
 
 def test_the_trust_set_that_revokes_the_first_key_holds_the_successor_active() -> None:
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["audit_package_key_revoked"]
-    revoked, successor = keys[AUDIT_PACKAGE_KEY_ID], keys[SUCCESSOR_AUDIT_PACKAGE_KEY_ID]
+    revoked, successor = keys[SERVER_KEY_ID], keys[SUCCESSOR_KEY_ID]
     reissued = _statement("reissued_signing_key_revoked").predicate
     assert revoked.status == "revoked" and successor.status == "active"
     assert revoked.revoked_at is not None
@@ -158,7 +154,7 @@ def test_the_trust_set_that_revokes_the_first_key_holds_the_successor_active() -
 
 
 def test_the_first_key_is_active_in_the_trust_set_the_other_statements_verify_under() -> None:
-    assert vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"][AUDIT_PACKAGE_KEY_ID].status == "active"
+    assert vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"][SERVER_KEY_ID].status == "active"
 
 
 @pytest.mark.parametrize(

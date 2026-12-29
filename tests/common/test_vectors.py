@@ -64,6 +64,7 @@ from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, report_source,
 from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
 from tests.conftest import (
     CHANGE_TYPES,
+    EVALUATION_CASE_FILES,
     SPLIT_CASE_FOLDERS,
     VECTORS,
     documents,
@@ -89,7 +90,11 @@ GIVEN_FILE_DIGEST_CASES = json.loads(
 )
 ASSERTION_SET_CASES = json.loads((VECTORS / "canonical" / "assertion_set_cases.json").read_text(encoding="utf-8"))
 CHANGE_DIGEST_CASES = json.loads((VECTORS / "canonical" / "change_digest_cases.json").read_text(encoding="utf-8"))
-EVALUATION_CASES = json.loads((VECTORS / "evaluation" / "cases.json").read_text(encoding="utf-8"))
+EVALUATION_CASES = [
+    case
+    for name in EVALUATION_CASE_FILES
+    for case in json.loads((VECTORS / "evaluation" / name).read_text(encoding="utf-8"))
+]
 SERVER_HELD_PARTS_UNKNOWN = json.loads(
     (VECTORS / "evaluation" / "server_held_parts_unknown.json").read_text(encoding="utf-8")
 )
@@ -343,7 +348,12 @@ def test_a_report_vector_names_its_record_by_id_and_digest(report: str, source: 
 
 @pytest.mark.parametrize(("report", "source"), REPORT_VECTORS.items(), ids=list(REPORT_VECTORS))
 def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: str, source: dict[str, Any]) -> None:
-    result = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))["properties"]["evaluator_binary"]
+    written = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))
+    result = written["properties"]["evaluator_binary"]
+    if written["trust_level"]["reason"] == "integrity_failed":
+        # Nothing a record says of itself is taken once its integrity check failed.
+        assert (result["state"], result["reason"]) == ("could_not_decide", "integrity_failed")
+        return
     if source.get("without_evaluation_files") or source.get("without_resolution_files"):
         # A record whose files are not given decides no property.
         assert (result["state"], result["reason"]) == ("could_not_decide", "runtime_files_not_given")
@@ -433,8 +443,11 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "served_exceptions_invalid",
         "served_exceptions_kept",
         "kept_assertion_applicability",
+        "scanner_results_not_required",
+        "values_only_a_server_supplies",
         "kept_attestations",
         "kept_build_metadata",
+        "evaluation_input_redaction",
         "evaluation_inputs",
         "unit_records",
         "kept_bundles",
@@ -448,6 +461,9 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "records_valid",
         "redaction",
         "redaction_problems",
+        "plan_stage_recounts",
+        "arguments_left_out",
+        "arguments_that_refer_to_a_resource",
         "replan_recounts",
         "reports_expected",
         "reports_invalid",

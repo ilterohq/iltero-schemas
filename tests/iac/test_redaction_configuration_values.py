@@ -131,7 +131,7 @@ def test_a_value_the_tool_declared_sensitive_keeps_its_own_reason_and_is_marked_
         },
         variables={"launch_code": {"value": LONG_VALUE}},
     )
-    marks, _anchors, _names = plan_reading(plan)
+    marks, _anchors, _names, _settings = plan_reading(plan)
     places = [
         ("configuration", "root_module", "variables", "launch_code", "default"),
         ("variables", "launch_code", "value"),
@@ -194,7 +194,7 @@ def test_a_fixed_value_is_not_declared_sensitive_so_the_same_text_elsewhere_stay
 def test_a_fixed_value_gives_one_mark_whatever_it_holds() -> None:
     held = {"constant_value": {"constant_value": 1}, "list": [{"constant_value": 2}]}
     plan = _plan({"root_module": {"resources": [{"address": "a.b", "expressions": {"x": {"constant_value": held}}}]}})
-    marks, _anchors, _names = plan_reading(plan)
+    marks, _anchors, _names, _settings = plan_reading(plan)
     place = ("configuration", "root_module", "resources", 0, "expressions", "x", "constant_value")
     assert [mark.path for mark in marks] == [place]
 
@@ -236,7 +236,7 @@ def test_a_value_left_in_each_place_a_plan_repeats_how_it_was_written_is_found_a
     }
     assert case["count"] == len(case["problems"])
     kept = _kept(case["document"])
-    marks, anchors, _names = plan_reading(kept)
+    marks, anchors, _names, _settings = plan_reading(kept)
     assert redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=()).count == 0
 
 
@@ -253,7 +253,7 @@ def test_a_hidden_fixed_value_under_a_key_that_names_a_credential_leaves_nothing
     kept = _kept(plan)
     place = ("configuration", "root_module", "resources", 0, "expressions", "manage_master_user_password")
     assert _reason(kept, (*place, "constant_value")) == "configuration_value"
-    marks, anchors, _names = plan_reading(kept)
+    marks, anchors, _names, _settings = plan_reading(kept)
     assert redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=()).count == 0
 
 

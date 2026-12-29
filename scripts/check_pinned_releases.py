@@ -1,14 +1,20 @@
-"""Compare each pinned tool with the newest release its maker published, and write a Markdown table of the result.
+"""Compare each pinned tool with the newest release its maker published, and write a Markdown table of the result. Or
+check that the OPA pin gives the time GitHub says its release was published.
 
 Usage: python scripts/check_pinned_releases.py --report PATH
+       python scripts/check_pinned_releases.py --opa-published-at
 
 The pins are read from ``opa/PIN.json`` (OPA) and ``scanners/common/PIN.json`` (Grype, Trivy and Checkov); no version is
 written here. Grype's, Trivy's and OPA's newest release is the one their GitHub repository marks as the latest (the
 environment variable ``GITHUB_TOKEN`` is required for those calls and is sent to ``api.github.com`` only). Checkov's is
 the highest plain version on PyPI that is not withdrawn.
 
-Exit codes: 0 when every pin is the newest release; 3 when a newer release exists or the newest release is older than
-the pin (the report is written either way); 1 on an error, such as an answer this script refuses; 2 on a usage error.
+The waiting period before a release may be pinned counts from ``published_at`` in the pin, so ``--opa-published-at``
+compares it with the time GitHub gives for the release the pin names. It writes no report.
+
+Exit codes: 0 when every pin is the newest release, or the time is GitHub's; 3 when a newer release exists or the
+newest release is older than the pin (the report is written either way); 1 on an error, such as an answer this script
+refuses or a time that is not GitHub's; 2 on a usage error.
 """
 
 from __future__ import annotations
@@ -69,8 +75,8 @@ class PinnedTool:
 
 
 @dataclass(frozen=True)
-class NewestRelease:
-    """The newest release of a tool, as checked: its version and when it was published."""
+class PublishedRelease:
+    """A release of a tool, as checked: its version and when it was published."""
 
     version: str
     published_at: datetime
@@ -81,7 +87,7 @@ class Comparison:
     """One pinned tool beside the newest release its maker published."""
 
     tool: PinnedTool
-    newest: NewestRelease
+    newest: PublishedRelease
     waiting_period_passed: bool
 
     @property
@@ -165,19 +171,41 @@ def fetch_json(url: str, token: str, *, open_url: OpenUrl, limit: int) -> dict[s
     return document
 
 
-def github_newest(repository: str, token: str, *, open_url: OpenUrl) -> NewestRelease:
+def github_newest(repository: str, token: str, *, open_url: OpenUrl) -> PublishedRelease:
     """The release ``repository`` marks as its latest."""
+    return github_release(repository, "latest", token, open_url=open_url)
+
+
+def github_release(repository: str, which: str, token: str, *, open_url: OpenUrl) -> PublishedRelease:
+    """The release of ``repository`` at ``which``: ``latest``, or ``tags/`` and the tag of one release."""
     if _REPOSITORY.fullmatch(repository) is None:
         raise ReleaseCheckError("a GitHub repository name is not of the form owner/name")
-    url = f"https://{GITHUB_API_HOST}/repos/{repository}/releases/latest"
+    url = f"https://{GITHUB_API_HOST}/repos/{repository}/releases/{which}"
     answer = fetch_json(url, token, open_url=open_url, limit=MAX_RELEASE_ANSWER_BYTES)
-    return NewestRelease(
+    return PublishedRelease(
         version=checked_version(answer.get("tag_name"), f"{repository}: tag_name"),
         published_at=checked_time(answer.get("published_at"), _GITHUB_TIME, f"{repository}: published_at"),
     )
 
 
-def pypi_newest(package: str, token: str, *, open_url: OpenUrl) -> NewestRelease:
+def check_opa_published_at(opa_pin: Mapping[str, Any], token: str, *, open_url: OpenUrl) -> None:
+    """Raise ``ReleaseCheckError`` unless ``published_at`` in the OPA pin is the time GitHub gives for the release the
+    pin names."""
+    version = checked_version(_entry(opa_pin, "version", "the OPA pin"), "opa pin")
+    if _entry(opa_pin, "release_tag", "the OPA pin") != f"v{version}":
+        raise ReleaseCheckError("the OPA pin's release_tag is not the letter v followed by its version")
+    pinned = checked_time(_entry(opa_pin, "published_at", "the OPA pin"), _GITHUB_TIME, "the OPA pin: published_at")
+    release = github_release(OPA_REPOSITORY, f"tags/v{version}", token, open_url=open_url)
+    if release.version != version:
+        raise ReleaseCheckError(f"GitHub answered with OPA {release.version}, not the pinned {version}")
+    if release.published_at != pinned:
+        raise ReleaseCheckError(
+            f"the OPA pin says OPA {version} was published at {pinned:%Y-%m-%dT%H:%M:%SZ}, but GitHub says "
+            f"{release.published_at:%Y-%m-%dT%H:%M:%SZ}"
+        )
+
+
+def pypi_newest(package: str, token: str, *, open_url: OpenUrl) -> PublishedRelease:
     """The highest plain version of ``package`` on PyPI that is not withdrawn, published when its first file was."""
     answer = fetch_json(
         f"https://{PYPI_HOST}/pypi/{package}/json", token, open_url=open_url, limit=MAX_RELEASE_ANSWER_BYTES
@@ -199,7 +227,7 @@ def pypi_newest(package: str, token: str, *, open_url: OpenUrl) -> NewestRelease
         checked_time(file.get("upload_time_iso_8601"), _PYPI_TIME, f"{package} {best[1]}: upload time")
         for file in best[2]
     )
-    return NewestRelease(version=best[1], published_at=published)
+    return PublishedRelease(version=best[1], published_at=published)
 
 
 def _entry(pin: Mapping[str, Any], key: str, where: str) -> Any:
@@ -274,13 +302,22 @@ def _read_pin(path: Path) -> Any:
 
 
 def main(argv: Sequence[str], *, open_url: OpenUrl, now: datetime) -> int:
-    parser = argparse.ArgumentParser(description="Compare each pinned tool with its newest release.")
-    parser.add_argument("--report", required=True, type=Path, help="where to write the Markdown table")
+    parser = argparse.ArgumentParser(
+        description="Compare each pinned tool with its newest release, or check the publication time in the OPA pin."
+    )
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--report", type=Path, help="where to write the Markdown table")
+    action.add_argument(
+        "--opa-published-at", action="store_true", help="check the OPA pin's publication time against GitHub"
+    )
     arguments = parser.parse_args(argv[1:])
     token = os.environ.get("GITHUB_TOKEN", "")
     try:
         if not token or not token.isprintable() or token != token.strip():
             raise ReleaseCheckError("GITHUB_TOKEN is not set to a token")
+        if arguments.opa_published_at:
+            check_opa_published_at(_read_pin(OPA_PIN_FILE), token, open_url=open_url)
+            return 0
         tools = pinned_tools(_read_pin(OPA_PIN_FILE), _read_pin(SCANNER_PIN_FILE))
         comparisons = compare(tools, token, now, open_url=open_url)
     except ReleaseCheckError as error:

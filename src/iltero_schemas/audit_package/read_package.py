@@ -13,7 +13,6 @@ are for the signed kind only and take the verified statement, and the comparison
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from iltero_schemas.audit_package.unsigned import ReadUnsignedAuditPackageStatement
 from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
@@ -34,7 +33,7 @@ class ReadAuditPackage:
     ``TypeError``. No file of the archive is checked here: each file's digest and size are checked against the
     statement separately."""
 
-    source: VerifiedAuditPackageStatement[Any] | ReadUnsignedAuditPackageStatement
+    source: VerifiedAuditPackageStatement | ReadUnsignedAuditPackageStatement
 
     def __post_init__(self) -> None:
         source = self.source
@@ -68,7 +67,7 @@ class ReadAuditPackage:
         return self.source.digest
 
     @property
-    def verified(self) -> VerifiedAuditPackageStatement[Any]:
+    def verified(self) -> VerifiedAuditPackageStatement:
         """The verified signed statement; raises ``RuntimeError`` for an unsigned package, which has none."""
         if not isinstance(self.source, VerifiedAuditPackageStatement):
             raise RuntimeError("an unsigned audit package has no verified statement")

@@ -545,8 +545,10 @@ def test_scanner_check_mappings_that_name_no_check_of_the_reports_scanner_for_th
     assert scanners is not None
     served = ScannerCheckMapping.model_validate(next(iter(files.scanner_check_mappings.values())))
     edited = served.model_dump(mode="json", by_alias=True)
-    for entry in edited["spec"]["assertion_mappings"]:
+    entries = edited["spec"]["assertion_mappings"]
+    for entry in entries:
         entry["scanner_checks"] = [checks for checks in entry["scanner_checks"] if checks["tool"] != "prowler"]
+    edited["spec"]["assertion_mappings"] = [entry for entry in entries if entry["scanner_checks"]]
     without = ScannerCheckMapping.model_validate(edited)
     monkeypatch.setattr(runtime_scanner_problems_module, "kept_mappings", lambda *_: [without])
     assert runtime_scanner_problems(car, car.change, files) == [
@@ -555,9 +557,9 @@ def test_scanner_check_mappings_that_name_no_check_of_the_reports_scanner_for_th
 
 
 def _assertion_document(stages: list[str]) -> dict[str, Any]:
-    """The starter that RDS storage encryption is on, changed to be evaluated at ``stages`` alone."""
+    """The starter that a deployed RDS instance has storage encryption on, evaluated at ``stages`` alone."""
     document = load_document(
-        SHIPPED_DOCUMENTS["ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"].read_text(encoding="utf-8")
+        SHIPPED_DOCUMENTS["ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED"].read_text(encoding="utf-8")
     )
     document["spec"]["evidence"]["stages"] = stages
     return document
@@ -590,9 +592,10 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
 def test_an_assertion_a_mapping_maps_at_plan_that_is_not_evaluated_at_plan_is_listed() -> None:
     document = _record("iac/local_run_scanned")
     car = CAR.model_validate(document)
-    runtime_only = _assertion_document(["runtime"])
-    named = digest_of(runtime_only)
     event = next(each for each in car.events_if_listed if each.assertion.id.endswith("RDS.STORAGE_ENCRYPTED"))
+    runtime_only = _assertion_document(["runtime"])
+    runtime_only["metadata"]["id"] = event.assertion.id
+    named = digest_of(runtime_only)
     event = event.model_copy(update={"assertion": event.assertion.model_copy(update={"digest": named})})
     kept = reader_kept_files(document, dict(kept_files_of("iac/local_run_scanned")))
     files = dataclasses.replace(kept, assertions={named: runtime_only})

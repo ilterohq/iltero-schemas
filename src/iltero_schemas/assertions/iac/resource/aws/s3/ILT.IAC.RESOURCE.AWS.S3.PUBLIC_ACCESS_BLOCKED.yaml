@@ -5,9 +5,14 @@ metadata:
   version: "1.0.0"
   title: An S3 bucket has its own public access block with all four settings turned on
   description: >-
-    An S3 bucket the change defines passes this assertion when an aws_s3_bucket_public_access_block for it sets
-    block_public_acls, ignore_public_acls, block_public_policy and restrict_public_buckets to true. A scanner check
-    mapped to it can also fail it. It does not show the account-level public access block.
+    An S3 bucket the change defines passes this assertion when an aws_s3_bucket_public_access_block whose bucket
+    argument names it sets block_public_acls, ignore_public_acls, block_public_policy and restrict_public_buckets to
+    true, and no other such block for it leaves one of them off. A scanner check mapped to it can also fail it. The
+    check is unknown when the change removes a block of the bucket, or when the plan does not show which bucket a
+    block that could change the result is for. A block and a bucket paired only by a shared key or index can pass or
+    fail; the record says how many. Until the plan shows the name in the bucket argument, an expression that mentions
+    one bucket is read as naming it. This check does not show a block tied to no bucket, or the account-level public
+    access block.
   remediation: Add an aws_s3_bucket_public_access_block for the bucket that sets all four settings to true.
 spec:
   change_type: iac_change
@@ -19,19 +24,55 @@ spec:
         provider: aws
         resource_types: [aws_s3_bucket]
   assert:
-    exists:
-      in: resource.related
-      where:
-        all:
-          - path: item.relation
-            equal: configures
-          - path: item.type
-            equal: aws_s3_bucket_public_access_block
-          - path: item.resource.after.block_public_acls
-            equal: true
-          - path: item.resource.after.ignore_public_acls
-            equal: true
-          - path: item.resource.after.block_public_policy
-            equal: true
-          - path: item.resource.after.restrict_public_buckets
-            equal: true
+    all:
+      - exists:
+          in: resource.related
+          where:
+            all:
+              - path: item.relation
+                equal: configures
+              - path: item.type
+                equal: aws_s3_bucket_public_access_block
+              - path: item.via
+                contains: bucket
+              # Unknown when the plan does not show which bucket the block is for.
+              - path: item.tool_data.match
+                in: [instance, inferred_instance]
+              - path: item.resource.after.block_public_acls
+                equal: true
+              - path: item.resource.after.ignore_public_acls
+                equal: true
+              - path: item.resource.after.block_public_policy
+                equal: true
+              - path: item.resource.after.restrict_public_buckets
+                equal: true
+      # No other block for the bucket leaves one off: a bucket keeps only one, so it could replace the one above.
+      - not:
+          exists:
+            in: resource.related
+            where:
+              all:
+                - path: item.relation
+                  equal: configures
+                - path: item.type
+                  equal: aws_s3_bucket_public_access_block
+                # A block that only depends on the bucket counts too, unless its bucket argument is known to name another
+                # one.
+                - any:
+                    - path: item.via
+                      contains: bucket
+                    - path: item.resource.after.bucket
+                      equal:
+                        path: resource.after.bucket
+                - path: item.tool_data.match
+                  in: [instance, inferred_instance]
+                - not:
+                    all:
+                      - path: item.resource.after.block_public_acls
+                        equal: true
+                      - path: item.resource.after.ignore_public_acls
+                        equal: true
+                      - path: item.resource.after.block_public_policy
+                        equal: true
+                      - path: item.resource.after.restrict_public_buckets
+                        equal: true

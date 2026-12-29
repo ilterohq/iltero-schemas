@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from iltero_schemas.audit_package import RunProblem
-from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS
+from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS, AssignedTrustLevel
 from tests.common.population_inputs import inputs
 
 CHECKED = "a_deployed_run"
@@ -37,6 +37,14 @@ def test_a_record_states_its_claims_only_when_it_was_checked_and_had_no_problem(
     assert unread.claims is None and unread.has_a_problem is None
 
 
+def test_a_record_whose_bundle_key_is_not_held_has_a_problem_and_states_no_claims() -> None:
+    (checked,) = inputs(CHECKED).runs[0].records
+    assert checked.report is not None
+    level = AssignedTrustLevel(level="self_attested", reason="signing_key_not_held")
+    record = replace(checked, report=checked.report.model_copy(update={"trust_level": level}))
+    assert record.has_a_problem == "signing_key_not_held" and record.claims is None
+
+
 def test_the_reasons_of_a_record_that_has_a_problem_are_the_verifiers_reasons_with_a_problem() -> None:
     assert WITH_A_PROBLEM_REASONS == {
         "run_statement_does_not_hold",
@@ -45,6 +53,7 @@ def test_the_reasons_of_a_record_that_has_a_problem_are_the_verifiers_reasons_wi
         "integrity_failed",
         "records_of_the_unit_disagree",
         "other_record_wrong_file",
+        "run_statement_key_not_held",
     }
 
 

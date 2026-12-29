@@ -14,7 +14,8 @@ metadata:
     clusters or their instances.
   remediation: >-
     Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
-    instance class other than db.t3.micro or db.t3.small.
+    instance class other than db.t3.micro or db.t3.small. Do not change storage_encrypted on an existing instance:
+    Terraform would delete the database and create an empty one.
 spec:
   change_type: iac_change
   stage: plan

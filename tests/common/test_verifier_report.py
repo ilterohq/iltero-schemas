@@ -1,5 +1,5 @@
 """The verification report the verifier writes: the trust level and its reason, the trust root, what reading the run
-statement found, the stages' trust data, and how a run statement upgrades or fails each property."""
+statement found, the stages' signing keys files, and how a run statement upgrades or fails each property."""
 
 from __future__ import annotations
 
@@ -13,29 +13,29 @@ import pytest
 from iltero_schemas.canonical import digest
 from iltero_schemas.change_types.common.kept_file_problems import KeptFileFindings, kept_file_problems
 from iltero_schemas.display.words import DISPLAY_WORDS, result_sentence
-from iltero_schemas.models.common.base import API_VERSION
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.events_file import events_file_bytes
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY, RUN_STAGES
+from iltero_schemas.models.common.kept_bundles import (
+    ANOTHER_MANIFEST_ENTRY,
+    KEY_NOT_IN_THE_TRUST_SET,
+    KEY_REVOKED,
+    SIGNATURE_NOT_COVERING_THE_FILES,
+    revoked_key_detail,
+)
 from iltero_schemas.models.common.numbered_files import ABSENT, FileNotGiven
+from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS
 from iltero_schemas.models.common.run_statement import RunClosePredicate
 from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.common.verification import RESULT_DETAIL_MAX_LENGTH, RUN_STATEMENT, VerificationReport
-from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
+from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER, PROPERTY_RESULTS
 from iltero_schemas.models.iac.runtime_evaluation_files import EVALUATIONS_PER_FILE
 from iltero_schemas.statement import RecordComparison, RunStatementError, StatementDifference, run_statement_payload
 from iltero_schemas.statement.reasons import (
     ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER,
     REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
 )
-from iltero_schemas.trust import OPERATOR_TRUST_FILE_KIND, parse_operator_signing_keys, read_trust_file
-from iltero_schemas.trust.keys import KEY_ID_PATTERN, MAX_SERVER_NAME_LENGTH, KeyNotHeldError
-from iltero_schemas.trust.operator import (
-    MAX_OPERATOR_NAME_LENGTH,
-    ListedIn,
-    OperatorSigningKeys,
-    TrustedKey,
-    trusted_keys,
-)
+from iltero_schemas.trust import KEY_ID_PATTERN, KeyNotHeldError, SigningKeysFile, read_signing_keys_file
 from iltero_schemas.vectors.vector_reports import (
     REPORT_VERIFIED_AT,
     REPORT_VERIFIER_VERSION,
@@ -44,14 +44,21 @@ from iltero_schemas.vectors.vector_reports import (
     vector_report,
 )
 from iltero_schemas.vectors.vector_signing_keys import (
+    ANOTHER_SERVER_KEYS_FILE,
+    DEVELOPMENT_OPERATOR,
+    DEVELOPMENT_SERVER,
+    LATER_VECTOR_SIGNING_KEYS_FILE,
     VECTOR_SIGNING_KEYS_FILE,
     active_key_entry,
+    signing_keys_file,
 )
 from iltero_schemas.verifier import VerificationReportWithProblems, verification_report
 from iltero_schemas.verifier.record_results import SERVED_EXCEPTION_RELIED_ON
-from iltero_schemas.verifier.report import _bundle_signature, _clause, _trust_level
+from iltero_schemas.verifier.report import _bundle_signature, _signed_clause, _trust_level
 from iltero_schemas.verifier.statement_results import failed_by_differences
+from tests.common.test_kept_bundles_vectors import CASES as KEPT_BUNDLE_CASES
 from tests.iac.runtime_records import local_record_of_many_evaluations
+from tests.kept_bundle_cases import case_inputs as kept_bundle_case_inputs
 from tests.server_runs import verify_es256
 from tests.statements import Signer, record_of, statement_parts
 
@@ -59,7 +66,9 @@ DEPLOYED = {"every_accepted_record_required": False, "record": {"vector": "iac/t
 WITH_ITS_STATEMENT = {**DEPLOYED, "run_statement": {"vector": "iac/tracked_run_deployed.json"}}
 OPERATOR = "Test Operator"
 OPERATOR_SERVER = "operator.test.example"
-OPERATOR_KEY_ID = "operator-run-statements"
+OPERATOR_KEY_ID = "operator-signing-key"
+BUNDLE_KEY_ID = "dev-signing-key-vectors"
+WITHOUT_FILES = "runtime_files_not_given"
 
 
 def _verified(given: ReportSource, **changes: Any) -> VerificationReportWithProblems:
@@ -67,8 +76,7 @@ def _verified(given: ReportSource, **changes: Any) -> VerificationReportWithProb
         "reader_checks_hold": True,
         "unpackaged_paths": given.unpackaged_paths,
         "statement": given.statement,
-        "iltero": given.iltero,
-        "operator": given.operator,
+        "signing_keys_file": given.signing_keys_file,
         "other_records": given.other_records,
         "every_accepted_record_required": given.every_accepted_record_required,
         "records_given_with_a_wrong_file": given.records_given_with_a_wrong_file,
@@ -88,12 +96,14 @@ def test_a_record_its_run_statement_holds_for_is_policy_enforced_and_names_its_s
     report = vector_report("iac", WITH_ITS_STATEMENT, verify_es256)
     assert (report.trust_level.level, report.trust_level.reason) == ("policy_enforced", "run_statement")
     assert report.trust_root is not None and report.run_statement is not None
-    assert (report.trust_root.key_id, report.trust_root.listed_in, report.trust_root.operator) == (
-        "dev-run-statements",
-        "iltero",
-        None,
+    assert report.trust_root.key_id == "dev-server-signing-key"
+    named = report.signing_keys_file
+    assert named is not None and (named.operator, named.server, named.issued_at) == (
+        DEVELOPMENT_OPERATOR,
+        DEVELOPMENT_SERVER,
+        "2026-09-01T00:00:00Z",
     )
-    assert report.trust_root.trust_data_digest == digest(VECTOR_SIGNING_KEYS_FILE.read_bytes())
+    assert named.digest == digest(VECTOR_SIGNING_KEYS_FILE.read_bytes())
     assert report.run_statement.digest is not None and report.run_statement.listed_as == "subject"
 
 
@@ -276,7 +286,8 @@ def test_the_report_comes_with_the_kept_file_problems_it_found_and_none_for_a_re
     files = replace(given.files, evaluation_files=changed)
     verified = _verified(replace(given, files=files))
     assert verified.report.trust_level.reason == "integrity_failed"
-    found = kept_file_problems(given.record, files, trusted_keys(given.iltero.keys, None), verify_es256)
+    assert given.signing_keys_file is not None
+    found = kept_file_problems(given.record, files, given.signing_keys_file.keys, verify_es256)
     assert found and verified.kept_file_problems == tuple(found)
 
 
@@ -378,12 +389,12 @@ def test_assertions_the_record_lists_as_outside_the_activity_that_its_statement_
     )
 
 
-def test_the_report_shows_the_trust_data_each_stage_names() -> None:
+def test_the_report_shows_the_signing_keys_file_each_stage_names() -> None:
     given = report_source("iac", DEPLOYED)
     report = _report(given)
     named = {stage: kept.execution.bundle for stage, kept in given.record.stages.items()}
-    assert report.stage_trust_data_digests == {
-        stage: None if bundle is None else bundle.trust_data_digest for stage, bundle in named.items()
+    assert report.stage_signing_keys_file_digests == {
+        stage: None if bundle is None else bundle.signing_keys_file_digest for stage, bundle in named.items()
     }
 
 
@@ -434,7 +445,7 @@ def test_a_failure_names_the_first_difference_and_how_many_more() -> None:
         "record": {"run_statement_case": "iac/statement_whose_ci_job_ran_in_another_repository"},
     }
     detail = vector_report("iac", case, verify_es256).properties.source_identity.detail
-    assert detail is not None and detail.endswith("(and 2 more differences)")
+    assert detail is not None and detail.endswith("(and 3 more differences)")
 
 
 def test_an_exception_of_the_projects_own_comes_before_a_served_one_a_statement_covers() -> None:
@@ -444,51 +455,283 @@ def test_an_exception_of_the_projects_own_comes_before_a_served_one_a_statement_
     assert order.index(("claimed_by_record", "served_exception_approved_by_run_starter")) < order.index(RUN_STATEMENT)
 
 
-def _operator_file(signer: Signer) -> bytes:
-    entry = active_key_entry(
-        signer.public_der,
-        key_id=OPERATOR_KEY_ID,
-        purpose="run_statement",
-        server=OPERATOR_SERVER,
-        valid_from="2026-01-01T00:00:00Z",
-    )
-    document = {
-        "apiVersion": API_VERSION,
-        "kind": OPERATOR_TRUST_FILE_KIND,
-        "operator": OPERATOR,
-        "server": OPERATOR_SERVER,
-        "keys": [entry],
-    }
-    return json.dumps(document).encode("utf-8")
+def _keys_file_of_another_server(signer: Signer) -> SigningKeysFile:
+    entry = active_key_entry(signer.public_der, key_id=OPERATOR_KEY_ID, valid_from="2026-01-01T00:00:00Z")
+    document = signing_keys_file([entry], issued_at="2026-11-24T00:00:00Z", operator=OPERATOR, server=OPERATOR_SERVER)
+    return read_signing_keys_file(json.dumps(document).encode("utf-8"), development=False)
 
 
-def test_a_statement_an_operators_key_signed_names_the_operator_and_its_file() -> None:
+def _report_of_another_servers_statement(*, lists_the_bundle_key: bool) -> VerificationReport:
+    """The report of the deployed record with a run statement of ``OPERATOR_SERVER``, whose keys file lists the record's
+    bundle key too or does not."""
     signer = Signer()
-    operator = parse_operator_signing_keys(_operator_file(signer))
     subjects, predicate = statement_parts()
     predicate["run"]["server"] = OPERATOR_SERVER
     payload = run_statement_payload(
         [StatementSubject.model_validate(subject) for subject in subjects], RunClosePredicate.model_validate(predicate)
     ).payload
     given = report_source("iac", DEPLOYED)
-    report = _report(
-        given,
-        statement=signer.envelope(payload, key_id=OPERATOR_KEY_ID),
-        iltero=read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True),
-        operator=operator,
-    )
-    assert report.trust_root is not None
-    assert (report.trust_root.key_id, report.trust_root.listed_in, report.trust_root.operator) == (
-        OPERATOR_KEY_ID,
-        "operator",
-        OPERATOR,
-    )
-    # The stages loaded the development server's bundle, so the operator's statement does not hold for the record.
+    assert given.signing_keys_file is not None
+    file = _keys_file_of_another_server(signer)
+    held = replace(file, keys={**given.signing_keys_file.keys, **file.keys}) if lists_the_bundle_key else file
+    return _report(given, statement=signer.envelope(payload, key_id=OPERATOR_KEY_ID), signing_keys_file=held)
+
+
+def test_a_statement_of_another_server_names_that_server_and_does_not_hold_for_the_record() -> None:
+    report = _report_of_another_servers_statement(lists_the_bundle_key=True)
+    assert report.trust_root is not None and report.trust_root.key_id == OPERATOR_KEY_ID
+    named = report.signing_keys_file
+    assert named is not None and (named.operator, named.server) == (OPERATOR, OPERATOR_SERVER)
+    # The stages loaded the development server's bundle, so the other server's statement does not hold for the record.
     assert report.run_statement is not None and {p.reason for p in report.run_statement.problems} == {
         "bundle_of_another_server"
     }
     signature = report.properties.bundle_signature
     assert (signature.state, signature.reason) == ("failed", "bundle_of_another_server")
+
+
+def _assert_undecided_for_want_of_the_key(report: VerificationReport, why: str) -> None:
+    """Every property is could_not_decide with signing_key_not_held, and integrity says ``why``."""
+    results = {
+        name: (found.state, found.reason) for name in PROPERTY_RESULTS if (found := getattr(report.properties, name))
+    }
+    assert set(results.values()) == {("could_not_decide", "signing_key_not_held")}
+    detail = report.properties.integrity.detail
+    assert (
+        detail is not None
+        and f"bundle names key {BUNDLE_KEY_ID} as its signer, and {why}, so its signature was not checked." in detail
+    )
+
+
+def test_a_record_read_with_only_another_servers_file_is_undecided_even_with_a_statement_that_server_signed() -> None:
+    report = _report_of_another_servers_statement(lists_the_bundle_key=False)
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "signing_key_not_held")
+    assert report.run_statement is not None and report.run_statement.problems == []
+    _assert_undecided_for_want_of_the_key(report, "the file given does not list it")
+
+
+def _without_the_bundle_key(file: SigningKeysFile | None) -> SigningKeysFile:
+    assert file is not None
+    return replace(file, keys={key_id: key for key_id, key in file.keys.items() if key_id != BUNDLE_KEY_ID})
+
+
+def test_a_statement_that_does_not_hold_is_the_reason_even_when_the_bundle_key_is_not_held() -> None:
+    given = report_source("iac", {**DEPLOYED, "record": {"run_statement_case": "iac/statement_of_another_unit"}})
+    report = _report(given, signing_keys_file=_without_the_bundle_key(given.signing_keys_file))
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "run_statement_does_not_hold")
+    _assert_undecided_for_want_of_the_key(report, "the file given does not list it")
+
+
+STATEMENT_KEY_NOT_HELD = {**DEPLOYED, "record": {"run_statement_case": "iac/statement_signed_with_a_key_not_trusted"}}
+
+
+def test_a_statement_whose_key_is_not_listed_is_its_own_reason_and_leaves_the_record_its_claims() -> None:
+    report = _report(report_source("iac", STATEMENT_KEY_NOT_HELD))
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "run_statement_key_not_held")
+    assert report.trust_root is None and report.run_statement is not None
+    assert [problem.reason for problem in report.run_statement.problems] == ["key_not_trusted"]
+    assert report.properties.integrity.state == "claimed_by_record"
+    assert report.trust_level.reason in WITH_A_PROBLEM_REASONS
+
+
+def test_a_missing_statement_key_comes_before_a_missing_bundle_key() -> None:
+    report = _report(report_source("iac", STATEMENT_KEY_NOT_HELD), signing_keys_file=None)
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "run_statement_key_not_held")
+    assert report.run_statement is not None
+    assert [problem.reason for problem in report.run_statement.problems] == ["key_not_trusted"]
+    _assert_undecided_for_want_of_the_key(report, "no signing keys file was given")
+
+
+def test_leaving_out_a_runtime_file_never_hides_a_statement_whose_key_is_not_held() -> None:
+    given = report_source("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True})
+    assert given.signing_keys_file is not None and given.statement is not None
+    listed = {key_id: key for key_id, key in given.signing_keys_file.keys.items() if key_id != "dev-server-signing-key"}
+    report = _report(given, signing_keys_file=replace(given.signing_keys_file, keys=listed))
+    assert report.trust_level.reason == "run_statement_key_not_held"
+    integrity = report.properties.integrity
+    assert (integrity.state, integrity.reason) == ("could_not_decide", "runtime_files_not_given")
+
+
+def test_the_problem_of_a_statement_whose_key_is_not_held_names_the_key_only_when_it_is_a_key_id() -> None:
+    given = report_source("iac", STATEMENT_KEY_NOT_HELD)
+    assert given.statement is not None
+    named = _report(given).run_statement
+    odd = _report(given, statement=given.statement.replace(b"dev-key-not-listed", b"Not a key id")).run_statement
+    assert named is not None and "the key it names (dev-key-not-listed)" in named.problems[0].sentence
+    assert odd is not None and "does not list the key it names, or no such file" in odd.problems[0].sentence
+
+
+def test_a_failed_integrity_comes_before_a_missing_statement_key() -> None:
+    report = _report(report_source("iac", STATEMENT_KEY_NOT_HELD), reader_checks_hold=False)
+    assert report.trust_level.reason == "integrity_failed"
+
+
+@pytest.mark.parametrize(
+    ("case", "problem"),
+    [
+        ("statement_signed_with_a_revoked_key", "key_revoked"),
+        ("statement_signed_for_another_server", "key_of_another_server"),
+    ],
+)
+def test_a_statement_signed_with_a_revoked_key_or_another_servers_key_does_not_hold(case: str, problem: str) -> None:
+    report = _report(report_source("iac", {**DEPLOYED, "record": {"run_statement_case": f"iac/{case}"}}))
+    assert report.run_statement is not None
+    assert [found.reason for found in report.run_statement.problems] == [problem]
+    assert report.trust_level.reason == "run_statement_does_not_hold"
+
+
+def test_a_record_read_with_no_signing_keys_file_is_undecided_not_damaged() -> None:
+    report = _report(report_source("iac", DEPLOYED), signing_keys_file=None)
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "signing_key_not_held")
+    assert report.signing_keys_file is None
+    _assert_undecided_for_want_of_the_key(report, "no signing keys file was given")
+
+
+def test_a_record_read_with_a_file_that_lacks_the_bundle_key_is_undecided_not_damaged() -> None:
+    given = report_source("iac", DEPLOYED)
+    held = read_signing_keys_file(ANOTHER_SERVER_KEYS_FILE.read_bytes(), development=True)
+    report = _report(given, signing_keys_file=held)
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "signing_key_not_held")
+    _assert_undecided_for_want_of_the_key(report, "the file given does not list it")
+
+
+def test_a_verified_statement_does_not_make_a_record_whose_bundle_key_is_not_listed_policy_enforced() -> None:
+    given = report_source("iac", WITH_ITS_STATEMENT)
+    report = _report(given, signing_keys_file=_without_the_bundle_key(given.signing_keys_file))
+    assert report.trust_root is not None and report.run_statement is not None
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "signing_key_not_held")
+    _assert_undecided_for_want_of_the_key(report, "the file given does not list it")
+
+
+def test_a_missing_key_beside_a_missing_runtime_file_is_the_reason_and_the_detail_names_both() -> None:
+    given = report_source("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True})
+    report = _report(given, statement=None, signing_keys_file=None)
+    assert report.trust_level.reason == "signing_key_not_held"
+    detail = report.properties.integrity.detail
+    assert detail is not None and BUNDLE_KEY_ID in detail and "The first file not given is the one at" in detail
+
+
+def test_a_changed_file_fails_the_integrity_even_when_the_bundle_key_is_not_held() -> None:
+    given = report_source("iac", TRACKED_RUNTIME_CHECK)
+    changed = {key: value + b" " for key, value in given.files.evaluation_files.items()}
+    files = replace(given.files, evaluation_files=changed)
+    report = _report(replace(given, files=files), signing_keys_file=None)
+    assert report.trust_level.reason == "integrity_failed"
+
+
+def _report_of_a_kept_bundle_case(name: str) -> VerificationReportWithProblems:
+    """The report of the record a kept bundle case edits, over the case's tarballs, with no signing keys file. Each
+    stage's events file is written again, so the record is wrong only where the case says."""
+    case = next(case for case in KEPT_BUNDLE_CASES if case["name"] == name)
+    document, tarballs, _ = kept_bundle_case_inputs(case)
+    edited = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    for stage in edited.stages:
+        listed = document["stages"][stage.value]["events"]
+        data = events_file_bytes([each for each in edited.listed_events if each.evaluation.stage is stage])
+        listed["digest"] = digest(data)
+        for entry in document["evidence_refs"]:
+            if entry["path"] == listed["path"]:
+                entry.update(digest=digest(data), size_bytes=len(data))
+    given = report_source("iac", DEPLOYED)
+    record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    files = replace(given.files, served_bundles=tarballs)
+    return _verified(replace(given, record=record, files=files), signing_keys_file=None)
+
+
+@pytest.mark.parametrize(
+    ("name", "problem"),
+    [
+        (
+            "stage_naming_a_key_its_tarball_was_not_signed_under_with_no_key_held",
+            ("evidence_refs.46", SIGNATURE_NOT_COVERING_THE_FILES),
+        ),
+        (
+            "tarball_whose_signature_does_not_cover_its_files_with_no_key_held",
+            ("evidence_refs.46", SIGNATURE_NOT_COVERING_THE_FILES),
+        ),
+        (
+            "event_naming_another_document_digest_than_its_signed_manifest_with_no_key_held",
+            ("events.1.assertion.digest", ANOTHER_MANIFEST_ENTRY),
+        ),
+    ],
+)
+def test_a_changed_bundle_fails_the_integrity_even_when_no_signing_keys_file_is_given(
+    name: str, problem: tuple[str, str]
+) -> None:
+    found = _report_of_a_kept_bundle_case(name)
+    assert problem in found.kept_file_problems
+    assert found.report.trust_level.reason == "integrity_failed" and found.report.properties.integrity.state == "failed"
+
+
+def test_a_replaced_signature_is_undecided_when_no_signing_keys_file_is_given() -> None:
+    # Only the key can show that a signature is not the server's, so the report says the signature was not checked.
+    found = _report_of_a_kept_bundle_case("tarball_whose_signature_does_not_verify_under_its_key")
+    assert {what for _, what in found.kept_file_problems} == {KEY_NOT_IN_THE_TRUST_SET}
+    assert found.report.trust_level.reason == "signing_key_not_held"
+    _assert_undecided_for_want_of_the_key(found.report, "no signing keys file was given")
+
+
+@pytest.mark.parametrize(
+    ("reader_checks_hold", "ending"),
+    [(True, "so its signature was not checked."), (False, "Other checks of the record failed too.")],
+)
+def test_a_revoked_bundle_key_fails_the_integrity_and_hides_no_other_failure(
+    reader_checks_hold: bool, ending: str
+) -> None:
+    given = report_source("iac", DEPLOYED)
+    file = given.signing_keys_file
+    assert file is not None
+    revoked = replace(
+        file.keys[BUNDLE_KEY_ID], status="revoked", revoked_at="2026-08-01T00:00:00Z", revocation_reason="lost"
+    )
+    keys = replace(file, keys={**file.keys, BUNDLE_KEY_ID: revoked})
+    report = _report(given, signing_keys_file=keys, reader_checks_hold=reader_checks_hold)
+    assert report.trust_level.reason == "integrity_failed"
+    detail = report.properties.integrity.detail
+    assert detail is not None and "names a signing key that was revoked" in detail and detail.endswith(ending)
+
+
+def test_the_detail_of_a_revoked_bundle_key_says_when_a_kept_file_differs_too() -> None:
+    revoked, changed = ("evidence_refs.6", KEY_REVOKED), ("evidence_refs.2", "is another file")
+    alone = revoked_key_detail([revoked], reader_checks_hold=True)
+    assert revoked_key_detail([changed, revoked], reader_checks_hold=True) == (
+        f"{alone} Other checks of the record failed too."
+    )
+    assert revoked_key_detail([changed], reader_checks_hold=True) is None
+
+
+def test_a_statement_signed_again_does_not_restore_a_record_whose_bundle_key_was_revoked() -> None:
+    given = report_source(
+        "iac", {**DEPLOYED, "record": {"run_statement_case": "iac/statement_reissued_after_its_key_was_revoked"}}
+    )
+    file = given.signing_keys_file
+    assert file is not None and _report(given).trust_level.level == "policy_enforced"
+    revoked = replace(
+        file.keys[BUNDLE_KEY_ID], status="revoked", revoked_at="2026-08-01T00:00:00Z", revocation_reason="lost"
+    )
+    report = _report(given, signing_keys_file=replace(file, keys={**file.keys, BUNDLE_KEY_ID: revoked}))
+    assert report.run_statement is not None and report.run_statement.problems == []
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "integrity_failed")
+
+
+def test_a_report_of_a_local_record_given_no_signing_keys_file_names_none() -> None:
+    report = _report(report_source("iac", LOCAL_RUNTIME_CHECK), signing_keys_file=None)
+    assert report.signing_keys_file is None and report.trust_root is None
+
+
+def test_a_statement_given_with_no_signing_keys_file_does_not_verify() -> None:
+    report = _report(report_source("iac", WITH_ITS_STATEMENT), signing_keys_file=None)
+    assert report.trust_level.level == "self_attested" and report.trust_root is None
+    assert report.trust_level.reason == "run_statement_key_not_held"
+    assert report.run_statement is not None and report.run_statement.digest is None
+
+
+def test_the_report_names_the_date_the_signing_keys_file_expires() -> None:
+    given = report_source("iac", DEPLOYED)
+    assert given.signing_keys_file is not None
+    file = replace(given.signing_keys_file, expires_at="2027-09-01T00:00:00Z")
+    named = _report(given, signing_keys_file=file).signing_keys_file
+    assert named is not None and named.expires_at == "2027-09-01T00:00:00Z"
 
 
 def test_the_report_names_each_part_the_statement_signs_that_the_record_keeps_no_copy_of() -> None:
@@ -640,54 +883,45 @@ def _with_bundle_keys(car: CAR, key_ids: dict[str, str]) -> CAR:
     return car.model_copy(update={"stages": stages})
 
 
-def _trusted(key_id: str, server: str, listed_in: ListedIn) -> TrustedKey:
-    held = trusted_keys(read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True).keys, None)
-    return replace(held["dev-signing-key-vectors"], key_id=key_id, server=server, listed_in=listed_in)
+def _readers_file(*key_ids: str) -> SigningKeysFile:
+    """The reader's signing keys file, listing the vectors' bundle key under each of ``key_ids``."""
+    file = read_signing_keys_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
+    key = file.keys["dev-signing-key-vectors"]
+    return replace(file, keys={key_id: replace(key, key_id=key_id) for key_id in key_ids})
 
 
-def _the_vector_record() -> tuple[CAR, str]:
-    given = report_source("iac", DEPLOYED)
-    stage = next(iter(given.record.stages.values()))
-    assert stage.execution.bundle is not None and stage.execution.bundle.trust_data_digest is not None
-    return given.record, stage.execution.bundle.trust_data_digest
+def _the_vector_record() -> CAR:
+    return report_source("iac", DEPLOYED).record
 
 
-def test_the_bundle_signature_names_the_key_its_stages_and_the_server_iltero_s_trust_file_lists_it_for() -> None:
+def test_the_bundle_signature_names_the_key_and_its_stages() -> None:
     signature = vector_report("iac", DEPLOYED, verify_es256).properties.bundle_signature
     assert (signature.state, signature.reason) == ("verified", "bundle_signature_checked")
     assert signature.detail == (
-        "the plan, pre_deploy and post_deploy stages' bundles are signed by key dev-signing-key-vectors, "
-        "which Iltero's trust file lists for the server development"
-    )
-
-
-def test_the_bundle_signature_names_the_operator_whose_trust_file_lists_the_key() -> None:
-    car, held = _the_vector_record()
-    keys = {OPERATOR_KEY_ID: _trusted(OPERATOR_KEY_ID, OPERATOR_SERVER, "operator")}
-    operator = OperatorSigningKeys(operator=OPERATOR, server=OPERATOR_SERVER, keys={}, file_digest=held)
-    named = _with_bundle_keys(
-        car, {"post_deploy": OPERATOR_KEY_ID, "plan": OPERATOR_KEY_ID, "pre_deploy": OPERATOR_KEY_ID}
-    )
-    detail = _bundle_signature(named, held, keys, operator).detail
-    assert detail == (
-        f"the plan, pre_deploy and post_deploy stages' bundles are signed by key {OPERATOR_KEY_ID}, "
-        f"which the operator trust file of {OPERATOR} lists for the server {OPERATOR_SERVER}"
+        "the plan, pre_deploy and post_deploy stages' bundles are signed by key dev-signing-key-vectors"
     )
 
 
 def test_the_bundle_signature_names_each_distinct_key_once_with_every_stage_it_signed() -> None:
-    car, held = _the_vector_record()
-    keys = {
-        "key-a": _trusted("key-a", "server.a.test", "iltero"),
-        "key-b": _trusted("key-b", "server.b.test", "iltero"),
-    }
-    named = _with_bundle_keys(car, {"plan": "key-a", "pre_deploy": "key-b", "post_deploy": "key-a"})
-    detail = _bundle_signature(named, held, keys, None).detail
-    assert detail == (
-        "the plan and post_deploy stages' bundles are signed by key key-a, which Iltero's trust file lists for the "
-        "server server.a.test; the pre_deploy stage's bundle is signed by key key-b, which Iltero's trust file lists "
-        "for the server server.b.test"
+    named = _with_bundle_keys(_the_vector_record(), {"plan": "key-a", "pre_deploy": "key-b", "post_deploy": "key-a"})
+    assert _bundle_signature(named, _readers_file("key-a", "key-b")).detail == (
+        "the plan and post_deploy stages' bundles are signed by key key-a; "
+        "the pre_deploy stage's bundle is signed by key key-b"
     )
+
+
+def test_a_stage_that_used_an_earlier_issue_of_the_signing_keys_file_is_named_and_is_no_failure() -> None:
+    car = _the_vector_record()
+    later = read_signing_keys_file(LATER_VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
+    signature = _bundle_signature(car, later)
+    assert (signature.state, signature.reason) == ("verified", "bundle_signature_checked")
+    earlier = digest(VECTOR_SIGNING_KEYS_FILE.read_bytes())
+    assert signature.detail is not None
+    for stage in ("plan", "pre_deploy", "post_deploy"):
+        assert (
+            f"the {stage} stage says it checked its bundle with another signing keys file, {earlier}"
+            in signature.detail
+        )
 
 
 def test_the_longest_bundle_signature_detail_fits_the_result_detail_limit() -> None:
@@ -697,20 +931,18 @@ def test_the_longest_bundle_signature_detail_fits_the_result_detail_limit() -> N
         KEY_ID_PATTERN, "a" * (longest_key_id + 1)
     )
     stages = sorted(RUN_STAGES, key=len, reverse=True)[:MOST_STAGES_OF_AN_ACTIVITY]
-    operator = OperatorSigningKeys(
-        operator="o" * MAX_OPERATOR_NAME_LENGTH, server="s" * MAX_SERVER_NAME_LENGTH, keys={}, file_digest=""
-    )
-    clauses = [
-        _clause(_trusted(letter * longest_key_id, "s" * MAX_SERVER_NAME_LENGTH, "operator"), [stage], operator)
-        for stage, letter in zip(stages, "abcd", strict=True)
+    a_digest = digest(b"")
+    clauses = [_signed_clause("a" * longest_key_id, [stage]) for stage in stages]
+    clauses += [
+        f"the {stage} stage says it checked its bundle with another signing keys file, {a_digest}" for stage in stages
     ]
     assert len("; ".join(clauses)) <= RESULT_DETAIL_MAX_LENGTH
 
 
-def test_a_served_bundle_naming_a_key_the_trust_set_lacks_raises_and_writes_no_result() -> None:
-    car, held = _the_vector_record()
-    with pytest.raises(KeyNotHeldError):
-        _bundle_signature(car, held, {}, None)
+def test_a_served_bundle_naming_a_key_the_readers_file_lacks_raises_and_writes_no_result() -> None:
+    for file in (_readers_file(), None):
+        with pytest.raises(KeyNotHeldError):
+            _bundle_signature(_the_vector_record(), file)
 
 
 def test_a_file_not_given_beside_a_file_that_changed_fails_the_integrity_and_names_no_file() -> None:
@@ -760,11 +992,19 @@ def test_a_refused_record_without_its_evaluation_files_takes_the_refusal_as_its_
         verify_es256,
     )
     assert refused.run_statement is not None
-    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, refused.run_statement, None)
+    level = _trust_level(
+        report_source("iac", LOCAL_RUNTIME_CHECK).record, False, WITHOUT_FILES, refused.run_statement, None
+    )
     assert (level.level, level.reason) == ("self_attested", "refused_by_server")
     accepting = vector_report("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True}, verify_es256)
     assert accepting.run_statement is not None
-    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, accepting.run_statement, None)
+    level = _trust_level(
+        report_source("iac", LOCAL_RUNTIME_CHECK).record,
+        False,
+        "runtime_files_not_given",
+        accepting.run_statement,
+        None,
+    )
     assert (level.level, level.reason) == ("self_attested", "runtime_files_not_given")
 
 

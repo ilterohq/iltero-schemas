@@ -63,7 +63,7 @@
       }
     ],
     "expected": {
-      "bytes": "{\"contexts\": [{\"name\": \"Zo\\u00eb\", \"count\": 1}, {\"b\": [1, 2.5, \"\\u00e9\"]}]}"
+      "bytes": "{\"contexts\":[{\"count\":1,\"name\":\"Zoë\"},{\"b\":[1,2.5,\"é\"]}]}"
     }
   },
   {
@@ -192,7 +192,83 @@
       "exit_code": 2,
       "ending_signal": null,
       "standard_error": "",
-      "standard_output": "{\"errors\": [{\"code\": \"eval_builtin_error\", \"message\": \"http.send: the secret value\"}]}",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_builtin_error\", \"message\": \"net.cidr_contains: the secret value\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "policy_evaluation_error",
+      "detail": "the policy stopped with an error on its input: eval_builtin_error: net.cidr_contains"
+    }
+  },
+  {
+    "name": "a_process_whose_failed_builtin_is_not_named",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_builtin_error\", \"message\": \"the secret value\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "policy_evaluation_error",
+      "detail": "the policy stopped with an error on its input: eval_builtin_error: a builtin function failed"
+    }
+  },
+  {
+    "name": "a_process_whose_policy_gave_a_rule_two_values",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_conflict_error\", \"message\": \"rule data.t.evaluate produced conflicting values:\\n  \\\"the secret value\\\" at a.rego:2\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "policy_evaluation_error",
+      "detail": "the policy stopped with an error on its input: eval_conflict_error: a rule or an object key has two values"
+    }
+  },
+  {
+    "name": "a_process_whose_policy_used_a_value_of_the_wrong_type",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_type_error\", \"message\": \"plus: operand 1 must be number but got string\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "policy_evaluation_error",
+      "detail": "the policy stopped with an error on its input: eval_type_error: an operation was given a value of a type it does not take"
+    }
+  },
+  {
+    "name": "a_process_ended_by_a_signal_after_a_builtin_failed",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": -9,
+      "ending_signal": 9,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_builtin_error\", \"message\": \"net.cidr_contains: the secret value\"}]}",
       "timed_out": false,
       "printed_past_the_cap": false,
       "output_cap_bytes": 1000,
@@ -201,7 +277,7 @@
     },
     "expected": {
       "reason": "evaluator_crash",
-      "detail": "the evaluator failed (exit code 2): eval_builtin_error: http.send"
+      "detail": "the evaluator failed (signal 9): eval_builtin_error: net.cidr_contains"
     }
   },
   {
@@ -210,7 +286,7 @@
     "process": {
       "exit_code": -9,
       "ending_signal": 9,
-      "standard_error": "first line\nsecond",
+      "standard_error": "fatal error: words\nsecond",
       "standard_output": "",
       "timed_out": false,
       "printed_past_the_cap": false,
@@ -220,7 +296,7 @@
     },
     "expected": {
       "reason": "evaluator_crash",
-      "detail": "the evaluator failed (signal 9): first line"
+      "detail": "the evaluator failed (signal 9): fatal error: words"
     }
   },
   {
@@ -239,7 +315,26 @@
     },
     "expected": {
       "reason": "evaluator_crash",
-      "detail": "the evaluator failed (exit code 2): no output"
+      "detail": "the evaluator failed (exit code 2): no error code"
+    }
+  },
+  {
+    "name": "a_process_whose_error_output_quotes_its_input",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "the secret value",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (exit code 2): no error code"
     }
   },
   {
@@ -259,6 +354,204 @@
     "expected": {
       "reason": "evaluator_crash",
       "detail": "the evaluator failed (exit code 2): rego_type_error: bad? thing"
+    }
+  },
+  {
+    "name": "seventy_small_inputs_make_two_groups",
+    "kind": "input_groups",
+    "input_sizes": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "expected": {
+      "groups": [
+        64,
+        6
+      ]
+    }
+  },
+  {
+    "name": "two_inputs_of_the_largest_size_make_two_groups",
+    "kind": "input_groups",
+    "input_sizes": [
+      16777216,
+      16777216
+    ],
+    "expected": {
+      "groups": [
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "name": "an_input_that_would_take_a_group_one_byte_over_starts_the_next",
+    "kind": "input_groups",
+    "input_sizes": [
+      8388608,
+      8388607,
+      2,
+      8388608
+    ],
+    "expected": {
+      "groups": [
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "name": "an_input_larger_than_a_group_is_refused",
+    "kind": "input_groups_refused",
+    "input_sizes": [
+      1,
+      16777217
+    ],
+    "expected": {
+      "message": "an evaluation input is larger than one evaluator process is given (16777216 bytes)"
+    }
+  },
+  {
+    "name": "a_group_whose_policy_failed_is_run_again_input_by_input",
+    "kind": "process_for_each_input",
+    "outcomes": [
+      {
+        "failure": "policy_evaluation_error"
+      },
+      {
+        "failure": "policy_evaluation_error"
+      },
+      {
+        "failure": "policy_evaluation_error"
+      }
+    ],
+    "expected": {
+      "needed": true
+    }
+  },
+  {
+    "name": "a_group_that_printed_too_much_is_run_again_input_by_input",
+    "kind": "process_for_each_input",
+    "outcomes": [
+      {
+        "failure": "output_overflow"
+      },
+      {
+        "failure": "output_overflow"
+      }
+    ],
+    "expected": {
+      "needed": true
+    }
+  },
+  {
+    "name": "one_input_whose_policy_failed_is_not_run_again",
+    "kind": "process_for_each_input",
+    "outcomes": [
+      {
+        "failure": "policy_evaluation_error"
+      }
+    ],
+    "expected": {
+      "needed": false
+    }
+  },
+  {
+    "name": "a_group_whose_process_crashed_is_not_run_again_input_by_input",
+    "kind": "process_for_each_input",
+    "outcomes": [
+      {
+        "failure": "evaluator_crash"
+      },
+      {
+        "failure": "evaluator_crash"
+      }
+    ],
+    "expected": {
+      "needed": false
+    }
+  },
+  {
+    "name": "a_group_with_one_answer_too_large_and_another_answered_is_not_run_again",
+    "kind": "process_for_each_input",
+    "outcomes": [
+      {
+        "failure": "output_overflow"
+      },
+      {
+        "status": "pass"
+      }
+    ],
+    "expected": {
+      "needed": false
     }
   }
 ]

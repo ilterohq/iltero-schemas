@@ -3,12 +3,12 @@ statement, with a record or with an audit package, as one reason code each.
 
 ``NOT_A_RUN_LIST``: the bytes are not a run list: not an envelope as this contract writes one, or a payload that is not
 the canonical JSON of a run list. ``RUN_LIST_DOES_NOT_HOLD``: the bytes are a signed envelope that cannot be relied on:
-it carries more or fewer than one signature, its key is not trusted, of another purpose, revoked or of another server
-than the run list names, its signature does not verify, or it says it was issued before its key's status began or after
-its key was retired. A run list re-issued for a revoked key is also refused when the key it replaces is not a key of
-the trust set for run lists of the same server, was retired or revoked before the run list's period ended, is not
-revoked, is its own key, or was revoked after the re-issue. A signature carries no trusted time, so the checks of the
-key's dates are ones of consistency only.
+it carries more or fewer than one signature, its key is not trusted, revoked or of another server than the run list
+names, its signature does not verify, or it says it was issued before its key's status began or after its key was
+retired. A run list re-issued for a revoked key is also refused when the key it replaces is not a key of the trust set
+of the same server, was retired or revoked before the run list's period ended, is not revoked, is its own key, or was
+revoked after the re-issue. A signature carries no trusted time, so the checks of the key's dates are ones of
+consistency only.
 
 ``REISSUE_DIFFERENCES`` are the ways a re-issued run list is not the run list it replaces
 (``reissue.run_list_reissue_differences``). ``CHAIN_PROBLEMS`` are the ways the run lists a reader holds do not agree
@@ -36,12 +36,10 @@ from iltero_schemas.signing.replaced_key import REISSUED_BEFORE_THE_REVOCATION a
 from iltero_schemas.signing.replaced_key import REISSUED_BY_THE_REPLACED_KEY as REISSUED_BY_THE_REPLACED_KEY
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_REVOKED as REPLACED_KEY_NOT_REVOKED
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_TRUSTED as REPLACED_KEY_NOT_TRUSTED
-from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_PURPOSE as REPLACED_KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_SERVER as REPLACED_KEY_OF_ANOTHER_SERVER
 
 # The key's refusals mean the same for a run list as for a run statement and keep their codes.
 from iltero_schemas.statement.reasons import KEY_NOT_TRUSTED as KEY_NOT_TRUSTED
-from iltero_schemas.statement.reasons import KEY_OF_ANOTHER_PURPOSE as KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.statement.reasons import KEY_OF_ANOTHER_SERVER as KEY_OF_ANOTHER_SERVER
 from iltero_schemas.statement.reasons import KEY_REVOKED as KEY_REVOKED
 from iltero_schemas.statement.reasons import REPLACED_DIGEST_DIFFERS as REPLACED_DIGEST_DIFFERS
@@ -120,14 +118,12 @@ RUN_LIST_DOES_NOT_HOLD: Final = frozenset(
     {
         NOT_EXACTLY_ONE_SIGNATURE,
         KEY_NOT_TRUSTED,
-        KEY_OF_ANOTHER_PURPOSE,
         KEY_REVOKED,
         SIGNATURE_INVALID,
         KEY_OF_ANOTHER_SERVER,
         KEY_NOT_VALID_AT_THE_ISSUE,
         REISSUED_BY_THE_REPLACED_KEY,
         REPLACED_KEY_NOT_TRUSTED,
-        REPLACED_KEY_OF_ANOTHER_PURPOSE,
         REPLACED_KEY_OF_ANOTHER_SERVER,
         REPLACED_KEY_RETIRED_BEFORE_THE_PERIOD_ENDED,
         REPLACED_KEY_NOT_REVOKED,

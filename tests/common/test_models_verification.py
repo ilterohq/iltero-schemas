@@ -81,10 +81,11 @@ def test_a_report_names_the_twenty_one_properties_and_no_overall_verdict() -> No
         "kind",
         "metadata",
         "record",
+        "signing_keys_file",
         "trust_level",
         "trust_root",
         "run_statement",
-        "stage_trust_data_digests",
+        "stage_signing_keys_file_digests",
         "properties",
         "unit_records",
     }
@@ -206,7 +207,7 @@ def test_a_property_set_to_the_result_of_a_file_not_given_while_the_integrity_ho
 def test_the_trust_level_reason_of_a_file_not_given_is_given_only_to_a_record_whose_files_are_not_given() -> None:
     document = copy.deepcopy(REPORT)
     document["trust_level"] = {"level": "self_attested", "reason": "runtime_files_not_given"}
-    with pytest.raises(ValidationError, match="has its integrity not decided for want of its files"):
+    with pytest.raises(ValidationError, match="has its integrity not decided for the same reason"):
         VerificationReport.model_validate(document)
 
 
@@ -425,7 +426,7 @@ def test_a_report_whose_integrity_is_not_decided_for_want_of_files_names_no_othe
     document = copy.deepcopy(REPORT)
     _without_the_files_a_record_cites(document)
     document["trust_level"] = {"level": "self_attested", "reason": "no_statement_given"}
-    with pytest.raises(ValidationError, match="integrity could not be decided for want of its files only when"):
+    with pytest.raises(ValidationError, match="integrity could not be decided for want of a file or a key only when"):
         VerificationReport.model_validate(document)
 
 

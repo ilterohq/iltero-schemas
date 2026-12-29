@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES
   version: "1.0.0"
-  title: The pipeline reports it deployed the exact image Iltero checked before the deploy
+  title: The pipeline reports it deployed the exact image that was checked before the deploy
   description: >-
     This passes when the repository and digest the pipeline reports for the deployment equal those of the image the
     deploy checked. It is the pipeline's own report: it does not show what runs in the workload, which

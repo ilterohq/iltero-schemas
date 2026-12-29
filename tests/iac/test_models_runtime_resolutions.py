@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE, categories_of_digest
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
@@ -39,6 +40,7 @@ from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
 from iltero_schemas.models.providers.aws import AwsAccountsRead, AwsReadIdentity
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.category_tables import ship_earlier, ship_earlier_with
 from tests.common.test_models_event import _at
 from tests.conftest import ACCOUNT, ARNS, VECTORS
 from tests.iac.identity_resolution import CASES, arn_of, identity_of
@@ -211,7 +213,7 @@ def test_an_identity_read_from_an_aws_account_is_an_arn_as_the_vector_says(case:
 
 
 TRACKED = "iac/tracked_run_runtime_check"
-ID = "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
+ID = "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED"
 ASSERTION = TechnicalAssertion.model_validate(load_document(SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8")))
 TARGET = ASSERTION.spec.target
 READ_AT = "2026-12-04T21:06:49.000Z"
@@ -228,7 +230,7 @@ def _files(name: str, document: dict[str, Any]) -> Any:
     return reader_kept_files(document, dict(kept_files_of(name)))
 
 
-def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_an_unknown_kind() -> None:
+def test_a_selected_type_the_category_table_does_not_hold_takes_every_identifier_of_an_unknown_category() -> None:
     text = SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8").replace("aws_db_instance", "aws_unknown_thing")
     unknown = TechnicalAssertion.model_validate(load_document(text))
     queue = "arn:" + f"aws:sqs:us-east-1:{ACCOUNT}:a-queue"
@@ -238,8 +240,20 @@ def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
         resource_arns=[database, queue],
     )
-    assert named_of_a_selected_type(unknown.spec.target, reading) == [queue]
-    assert named_of_a_selected_type(ASSERTION.spec.target, reading) == [database]
+    assert named_of_a_selected_type(unknown.spec.target, reading, SHIPPED_CATEGORY_TABLE) == [queue]
+    assert named_of_a_selected_type(ASSERTION.spec.target, reading, SHIPPED_CATEGORY_TABLE) == [database]
+
+
+def test_a_selected_type_is_in_the_category_the_records_table_gives_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    queue = "arn:" + f"aws:sqs:us-east-1:{ACCOUNT}:a-queue"
+    database = "arn:" + f"aws:rds:us-east-1:{ACCOUNT}:db:a-database"
+    reading = ProwlerReading(
+        read_at=READ_AT,
+        covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
+        resource_arns=[database, queue],
+    )
+    earlier = categories_of_digest(ship_earlier(monkeypatch, "aws_db_instance"))
+    assert named_of_a_selected_type(ASSERTION.spec.target, reading, earlier) == [queue]
 
 
 @pytest.mark.parametrize(
@@ -250,7 +264,7 @@ def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_
         (["aws_db_instance", "aws_iam_user"], ["a-database", "a-queue"]),
     ],
 )
-def test_a_selected_kind_with_no_identifier_rule_takes_every_identifier_of_an_unknown_kind(
+def test_a_selected_category_with_no_identifier_rule_takes_every_identifier_of_an_unknown_category(
     resource_types: list[str], named: list[str]
 ) -> None:
     document = load_document(SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8"))
@@ -264,7 +278,7 @@ def test_a_selected_kind_with_no_identifier_rule_takes_every_identifier_of_an_un
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
         resource_arns=[database, queue],
     )
-    found = named_of_a_selected_type(target, reading)
+    found = named_of_a_selected_type(target, reading, SHIPPED_CATEGORY_TABLE)
     assert sorted(arn.rsplit(":", 1)[1] for arn in found) == named
 
 
@@ -278,6 +292,25 @@ def test_a_possibly_managed_resource_of_a_selected_type_is_counted_through_the_u
     ]
     assert car.verdict.value == "incomplete"
     assert runtime_resolution_problems(car, car.change, _files(name, document)) == []  # type: ignore[arg-type]
+
+
+def test_a_reading_is_resolved_again_by_the_categories_its_record_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The unit lists resources of types nobody has reviewed, so an identifier no unit binds could be of one of them.
+    By a table that has reviewed those types it could not, and a record that names that table gives another reason."""
+    name = "iac/tracked_run_runtime_check"
+    document = _document(name)
+    car = CAR.model_validate(document)
+    assert runtime_resolution_problems(car, car.change, _files(name, document)) == []  # type: ignore[arg-type]
+    reviewed = {"aws_db_subnet_group", "aws_subnet", "aws_vpc"}
+    outside = SHIPPED_CATEGORY_TABLE.uncategorized_types["terraform"]["aws"] | reviewed
+    document["change"]["resource_categories_digest"] = ship_earlier_with(
+        monkeypatch, uncategorized_types={"terraform": {"aws": outside}}
+    )
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    problems = runtime_resolution_problems(car, car.change, _files(name, document))  # type: ignore[arg-type]
+    assert [what for _, what in problems] == [
+        "is not what resolving its identity against the applied identities documents gives"
+    ]
 
 
 def test_a_withheld_resource_is_in_its_own_count_and_in_no_other() -> None:

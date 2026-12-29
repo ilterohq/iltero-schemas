@@ -26,12 +26,14 @@ from iltero_schemas.models.iac.runtime_resolutions import kept_applied
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.category_tables import ship_earlier
 from tests.iac.runtime_records import checked_evaluations, events_of, keep_events, with_evaluations_of, with_events
 from tests.iac.test_models_runtime_scanner_problems import (
     LOCAL,
     TRACKED,
     _assertion_document,
     _edited,
+    _problems,
     _record,
 )
 
@@ -56,9 +58,21 @@ def test_a_local_check_with_fewer_evaluations_than_resources_the_reading_names_i
     assert problems == [
         (
             "stages.runtime.scanners",
-            "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED "
-            "for each resource of its kind the reading names",
+            "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED "
+            "for each resource in its category the reading names",
         )
+    ]
+
+
+def test_the_resources_of_a_selected_type_are_the_ones_the_records_own_kinds_give(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A record written before anyone reviewed the type the assertion selects is read by that release's kinds."""
+    document = _record(LOCAL)
+    assert _problems(document) == []
+    document["change"]["resource_categories_digest"] = ship_earlier(monkeypatch, "aws_db_instance")
+    assert [what for _, what in _problems(document)] == [
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED, without a subject"
     ]
 
 

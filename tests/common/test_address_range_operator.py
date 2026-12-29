@@ -343,6 +343,7 @@ def test_a_long_list_of_hidden_values_is_answered_in_time_that_grows_with_its_le
     assert result["reason"] == "resource.after.list: redacted"
 
 
+NONE_LEFT_OUT: dict[str, list[str]] = {"arguments_left_out": []}
 _SSH = "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP"
 
 
@@ -390,7 +391,7 @@ def test_a_wide_range_with_no_ports_fails_only_for_a_protocol_that_has_ports(
     context = {
         "subject": {"kind": "resource", "key": "sha256:" + "0" * 64},
         "organization_scope": {"environment": {"name": "production", "production": True}},
-        "resource": {"id": "x", "type": type_name, "provider": "aws", "after": after},
+        "resource": {"id": "x", "type": type_name, "provider": "aws", "after": after, "tool_data": NONE_LEFT_OUT},
     }
     result = evaluate_with_opa(opa, capabilities, path, module.package, context)
     assert result["status"] == status, result

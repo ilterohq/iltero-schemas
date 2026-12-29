@@ -24,15 +24,9 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.coverage import Coverage, stage_outcome
 from iltero_schemas.models.image.platform_manifest import OCI_MANIFEST_MEDIA_TYPE
 from iltero_schemas.statement import VerifiedRunStatement, verify_run_statement
-from iltero_schemas.trust import (
-    SIGNING_KEYS,
-    OperatorSigningKeys,
-    SigningKey,
-    TrustedKey,
-    trusted_keys,
-)
+from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.vector_admission import ADMISSION_CASES, case_inputs, expectations_of
-from iltero_schemas.vectors.vector_run_statements import RUN_STATEMENT_KEY_ID
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import ROOT, VECTORS
 from tests.server_runs import verify_es256
@@ -60,7 +54,6 @@ def _decide(
     *,
     expectations: AdmissionExpectations | None = None,
     trust: Mapping[str, SigningKey] | None = None,
-    operator: OperatorSigningKeys | None = None,
     inputs: tuple[bytes, bytes, bytes] | None = None,
     image: str | None = None,
 ) -> AdmissionDecision:
@@ -73,8 +66,7 @@ def _decide(
         record,
         statement,
         expectations or expectations_of(case["expectations"]),
-        iltero=trust if trust is not None else TRUST_SETS[case["trust_set"]],
-        operator=operator,
+        keys=trust if trust is not None else TRUST_SETS[case["trust_set"]],
         signature_check=verify_es256,
     )
 
@@ -92,9 +84,9 @@ def _refused(name: str, reason: str) -> AdmissionDecision:
 def test_admitted_by_the_index_digest() -> None:
     decision = _decide("admitted_by_the_index_digest")
     assert (decision.admitted, decision.reason, decision.matched) == (True, "admitted", "image")
-    assert decision.key_id == RUN_STATEMENT_KEY_ID
+    assert decision.key_id == SERVER_KEY_ID
     assert decision.sentence == (
-        f"admitted: the run statement signed by {RUN_STATEMENT_KEY_ID} lists this build's record as accepted; the "
+        f"admitted: the run statement signed by {SERVER_KEY_ID} lists this build's record as accepted; the "
         "record states the checks the server required were met and its evidence whole"
     )
     assert decision.image_digest == CASES["admitted_by_the_index_digest"]["image_digest"]
@@ -141,28 +133,43 @@ def test_a_statement_that_is_not_the_layer_the_manifest_names_does_not_verify() 
     manifest, record, statement = case_inputs(CASES["admitted_by_the_index_digest"])
     decision = _decide("admitted_by_the_index_digest", inputs=(manifest, record, statement + b" "))
     assert decision.reason == "run_statement_not_verified"
-    assert decision.sentence == "the run statement does not verify: it is not the layer it names"
+    assert decision.sentence == "the run statement could not be verified: it is not the layer it names"
 
 
 def test_run_statement_not_verified() -> None:
     decision = _decide("statement_signed_with_a_revoked_key")
     assert decision.reason == "run_statement_not_verified"
-    assert decision.sentence.startswith("the run statement does not verify: the run statement's key is revoked")
+    assert decision.sentence.startswith("the run statement could not be verified: the run statement's key is revoked")
     assert decision.key_id is None
+
+
+def test_an_image_whose_assertion_bundle_was_signed_with_a_revoked_key_is_not_admitted() -> None:
+    refused = _decide("build_whose_assertion_bundle_was_signed_with_a_revoked_key")
+    assert (refused.admitted, refused.reason) == (False, "bundle_signing_key_revoked")
+    assert (
+        "dev-signing-key-vectors" in refused.sentence and "2026-11-27T00:00:00Z (key_compromised)" in refused.sentence
+    )
+    assert refused.sentence.endswith("build the image again in a new tracked run")
+
+
+def test_an_image_whose_assertion_bundle_was_signed_with_a_key_retired_since_is_admitted() -> None:
+    held = TRUST_SETS["development"]
+    key = dataclasses.replace(held["dev-signing-key-vectors"], status="retired", retired_at="2026-11-26T00:00:00Z")
+    assert _decide("admitted_by_the_index_digest", trust={**held, key.key_id: key}).admitted
 
 
 def test_a_revoked_key_is_not_admitted() -> None:
     revoked = _decide("statement_signed_with_a_revoked_key")
     assert (revoked.admitted, revoked.reason) == (False, "run_statement_not_verified")
-    assert revoked.sentence.startswith("the run statement does not verify: the run statement's key is revoked")
+    assert revoked.sentence.startswith("the run statement could not be verified: the run statement's key is revoked")
     assert _decide("admitted_by_the_index_digest").admitted
 
 
-def test_a_run_list_key_is_not_a_run_statement_key() -> None:
-    decision = _decide("statement_signed_with_a_run_list_key")
+def test_a_run_list_signed_with_the_same_key_is_not_a_run_statement() -> None:
+    decision = _decide("run_list_given_as_the_run_statement")
     assert decision.reason == "run_statement_not_verified"
-    assert decision.sentence == (
-        "the run statement does not verify: the run statement's key is trusted for another purpose than run statements"
+    assert decision.sentence.startswith(
+        "the run statement could not be verified: the envelope's payload is not a run statement this contract reads"
     )
 
 
@@ -172,45 +179,40 @@ def _operator_inputs() -> tuple[tuple[bytes, bytes, bytes], Signer]:
     subjects, predicate = statement_parts(BUILD)
     predicate["run"]["server"] = OPERATOR_SERVER
     signer = Signer()
-    statement = signer.envelope(
-        canonical_bytes(statement_document(subjects, predicate)), key_id="operator-run-statements"
-    )
+    statement = signer.envelope(canonical_bytes(statement_document(subjects, predicate)), key_id="operator-signing-key")
     layers = json.loads(manifest)
     layers["layers"][1] = {**layers["layers"][1], "digest": digest(statement), "size": len(statement)}
     return (canonical_bytes(layers), record, statement), signer
 
 
-def test_an_operator_key_admits_only_with_its_trust_file() -> None:
+def test_a_build_of_another_server_is_admitted_only_with_that_servers_keys() -> None:
     inputs, signer = _operator_inputs()
-    key_id = "operator-run-statements"
+    key_id = "operator-signing-key"
     key = dataclasses.replace(signer.key(key_id=key_id), server=OPERATOR_SERVER)
     # The build's checks came in a bundle signed by a key of the same server, which the record names.
     bundle_key_id = json.loads(case_inputs(CASES["admitted_by_the_index_digest"])[1])["stages"]["plan"]["execution"][
         "bundle"
     ]["key_id"]
-    bundle_key = dataclasses.replace(
-        signer.key(key_id=bundle_key_id, purpose="check_definitions"), server=OPERATOR_SERVER
-    )
-    operator = OperatorSigningKeys(
-        "Example Operator", OPERATOR_SERVER, {key_id: key, bundle_key_id: bundle_key}, "sha256:" + "0" * 64
-    )
+    bundle_key = dataclasses.replace(signer.key(key_id=bundle_key_id), server=OPERATOR_SERVER)
+    keys = {key_id: key, bundle_key_id: bundle_key}
     expectations = _with(
         expectations_of(CASES["admitted_by_the_index_digest"]["expectations"]),
         server=OPERATOR_SERVER,
         allowed_pipeline_definitions=None,
         required_assertions=None,
     )
-    without = _decide("admitted_by_the_index_digest", inputs=inputs, expectations=expectations, trust=SIGNING_KEYS)
+    without = _decide("admitted_by_the_index_digest", inputs=inputs, expectations=expectations, trust={})
     assert (without.admitted, without.reason) == (False, "run_statement_not_verified")
     assert (
-        without.sentence == "the run statement does not verify: the run statement's key is not one the trust set holds"
+        without.sentence
+        == "the run statement could not be verified: the run statement's signature was not checked: the signing keys "
+        "file given does not list the key it names (operator-signing-key), or no such file was given"
     )
     given = _decide(
         "admitted_by_the_index_digest",
         inputs=inputs,
         expectations=expectations,
-        trust=SIGNING_KEYS,
-        operator=operator,
+        trust=keys,
     )
     assert (given.admitted, given.key_id) == (True, key_id)
 
@@ -218,7 +220,7 @@ def test_an_operator_key_admits_only_with_its_trust_file() -> None:
 def test_another_server() -> None:
     decision = _refused("build_on_another_server", "another_server")
     assert decision.sentence == "the build ran on another server than the one this check admits"
-    assert decision.key_id == RUN_STATEMENT_KEY_ID
+    assert decision.key_id == SERVER_KEY_ID
 
 
 def test_another_organization() -> None:
@@ -347,7 +349,7 @@ def test_a_record_with_no_required_assertion_has_gaps() -> None:
 def test_another_image() -> None:
     decision = _refused("image_the_record_does_not_name", "another_image")
     assert decision.sentence == "the record names another image"
-    assert decision.key_id == RUN_STATEMENT_KEY_ID
+    assert decision.key_id == SERVER_KEY_ID
 
 
 def test_the_first_failing_check_decides() -> None:
@@ -375,8 +377,48 @@ def test_a_manifest_naming_the_wrong_statement_is_not_the_one_the_server_signed(
     assert decision.sentence.endswith("the run statement is the statement of another run")
 
 
+def test_an_image_whose_assertion_bundle_key_the_signing_keys_file_does_not_list_is_not_admitted() -> None:
+    decision = _refused(
+        "build_whose_assertion_bundle_key_the_signing_keys_file_does_not_list", "bundle_signing_key_not_held"
+    )
+    assert "does not list the key dev-signing-key-vectors" in decision.sentence
+    assert decision.sentence.endswith("get the current signing keys file from the server that opened the run")
+
+
+def test_an_image_whose_assertion_bundle_was_signed_with_a_key_of_another_server_is_not_admitted() -> None:
+    held = TRUST_SETS["development"]
+    key = dataclasses.replace(held["dev-signing-key-vectors"], server=OPERATOR_SERVER)
+    decision = _decide("admitted_by_the_index_digest", trust={**held, key.key_id: key})
+    assert (decision.admitted, decision.reason) == (False, "run_statement_does_not_hold")
+    assert decision.sentence.endswith("signed by a key that is not one of the server that opened the run")
+
+
+def test_a_record_that_does_not_count_decides_before_a_bundle_key_the_file_does_not_list() -> None:
+    decision = _decide("an_earlier_copy_a_later_record_replaced", trust=TRUST_SETS["assertion_bundle_key_not_listed"])
+    assert decision.reason == "not_the_record_that_counts"
+
+
+def test_a_statement_that_does_not_hold_decides_before_a_bundle_key_the_file_does_not_list() -> None:
+    """The comparison lists the unlisted key before the enforcement mode, and it does not hide that difference."""
+    car, verified, record_digest = _read_case("admitted_by_the_index_digest")
+    predicate = verified.statement.predicate
+    advisory = _with(predicate, settings=_with(predicate.settings, enforcement_mode="advisory"))
+    changed = dataclasses.replace(verified, statement=_with(verified.statement, predicate=advisory))
+    with pytest.raises(AttachedLayersRefusedError) as refused:
+        check_build_listed(car, changed, TRUST_SETS["assertion_bundle_key_not_listed"], record_digest)
+    assert refused.value.reason == "run_statement_does_not_hold"
+    assert refused.value.sentence.endswith("ran in another enforcement mode than the run's settings")
+
+
 def test_every_reason_has_a_fixed_sentence_but_admitted_and_the_ones_that_quote_a_message() -> None:
-    quoting = {"attached_record_unreadable", "run_statement_not_verified", "run_statement_does_not_hold", "admitted"}
+    quoting = {
+        "attached_record_unreadable",
+        "run_statement_not_verified",
+        "run_statement_does_not_hold",
+        "bundle_signing_key_not_held",
+        "bundle_signing_key_revoked",
+        "admitted",
+    }
     assert set(ADMISSION_REASONS) - quoting == set(SENTENCES)
 
 
@@ -385,15 +427,15 @@ def test_the_decision_is_the_same_for_the_same_inputs() -> None:
     assert _decide("build_whose_checks_were_not_all_met") == _decide("build_whose_checks_were_not_all_met")
 
 
-def _read_case(name: str) -> tuple[CAR, VerifiedRunStatement[TrustedKey], str]:
+def _read_case(name: str) -> tuple[CAR, VerifiedRunStatement, str]:
     """The record, the verified run statement and the record's digest of the case ``name``."""
     case = CASES[name]
     _manifest, record, statement = case_inputs(case)
-    verified = verify_run_statement(statement, trusted_keys(TRUST_SETS[case["trust_set"]], None), verify_es256)
+    verified = verify_run_statement(statement, TRUST_SETS[case["trust_set"]], verify_es256)
     return CAR.model_validate(json.loads(record)), verified, digest(record)
 
 
-def _without(verified: VerifiedRunStatement[TrustedKey], **units: Any) -> VerifiedRunStatement[TrustedKey]:
+def _without(verified: VerifiedRunStatement, **units: Any) -> VerifiedRunStatement:
     """``verified`` with its first unit changed by the fields of ``units``, or, with ``units`` empty, with no unit."""
     predicate = verified.statement.predicate
     changed = [predicate.units[0].model_copy(update=units)] if units else []
@@ -401,7 +443,7 @@ def _without(verified: VerifiedRunStatement[TrustedKey], **units: Any) -> Verifi
     return dataclasses.replace(verified, statement=statement)
 
 
-def _refusal_of_the_plan_stage(verified: VerifiedRunStatement[TrustedKey], car: CAR, record_digest: str) -> str:
+def _refusal_of_the_plan_stage(verified: VerifiedRunStatement, car: CAR, record_digest: str) -> str:
     """The reason the plan stage lookup the check of the attached layers makes, and admission with it, refuses ``car``
     with ``verified``."""
     with pytest.raises(AttachedLayersRefusedError) as refused:

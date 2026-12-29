@@ -3095,7 +3095,7 @@
       ]
     },
     "remove": [],
-    "message": "an approval a CI deployment review gave names the approver's account at the CI system, never an Iltero user id"
+    "message": "an approval a CI deployment review gave names the approver's account at the CI system, never a user id"
   },
   {
     "name": "approval_made_in_iltero_naming_a_github_account",
@@ -3129,7 +3129,7 @@
       ]
     },
     "remove": [],
-    "message": "an approval made in Iltero names the approver by their Iltero user id in the organization"
+    "message": "an approval made in Iltero names the approver by their user id in the organization"
   },
   {
     "name": "approval_made_in_iltero_naming_an_iltero_user_id_that_is_not_a_uuid",
@@ -3163,7 +3163,7 @@
       ]
     },
     "remove": [],
-    "message": "an Iltero user is named by their Iltero user id in the organization, which is a lowercase UUID"
+    "message": "an Iltero user is named by their user id in the organization, which is a lowercase UUID"
   },
   {
     "name": "approval_made_in_iltero_naming_the_provider_iltero",
@@ -6400,7 +6400,7 @@
       ]
     },
     "remove": [],
-    "message": "the required reviewers of a review in Iltero are Iltero users, named by their Iltero user id"
+    "message": "the required reviewers of a review in Iltero are Iltero users, named by their user id"
   },
   {
     "name": "approval_saying_not_an_author_beside_writers_the_server_did_not_read",
@@ -6516,5 +6516,285 @@
       "/commit_review/commits_not_reviewed_list_complete"
     ],
     "message": "an approval says its approver is not an author of the change, but the commit review's head commit is its review starting point and it counted no commit, so the server did not read every author"
+  },
+  {
+    "name": "related_resource_matched_to_every_instance",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/related/0/tool_data/match": "every_instance"
+    },
+    "remove": [],
+    "message": "Input should be 'instance' or 'inferred_instance'"
+  },
+  {
+    "name": "related_resource_that_does_not_say_how_it_was_matched",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/related/0/tool_data/match": null
+    },
+    "remove": [],
+    "message": "Input should be 'instance' or 'inferred_instance'"
+  },
+  {
+    "name": "related_resource_whose_match_is_unknown_for_another_reason",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/related/0/tool_data/match": {
+        "__unknown": true,
+        "reason": "known_after_deploy"
+      }
+    },
+    "remove": [],
+    "message": "Input should be 'referenced_resource_not_shown'"
+  },
+  {
+    "name": "related_resource_listed_by_a_bucket_name_that_is_another_buckets",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/after/bucket": "payments-logs",
+      "/resource/related/1/resource/after/bucket": "another-bucket"
+    },
+    "remove": [],
+    "message": "a related resource is listed by its bucket attribute, but that attribute's known value is the bucket of another resource"
+  },
+  {
+    "name": "removed_setting_that_held_neither_the_old_nor_the_new_name_of_its_bucket",
+    "vector": "iac/plan_resource_with_its_new_name_beside_a_removed_setting_that_held_the_old_one.json",
+    "set": {
+      "/resource/before/bucket": "another-bucket"
+    },
+    "remove": [],
+    "message": "a related resource is listed by its bucket attribute, but that attribute's known value is the bucket of another resource"
+  },
+  {
+    "name": "related_resource_listed_by_a_shown_name_for_a_bucket_named_only_after_the_deployment",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/related/1/resource/after/bucket": "corp-shared"
+    },
+    "remove": [],
+    "message": "a related resource is listed by its bucket attribute, but the plan shows that attribute's value and this resource's own bucket is known only after the deployment, so the value was not read from it"
+  },
+  {
+    "name": "input_naming_resource_categories_no_release_shipped",
+    "vector": "iac/plan_resource.json",
+    "set": {
+      "/plan/resource_categories_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "remove": [],
+    "message": "the resource categories a document was written with are ones this release of the contract or an earlier one shipped"
+  },
+  {
+    "name": "input_giving_the_unknown_marker_to_a_type_in_no_category",
+    "vector": "iac/plan_resource_beside_a_type_in_no_category.json",
+    "set": {
+      "/plan/resources/1/category": {
+        "__unknown": true,
+        "reason": "resource_type_not_reviewed"
+      }
+    },
+    "remove": [],
+    "message": "every entry names the category the terraform table gives its type"
+  },
+  {
+    "name": "input_giving_uncategorized_to_a_type_nobody_reviewed",
+    "vector": "iac/plan_resource_beside_a_type_in_no_category.json",
+    "set": {
+      "/plan/resources/1/type": "aws_lb",
+      "/plan/resources/1/id": "aws_lb.workers"
+    },
+    "remove": [],
+    "message": "every entry names the category the terraform table gives its type"
+  },
+  {
+    "name": "input_giving_uncategorized_to_a_type_that_has_a_category",
+    "vector": "iac/plan_resource_beside_a_type_in_no_category.json",
+    "set": {
+      "/plan/resources/0/category": "uncategorized"
+    },
+    "remove": [],
+    "message": "every entry names the category the terraform table gives its type"
+  },
+  {
+    "name": "argument_left_out_whose_value_the_input_shows",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/after/ingress": []
+    },
+    "remove": [],
+    "message": "an argument the configuration leaves out is listed only when its whole planned value is known only after the deployment"
+  },
+  {
+    "name": "argument_left_out_that_the_contract_does_not_list",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/tool_data/arguments_left_out": [
+        "egress"
+      ]
+    },
+    "remove": [],
+    "message": "a resource lists an argument its configuration leaves out, but the contract does not list that argument for this provider and resource type"
+  },
+  {
+    "name": "argument_left_out_named_twice",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/tool_data/arguments_left_out": [
+        "ingress",
+        "ingress"
+      ]
+    },
+    "remove": [],
+    "message": "the arguments left out are sorted and named once"
+  },
+  {
+    "name": "argument_left_out_of_another_resource_type",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/type": "aws_instance"
+    },
+    "remove": [],
+    "message": "a resource lists an argument its configuration leaves out, but the contract does not list that argument for this provider and resource type"
+  },
+  {
+    "name": "argument_left_out_of_a_resource_of_another_provider",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/tool_data/provider_source": "registry.terraform.io/another/aws"
+    },
+    "remove": [],
+    "message": "a resource lists an argument its configuration leaves out, but the contract does not list that argument for this provider and resource type"
+  },
+  {
+    "name": "argument_left_out_of_a_resource_the_plan_updates",
+    "vector": "iac/plan_resource_of_a_new_group_whose_code_gives_no_ingress.json",
+    "set": {
+      "/resource/action": "update"
+    },
+    "remove": [],
+    "message": "a resource lists an argument its configuration leaves out, but the plan does not create or replace the resource"
+  },
+  {
+    "name": "flow_log_listed_by_the_id_of_another_network",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/type": "aws_vpc",
+      "/resource/after": {
+        "id": "vpc-0a1b2c3d4e5f60718"
+      },
+      "/resource/related/1/type": "aws_flow_log",
+      "/resource/related/1/via": [
+        "vpc_id"
+      ],
+      "/resource/related/1/resource/after": {
+        "vpc_id": "vpc-0f0e0d0c0b0a09080"
+      }
+    },
+    "remove": [],
+    "message": "a related resource is listed by its vpc_id attribute, but that attribute's known value is the id of another resource"
+  },
+  {
+    "name": "bucket_logging_listed_by_the_name_of_another_bucket",
+    "vector": "iac/plan_resource_with_related_settings.json",
+    "set": {
+      "/resource/after/bucket": "payments-logs",
+      "/resource/related/1/type": "aws_s3_bucket_logging",
+      "/resource/related/1/via": [
+        "bucket"
+      ],
+      "/resource/related/1/resource/after": {
+        "bucket": "another-bucket"
+      }
+    },
+    "remove": [],
+    "message": "a related resource is listed by its bucket attribute, but that attribute's known value is the bucket of another resource"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_whose_value_the_input_shows",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/after/kms_key_id": "arn"
+    },
+    "remove": [],
+    "message": "an argument that refers to another resource is listed only when its whole planned value is known only after the deployment"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_that_the_input_does_not_hold",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/tool_data/arguments_that_refer_to_a_resource": [
+        {
+          "argument": "encryption_config.provider.key_arn",
+          "configured_address": "module.keys.aws_kms_key.data",
+          "resource_type": "aws_kms_key",
+          "attribute": "arn"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an argument that refers to another resource is listed only when its whole planned value is known only after the deployment"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_of_a_resource_the_plan_leaves_unchanged",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/action": "no-op"
+    },
+    "remove": [],
+    "message": "a resource lists an argument that refers to another resource, but the plan does not create, replace or change the resource"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_named_twice",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/tool_data/arguments_that_refer_to_a_resource": [
+        {
+          "argument": "kms_key_id",
+          "configured_address": "module.keys.aws_kms_key.data",
+          "resource_type": "aws_kms_key",
+          "attribute": "arn"
+        },
+        {
+          "argument": "kms_key_id",
+          "configured_address": "module.keys.aws_kms_key.data",
+          "resource_type": "aws_kms_key",
+          "attribute": "arn"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the arguments that refer to another resource are sorted and named once"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_whose_address_names_another_type",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/tool_data/arguments_that_refer_to_a_resource": [
+        {
+          "argument": "kms_key_id",
+          "configured_address": "module.keys.aws_kms_key.data",
+          "resource_type": "aws_s3_bucket",
+          "attribute": "arn"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the address of the resource an argument refers to names its type, and no instance key"
+  },
+  {
+    "name": "argument_that_refers_to_another_resource_whose_address_names_an_instance",
+    "vector": "iac/plan_resource_whose_key_refers_to_another_resource.json",
+    "set": {
+      "/resource/tool_data/arguments_that_refer_to_a_resource": [
+        {
+          "argument": "kms_key_id",
+          "configured_address": "module.keys.aws_kms_key.data[0]",
+          "resource_type": "aws_kms_key",
+          "attribute": "arn"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the address of the resource an argument refers to names its type, and no instance key"
   }
 ]

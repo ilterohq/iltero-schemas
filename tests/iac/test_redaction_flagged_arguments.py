@@ -124,8 +124,13 @@ def test_a_record_whose_resource_address_is_hidden_has_no_redaction_problem_for_
     }
     kept = _kept(plan)
     assert is_redaction_marker(kept["resource_changes"][0]["address"])
-    marks, anchors, names = plan_reading(kept)
-    assert redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names).count == 0
+    marks, anchors, names, shown_settings = plan_reading(kept)
+    assert (
+        redaction_problems(
+            BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names, shown_settings=shown_settings
+        ).count
+        == 0
+    )
     assert kept["configuration"]["root_module"]["resources"][0]["expressions"]["bucket"] == BUCKET_REFERENCES
 
 
@@ -149,8 +154,13 @@ def test_plain_text_under_each_kind_of_name_is_hidden_or_reported(name: str, kin
     if is_redaction_marker(value):
         assert value["reason"] == "deny_key"
         return
-    marks, anchors, names = plan_reading(kept)
-    assert redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names).count == 0
+    marks, anchors, names, shown_settings = plan_reading(kept)
+    assert (
+        redaction_problems(
+            BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=names, shown_settings=shown_settings
+        ).count
+        == 0
+    )
     assert value == "a plain text value" or value == "a plain text"
 
 
@@ -170,7 +180,7 @@ def test_each_kind_of_name_the_policy_lists_is_one_the_walk_finds_and_each_it_fi
             },
         },
     }
-    _marks, _anchors, names = plan_reading(plan)
+    _marks, _anchors, names, _settings = plan_reading(plan)
     kinds = set()
     for path in names:
         parent = "root_variables" if path[0] == "variables" else str(path[-2]) if len(path) > 1 else ""

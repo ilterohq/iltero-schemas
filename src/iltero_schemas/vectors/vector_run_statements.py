@@ -1,16 +1,8 @@
 """The run statements of the conformance vectors: which records they are of and what each states.
 
-``RUN_STATEMENT_KEY_ID`` is the development key that signs them, and ``OPERATOR_RUN_STATEMENT_KEY_ID`` one of the sample
-operator's server (``OPERATOR_SERVER``), for the cases of a statement another server signed.
-``SUCCESSOR_RUN_STATEMENT_KEY_ID`` and ``SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID`` are later development keys of the
-development server, whose status began after the vectors' runs ended, for the cases of re-issued statements.
-``AUDIT_PACKAGE_KEY_ID`` is a development key of the audit package purpose, which signs the audit package vectors and
-the cases of a document signed with a key of that purpose that every other checker refuses, and
-``SUCCESSOR_AUDIT_PACKAGE_KEY_ID`` a later one that re-issues them. All six are listed in a development trust
-file of their own, ``signing_keys/run_statements.json`` (``RUN_STATEMENT_KEYS_FILE``), not in
-``signing_keys/development.json``: the records name the digest of that file, and the statements name the digests of
-the records, so signing the statements again never changes the records. ``run_statement_vector_keys`` reads the
-keys of ``signing_keys/development.json`` and of that file, by key id.
+They are signed with the keys ``vector_signing_keys`` names: the development server's, listed in
+``signing_keys/development.json``, and the sample operator's, in ``signing_keys/another_server.json``.
+``run_statement_vector_keys`` reads the keys of both files, by key id.
 ``tracked_records`` names every record of a tracked run a statement is made of.
 ``vector_scan_settings.served_scan_settings`` gives what the server held a record's scanners to, as its stages say
 it.
@@ -68,7 +60,7 @@ from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.statement.payload import served_part_digest
 from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS
-from iltero_schemas.trust import SigningKey, parse_signing_keys
+from iltero_schemas.trust import SigningKey, read_signing_keys_file
 from iltero_schemas.vectors.earlier_records import earlier_record_bytes
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_kept_file_storage import attested_kept_file_storage, storage_setting
@@ -82,29 +74,28 @@ from iltero_schemas.vectors.vector_sample_runs import (
     unreached_stage_required_assertions,
 )
 from iltero_schemas.vectors.vector_scan_settings import served_scan_settings
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, vector_signing_keys
+from iltero_schemas.vectors.vector_signing_keys import (
+    ANOTHER_SERVER_KEYS_FILE,
+    DEVELOPMENT_SERVER,
+    vector_signing_keys,
+)
+from iltero_schemas.vectors.vector_signing_keys import OPERATOR_SERVER as OPERATOR_SERVER
 
 __all__ = [
     "ANOTHER_ORGANIZATION_ID",
+    "ANOTHER_SERVER_KEYS_FILE",
     "ATTEMPT_STARTER",
-    "AUDIT_PACKAGE_KEY_ID",
     "CITATION",
     "CI_JOB",
     "CI_JOB_DEFINITION",
     "MACHINE_USERS",
     "NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS",
-    "OPERATOR_RUN_STATEMENT_KEY_ID",
     "OPERATOR_SERVER",
     "PACKAGED_RECORD",
     "POLICY_VERSION",
     "RECORDS",
     "RETENTION_DAYS",
     "RUN_STARTER",
-    "RUN_STATEMENT_KEYS_FILE",
-    "RUN_STATEMENT_KEY_ID",
-    "SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID",
-    "SUCCESSOR_AUDIT_PACKAGE_KEY_ID",
-    "SUCCESSOR_RUN_STATEMENT_KEY_ID",
     "UNPACKAGED_RECORD",
     "VECTOR_ORGANIZATION_ID",
     "VERIFIED_CI_FIELDS",
@@ -121,20 +112,6 @@ __all__ = [
 # organization.
 VECTOR_ORGANIZATION_ID = "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46"
 ANOTHER_ORGANIZATION_ID = "d5c3b0f2-4a69-4e7b-8c11-2f9e6b3a0d57"
-RUN_STATEMENT_KEY_ID = "dev-run-statements"
-# A development key of the run statement purpose that belongs to another server, the sample operator's: a statement it
-# signs names that server.
-OPERATOR_RUN_STATEMENT_KEY_ID = "dev-operator-run-statements"
-OPERATOR_SERVER = "iltero.operator.example"
-# Development keys of the run statement purpose and the development server that followed ``RUN_STATEMENT_KEY_ID``, one
-# after the other, and re-issue its statements once it, and then the first of them, is revoked.
-SUCCESSOR_RUN_STATEMENT_KEY_ID = "dev-run-statements-successor"
-SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID = "dev-run-statements-second-successor"
-# A development key of the audit package purpose, of the development server, and a later one that re-issues what the
-# first signed once it is revoked.
-AUDIT_PACKAGE_KEY_ID = "dev-audit-packages"
-SUCCESSOR_AUDIT_PACKAGE_KEY_ID = "dev-audit-packages-successor"
-RUN_STATEMENT_KEYS_FILE = VECTORS / "signing_keys" / "run_statements.json"
 RECORDS = VECTORS / "records"
 # The packaged record, and the record it was packaged from, whose statement it is read with.
 PACKAGED_RECORD = "iac/tracked_run_post_verify_packaged.json"
@@ -195,11 +172,12 @@ def tracked_records() -> list[str]:
 
 
 def run_statement_vector_keys() -> dict[str, SigningKey]:
-    """The development keys of ``signing_keys/development.json`` and ``signing_keys/run_statements.json``, by key
-    id."""
+    """The development keys of ``signing_keys/development.json`` and ``signing_keys/another_server.json``, by
+    key id. A real reader's file holds one server's keys; here the second server's are held too, to show that a key of
+    another server is refused."""
     return {
         **vector_signing_keys(),
-        **parse_signing_keys(RUN_STATEMENT_KEYS_FILE.read_bytes(), development=True),
+        **read_signing_keys_file(ANOTHER_SERVER_KEYS_FILE.read_bytes(), development=True).keys,
     }
 
 
@@ -251,7 +229,7 @@ def server_reply(car: CAR, name: str, kept: Mapping[str, bytes]) -> dict[str, An
 def _decided_again(car: CAR, name: str, *, latest: bool) -> str:
     """What the server states of the policy results of the record it accepted at ``name`` (``car`` at its latest stage;
     at an earlier one, a stand-in that holds the evaluations of the stages up to it), when it decided again every
-    evaluation it selects and got the same results."""
+    evaluation it selects and found no difference."""
     if latest:
         return policy_results_when_decided_again(car)
     held = RUN_STAGES[: RUN_STAGES.index(name) + 1]

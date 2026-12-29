@@ -1,0 +1,32 @@
+[
+  {
+    "name": "integer_beyond_the_exact_range",
+    "value": 9007199254740992,
+    "message": "an integer is outside the range JSON numbers hold exactly"
+  },
+  {
+    "name": "decimal_written_as_an_integer_beyond_the_exact_range",
+    "value": 1e+20,
+    "message": "a number would be written as an integer outside the range JSON numbers hold exactly"
+  },
+  {
+    "name": "smallest_decimal_written_as_an_integer_beyond_the_exact_range",
+    "value": 9007199254740992.0,
+    "message": "a number would be written as an integer outside the range JSON numbers hold exactly"
+  },
+  {
+    "name": "largest_decimal_written_as_an_integer_beyond_the_exact_range",
+    "value": 9.999999999999999e+20,
+    "message": "a number would be written as an integer outside the range JSON numbers hold exactly"
+  },
+  {
+    "name": "negative_decimal_inside_an_object_and_a_list",
+    "value": {
+      "limits": [
+        1,
+        -1e+20
+      ]
+    },
+    "message": "a number would be written as an integer outside the range JSON numbers hold exactly"
+  }
+]

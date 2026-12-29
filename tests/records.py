@@ -19,6 +19,7 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
 from iltero_schemas.models.common.coverage import Coverage, StageOutcome, stage_outcome
+from iltero_schemas.models.common.coverage_gaps import VALUE_ONLY_A_SERVER_SUPPLIES
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.events_file import EVENTS_FILE_KIND
 from iltero_schemas.models.common.fields import Identity
@@ -253,6 +254,18 @@ def with_top_level(document: dict[str, Any]) -> dict[str, Any]:
     except ValueError:
         pass  # stages that cannot be combined: the structure is what a test is about
     return document
+
+
+def leaving_no_check_to_a_server(document: dict[str, Any]) -> dict[str, Any]:
+    """``document`` counting no check that needs a value only a server supplies, with the verdict and evidence status
+    each stage's counts then give: a record of a run the server opened has no such check."""
+    for each in document["stages"].values():
+        gaps = [gap for gap in each["coverage"]["gaps"] if gap["kind"] != VALUE_ONLY_A_SERVER_SUPPLIES]
+        if gaps != each["coverage"]["gaps"]:
+            each["coverage"]["gaps"] = gaps
+            outcome = stage_outcome(Coverage.model_validate(each["coverage"])).model_dump(mode="json")
+            each.update({key: outcome[key] for key in ("verdict", "evidence_status")})
+    return with_top_level(document)
 
 
 def combined_again(document: dict[str, Any]) -> dict[str, Any]:

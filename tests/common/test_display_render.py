@@ -95,7 +95,7 @@ def test_the_vectors_cover_every_note_and_both_signers() -> None:
         "scanner_settings_not_checked",
     ):
         assert f"/notes/{note}" in entries
-    assert {"/signed_by/iltero", "/signed_by/operator", "/always_shown/compliance"} <= entries
+    assert {"/signed_by", "/always_shown/compliance"} <= entries
     assert any("refused" in case for case in CASES)
 
     limit = "/notes/vulnerability_database_age/limit/"

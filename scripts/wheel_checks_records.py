@@ -36,7 +36,6 @@ from iltero_schemas.vectors.paths import HAND_MADE_RECORDS, VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, report_source, vector_report
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
-from iltero_schemas.vectors.vector_signing_keys import scanner_check_mapping_keys
 from iltero_schemas.verifier.record_results import record_results
 
 
@@ -46,7 +45,11 @@ def check_reports_expected() -> None:
         for path, case in cases("reports_expected", change_types=(change_type,)):
             source: dict[str, Any] = {
                 "every_accepted_record_required": False,
-                **{key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case},
+                **{
+                    key: case[key]
+                    for key in ("record", "run_statement", "signing_keys_file_issued_later", "no_signing_keys_file")
+                    if key in case
+                },
             }
             if "case" in case["record"]:
                 given = report_source(change_type, source)
@@ -122,7 +125,7 @@ def check_attached_build_records() -> None:
 def check_scanner_check_mapping_descriptors() -> None:
     folder = ("scanner_check_mapping_descriptors", "iac")
     served = read_vector(*folder, "served_catalog.json")
-    keys = {**run_statement_vector_keys(), **scanner_check_mapping_keys()}
+    keys = run_statement_vector_keys()
     checked = check_scanner_check_mapping_descriptor(ScannerCheckMappingDescriptor.model_validate(served), keys)
     path = "/".join((*folder, "served_catalog.json"))
     require(checked.descriptor_digest == digest_of(served), path)

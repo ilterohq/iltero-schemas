@@ -31,7 +31,9 @@ from iltero_schemas.audit_package import (
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import (
+    CITED_FILE_STORE_KEY_MAX_BYTES,
     LONGEST_RUN_FOLDER_PATH,
+    MEMBER_PATH_MAX_BYTES,
     RUN_ID_LENGTH,
     STORE_KEY_DIGEST_HEX_LENGTH,
     STORE_KEY_MAX_BYTES,
@@ -335,6 +337,8 @@ def test_the_longest_cited_path_with_the_longest_run_id_digest_and_prefix_fits_a
         "0" * RUN_ID_LENGTH, "sha256:" + "ab" * (STORE_KEY_DIGEST_HEX_LENGTH // 2), _LONGEST_MEMBER_PATH
     )
     assert STORE_PREFIX_MAX_BYTES + len(key.encode("utf-8")) <= STORE_KEY_MAX_BYTES == 1024
+    assert len(_LONGEST_MEMBER_PATH.encode("utf-8")) == MEMBER_PATH_MAX_BYTES == 214
+    assert len(key.encode("utf-8")) == CITED_FILE_STORE_KEY_MAX_BYTES == 316
 
 
 def test_an_old_flat_key_without_the_path_is_not_found() -> None:

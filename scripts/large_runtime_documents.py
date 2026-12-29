@@ -36,7 +36,7 @@ REGION = "us-east-1"
 # Every this many resources one fails its check, so some evaluations are listed as failed.
 FAIL_EVERY = 50
 # The checks of the sample's own assertion that every generated check is a copy of.
-SAMPLE_ASSERTION = "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
+SAMPLE_ASSERTION = "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED"
 SAMPLE_RULE = "rds_instance_storage_encrypted"
 USUAL_IDENTITY_LENGTH = "usual"
 LONGEST_IDENTITY_LENGTH = "longest"

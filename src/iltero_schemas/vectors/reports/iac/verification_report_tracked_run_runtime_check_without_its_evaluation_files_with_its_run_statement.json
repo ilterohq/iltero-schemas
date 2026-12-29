@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:69778bcde0e18cb18a46af2835e9c4dcd8390acc2cd4817fb183c3557c0ec53c"
+    "digest": "sha256:bc6cacf329dfaa442d376d1b6378cd214a71ab3719281d9f4317b597a1b32e32"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "runtime_files_not_given"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
+    "digest": "sha256:ff3dcfb742e9ed1842ff3833faf4474d229f3103885fbcc1a0808c318886ab4f",
     "listed_as": "subject",
     "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
@@ -56,14 +60,14 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "runtime": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "runtime": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
       "state": "could_not_decide",
       "reason": "runtime_files_not_given",
-      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:3fb1290efe3ff25e2ac368e23e408d28c358b0f81149629ba342789ee4357351."
+      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:ce07a50ed97712c33a6e85016477166f068192c1cfc9ee9449bb3bb8f1075af1."
     },
     "source_identity": {
       "state": "could_not_decide",

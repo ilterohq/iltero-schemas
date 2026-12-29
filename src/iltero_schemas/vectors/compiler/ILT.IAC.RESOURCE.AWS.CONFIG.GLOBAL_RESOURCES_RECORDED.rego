@@ -8,13 +8,18 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:1424d80a3277212a9934f23017851b6002c0657c904f6019098a65ef792b6180"
+assertion_source_digest := "sha256:f6cb05cd68bf6705addfb99a782bfdaa12ddcc518d58dc62a2c4efae5b38f72d"
 
 _has_when := false
 
 _guard := _true
 
-_check := {"status": "unknown", "unknown": {"path": "assert", "reason": "observed_by_scanners"}, "predicates": []}
+_check := exists_of(lookup("resource.after.recording_group"), [where_1(e1) | some e1 in elements(lookup("resource.after.recording_group"))])
+
+where_1(item) := all_of([
+	predicate("equal", lookup_item(item, "item.all_supported"), literal(true)),
+	predicate("equal", lookup_item(item, "item.include_global_resource_types"), literal(true)),
+])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

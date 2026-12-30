@@ -2,8 +2,9 @@ name: Scheduled checks
 
 # Every Monday morning (UTC), and on demand: audits the locked dependencies against known vulnerabilities and compares
 # the pinned tools with the newest release their makers published. A finding opens, or updates, one issue, and adds a
-# comment when the findings are not the ones the issue lists. When nothing is found, an open issue is closed. A check
-# that does not finish keeps the text of an open issue and adds a comment to it, or opens an issue when none is open.
+# comment when the findings are not the ones the issue lists. When nothing is found, an open issue is closed. When all
+# or part of the check does not finish, an open issue keeps its text. What this run found is added below it, with a
+# comment, unless the issue already holds it. When no issue is open, one is opened.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -90,11 +91,9 @@ jobs:
         run: |
           python -I scripts/scheduled_check_report.py --releases "$RUNNER_TEMP/releases.md" \
             --releases-code "$RELEASES_RC" --audits "$RUNNER_TEMP/audits" --run-url "$RUN_URL" \
-            --output "$RUNNER_TEMP/issue.md"
+            --output "$RUNNER_TEMP/issue.md" --result "$RUNNER_TEMP/result"
           cat "$RUNNER_TEMP/issue.md"
-          result=findings
-          if [ ! -s "$RUNNER_TEMP/issue.md" ]; then result=clean; fi
-          echo "result=$result" >> "$GITHUB_OUTPUT"
+          echo "result=$(cat "$RUNNER_TEMP/result")" >> "$GITHUB_OUTPUT"
           delimiter="report_$(openssl rand -hex 16)"
           {
             echo "report<<$delimiter"
@@ -143,9 +142,18 @@ jobs:
           if [ "$CHECK_RESULT" = "success" ] && [ "$RESULT" = "findings" ] && [ -n "$marker" ]; then
             body="$REPORT"
             comment="The result of the scheduled check changed. See the text of this issue and the run: $RUN_URL"
+          elif [ "$CHECK_RESULT" = "success" ] && [ "$RESULT" = "unfinished" ] && [ -n "$marker" ]; then
+            # Only part of the check finished. The findings an open issue lists may still apply, so its text is kept and
+            # what this run found is added below it.
+            comment="Part of the scheduled check did not finish. The earlier text of this issue is kept, and what"
+            comment="$comment this run found is added after it. See the run: $RUN_URL"
+            added="A later check finished only in part. Its result:"
+            if grep -qF -- "$marker" <<< "$current"; then exit 0; fi
+            body="$REPORT"
+            if [ -n "$current" ]; then body=$(printf '%s\n\n---\n\n%s\n\n%s' "$current" "$added" "$REPORT"); fi
           else
-            # The check did not finish, for example because the job ran out of time. The findings an open issue lists may
-            # still apply, so its text is kept.
+            # The check has no report, for example because the job ran out of time. The findings an open issue lists
+            # may still apply, so its text is kept.
             marker="<!-- the last check did not finish -->"
             comment="The scheduled check could not run to the end. See the run: $RUN_URL"
             body=$(printf '%s\n\n%s' "${current:-$comment}" "$marker")

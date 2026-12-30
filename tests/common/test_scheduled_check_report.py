@@ -34,6 +34,7 @@ def _found(*rows: tuple[str, str, str]) -> str:
 
 CLEAN = _found()
 AUDIT = _found(("orjson", "3.13.0", "PYSEC-2026-4404"), ("asteval", "1.0.6", "GHSA-9w56-46f6-3qhx"))
+OTHER_AUDIT = _found(("ecdsa", "0.19.2", "PYSEC-2026-1325"))
 NOT_FINISHED = "Part of the dependency audit did not finish"
 linux_step = pytest.mark.skipif(sys.platform == "win32", reason="the workflow's steps run on Linux only")
 
@@ -72,9 +73,14 @@ def _report(tmp_path: Path, folder: Path, *, releases: str = "", code: int = 0) 
     table, output = tmp_path / "releases.md", tmp_path / "issue.md"
     table.write_text(releases, encoding="utf-8")
     arguments = ["--releases", str(table), "--releases-code", str(code), "--audits", str(folder)]
-    arguments += ["--run-url", RUN_URL, "--output", str(output)]
+    arguments += ["--run-url", RUN_URL, "--output", str(output), "--result", str(tmp_path / "result")]
     subprocess.run([sys.executable, "-I", str(SCRIPT), *arguments], check=True)  # noqa: S603
     return output.read_text(encoding="utf-8")
+
+
+def _result(tmp_path: Path) -> str:
+    """The word in the result file of the last ``_text`` or ``_report`` call."""
+    return (tmp_path / "result").read_text(encoding="utf-8").strip()
 
 
 def _marker(text: str) -> str:
@@ -147,6 +153,26 @@ def test_an_audit_that_stopped_before_its_last_list_is_said(tmp_path: Path) -> N
     assert NOT_FINISHED in _report(tmp_path, tmp_path / "a folder that was never made")
 
 
+@pytest.mark.parametrize(
+    ("audit", "code", "result"),
+    [
+        (CLEAN, 0, "clean"),
+        (AUDIT, 0, "findings"),
+        (CLEAN, 3, "findings"),
+        (CLEAN, 1, "unfinished"),
+        (AUDIT, 2, "unfinished"),
+        (AUDIT, 4, "unfinished"),
+        ("", 0, "unfinished"),
+        ("", 3, "unfinished"),
+    ],
+)
+def test_the_result_is_unfinished_when_any_part_of_the_check_did_not_finish(
+    tmp_path: Path, audit: str, code: int, result: str
+) -> None:
+    _text(tmp_path, {"one": audit}, releases="table", code=code)
+    assert _result(tmp_path) == result
+
+
 def test_the_marker_changes_only_when_a_finding_does(tmp_path: Path, releases_script: ModuleType) -> None:
     def marker(releases: str, audit: str = AUDIT) -> str:
         return _marker(_text(tmp_path, {"one": audit}, releases=releases, code=3))
@@ -154,7 +180,8 @@ def test_the_marker_changes_only_when_a_finding_does(tmp_path: Path, releases_sc
     first = marker(_table(releases_script))
     assert marker(_table(releases_script, newest="0.78.0", day=20)) == first
     assert marker(_table(releases_script, passed=False)) != first
-    assert marker(_table(releases_script), _found(("ecdsa", "0.19.2", "PYSEC-2026-1325"))) != first
+    assert marker(_table(releases_script), OTHER_AUDIT) != first
+    assert _marker(_text(tmp_path, {"one": AUDIT, "two": ""}, releases=_table(releases_script), code=3)) != first
 
 
 def _step(job: str, name: str) -> str:
@@ -221,15 +248,18 @@ class Issue:
     def __init__(self, tmp_path: Path) -> None:
         self.tmp_path = tmp_path
         self.body: str | None = None
+        self.comment = ""
 
     def after(self, report: str, check: str = "success", result: str | None = None) -> list[str]:
-        """The commands the step runs for ``report``; ``body`` is then the text of the open issue. ``result`` is what
-        the report step gives for this report, unless a test names another one."""
+        """The commands the step runs for ``report``; ``body`` is then the text of the open issue and ``comment`` the
+        last comment. ``result`` is ``findings`` for a report and ``clean`` without one, unless a test names another."""
         calls = self.tmp_path / "calls"
         calls.write_text("", encoding="utf-8")
         gh = (
             "name = sys.argv[2]\n"
             "text = sys.stdin.read() if name in ('edit', 'create') else ''\n"
+            "for option in ('--body', '--comment'):\n"
+            "    if option in sys.argv: text = sys.argv[sys.argv.index(option) + 1]\n"
             "open(os.environ['CALLS'], 'a').write(json.dumps([name, text]) + '\\n')\n"
             "if name == 'list' and os.environ['OPEN'] == 'yes': print(7)\n"
             "if name == 'view': print(os.environ['BODY'])\n"
@@ -251,6 +281,8 @@ class Issue:
                 self.body = text
             elif name == "close":
                 self.body = None
+            if name in ("comment", "close"):
+                self.comment = text
         return [name for name, _ in made if name not in ("list", "view")]
 
 
@@ -265,6 +297,7 @@ def test_the_workflow_comments_on_the_open_issue_only_when_the_findings_changed(
     assert issue.body is not None and issue.body.strip() == first.strip()
     assert issue.after(first) == ["edit"]
     assert issue.after(changed) == ["comment", "edit"]
+    assert issue.comment.startswith("The result of the scheduled check changed.") and RUN_URL in issue.comment
     assert issue.body.strip() == changed.strip()
 
 
@@ -278,7 +311,71 @@ def test_the_workflow_closes_the_issue_when_nothing_is_found_and_opens_a_new_one
     assert issue.after(found) == ["create"]
 
 
+@linux_step
+@pytest.mark.parametrize("one", ["", OTHER_AUDIT])
+def test_a_partial_audit_keeps_the_earlier_findings_and_adds_its_own(tmp_path: Path, one: str) -> None:
+    issue = Issue(tmp_path)
+    full, partial = _text(tmp_path, {"one": AUDIT}), _text(tmp_path, {"one": one, "two": ""})
+    assert issue.after(full) == ["create"]
+    assert issue.after(partial, result="unfinished") == ["comment", "edit"]
+    assert issue.comment.startswith("Part of the scheduled check did not finish.") and RUN_URL in issue.comment
+    assert issue.body is not None and full.strip() in issue.body and partial.strip() in issue.body
+    assert "A later check finished only in part." in issue.body
+    assert issue.after(partial, result="unfinished") == []
+    assert issue.after(full) == ["edit"]
+    assert issue.body.strip() == full.strip()
+
+
+@linux_step
+def test_a_tool_that_could_not_be_compared_keeps_the_earlier_findings(
+    tmp_path: Path, releases_script: ModuleType
+) -> None:
+    issue = Issue(tmp_path)
+    full = _text(tmp_path, {"one": CLEAN}, releases=_table(releases_script), code=3)
+    partial = _text(tmp_path, {"one": CLEAN}, releases=str(releases_script.report([], ["trivy"])), code=4)
+    assert issue.after(full) == ["create"]
+    assert issue.after(partial, result=_result(tmp_path)) == ["comment", "edit"]
+    assert issue.body is not None and "| trivy | 0.76.2 | 0.77.0 |" in issue.body
+    assert "trivy: its newest release could not be read" in issue.body
+    assert issue.after(full) == ["edit"]
+    assert issue.body.strip() == full.strip()
+
+
+@linux_step
+def test_a_new_finding_in_a_second_partial_audit_is_commented_on(tmp_path: Path) -> None:
+    issue = Issue(tmp_path)
+    nothing, found = _text(tmp_path, {"one": "", "two": ""}), _text(tmp_path, {"one": AUDIT, "two": ""})
+    assert issue.after(nothing, result="unfinished") == ["create"]
+    assert issue.body is not None and issue.body.strip() == nothing.strip()
+    assert issue.after(found, result="unfinished") == ["comment", "edit"]
+    assert "PYSEC-2026-4404" in issue.body
+    assert issue.after("") == ["close"]
+
+
+@linux_step
+def test_the_full_result_returns_without_a_comment_after_a_partial_and_a_broken_check(tmp_path: Path) -> None:
+    issue = Issue(tmp_path)
+    full, partial = _text(tmp_path, {"one": AUDIT}), _text(tmp_path, {"one": AUDIT, "two": ""})
+    assert issue.after(full) == ["create"]
+    assert issue.after(partial, result="unfinished") == ["comment", "edit"]
+    assert issue.after("", "failure", "") == ["comment", "edit"]
+    assert issue.after(full) == ["edit"]
+    assert issue.body is not None and issue.body.strip() == full.strip()
+
+
+@linux_step
+def test_a_broken_check_between_two_partial_audits_loses_nothing(tmp_path: Path) -> None:
+    issue = Issue(tmp_path)
+    partial, other = (_text(tmp_path, {"one": found, "two": ""}) for found in (AUDIT, OTHER_AUDIT))
+    assert issue.after(partial, result="unfinished") == ["create"]
+    assert issue.after("", "failure", "") == ["comment", "edit"]
+    assert issue.after(partial, result="unfinished") == []
+    assert issue.after(other, result="unfinished") == ["comment", "edit"]
+    assert issue.body is not None and partial.strip() in issue.body and other.strip() in issue.body
+
+
 UNFINISHED = [("", "failure", ""), ("", "cancelled", ""), ("", "success", ""), ("", "success", "findings")]
+UNFINISHED += [("", "success", "unfinished")]
 
 
 @linux_step
@@ -308,7 +405,7 @@ def test_a_check_that_did_not_finish_opens_an_issue_when_none_is_open(
 
 
 @linux_step
-@pytest.mark.parametrize(("audit", "result"), [(CLEAN, "clean"), (AUDIT, "findings")])
+@pytest.mark.parametrize(("audit", "result"), [(CLEAN, "clean"), (AUDIT, "findings"), ("", "unfinished")])
 def test_the_report_step_names_its_result_and_the_issue_job_reads_it(tmp_path: Path, audit: str, result: str) -> None:
     text = _text(tmp_path, {"one": audit})
     output = tmp_path / "output"

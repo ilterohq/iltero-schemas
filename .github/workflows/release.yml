@@ -111,7 +111,7 @@ jobs:
             SHA256SUMS
             CONTRACT_DIGEST
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
 
   attest:
     name: Attest the build provenance
@@ -140,14 +140,35 @@ jobs:
           name: provenance
           path: provenance.sigstore.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
 
-  publish:
-    name: Publish to PyPI
+  publish-testpypi:
+    name: Publish to TestPyPI
     needs: [attest]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # A maintainer approves this environment before anything is published.
+    # TestPyPI is PyPI's separate site for trial uploads. A maintainer can look
+    # at the release there before approving the upload to PyPI.
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/iltero-schemas/
+    permissions:
+      id-token: write # TestPyPI Trusted Publishing: the workflow's identity, not a stored token
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: [publish-testpypi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # A maintainer approves this environment before anything is published to PyPI.
     environment:
       name: pypi
       url: https://pypi.org/project/iltero-schemas/

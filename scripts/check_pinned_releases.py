@@ -5,28 +5,31 @@ Usage: python scripts/check_pinned_releases.py --report PATH
        python scripts/check_pinned_releases.py --opa-published-at
 
 The pins are read from ``opa/PIN.json`` (OPA) and ``scanners/common/PIN.json`` (Grype, Trivy and Checkov); no version is
-written here. Grype's, Trivy's and OPA's newest release is the one their GitHub repository marks as the latest (the
-environment variable ``GITHUB_TOKEN`` is required for those calls and is sent to ``api.github.com`` only). Checkov's is
-the highest plain version on PyPI that is not withdrawn.
+written here. Grype's, Trivy's and OPA's newest release is the one their GitHub repository marks as the latest. Those
+calls require the environment variable ``GITHUB_TOKEN``, which is sent to ``api.github.com`` only. A call GitHub refuses
+with 403 is made once more without the token. Checkov's newest release is the highest plain version on PyPI that is not
+withdrawn. A tool whose newest release cannot be read is named below the table, and the other tools are still compared.
 
 The waiting period before a release may be pinned counts from ``published_at`` in the pin, so ``--opa-published-at``
 compares it with the time GitHub gives for the release the pin names. It writes no report.
 
-Exit codes: 0 when every pin is the newest release, or the time is GitHub's; 3 when a newer release exists or the
-newest release is older than the pin (the report is written either way); 1 on an error, such as an answer this script
-refuses or a time that is not GitHub's; 2 on a usage error.
+Exit codes: 0 when every pin is the newest release, or the time is GitHub's; 3 when a pin is not the newest release; 4
+when the newest release of a tool could not be read (the report is written in all three cases); 1 on any other error,
+such as a pin file this script refuses or a time that is not GitHub's; 2 on a usage error.
 """
 
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -48,7 +51,9 @@ PYPI_PACKAGE: Final = "checkov"
 # leaves room for it to grow.
 MAX_RELEASE_ANSWER_BYTES: Final = 32 * 1024 * 1024
 REQUEST_TIMEOUT_SECONDS: Final = 60
-EXIT_NEWER_RELEASE: Final = 3
+HTTP_FORBIDDEN: Final = 403
+EXIT_NOT_THE_NEWEST: Final = 3
+EXIT_NOT_EVERY_TOOL_COMPARED: Final = 4
 # A version is plain numbers separated by dots, with at most four parts and an optional leading "v".
 _VERSION = re.compile(r"v?[0-9]{1,9}(\.[0-9]{1,9}){1,3}")
 _GITHUB_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
@@ -132,13 +137,13 @@ class SameHostRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def release_request(url: str, token: str) -> urllib.request.Request:
-    """The request for ``url``, https only. The token is added, unredirected, to ``api.github.com`` and nowhere else."""
+def release_request(url: str, token: str | None) -> urllib.request.Request:
+    """The request for ``url``, https only. A token is added, unredirected, to ``api.github.com`` and nowhere else."""
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in {GITHUB_API_HOST, PYPI_HOST}:
         raise ReleaseCheckError(f"{url}: not an address this script reads")
     request = urllib.request.Request(url, headers={"Accept": "application/json"})  # noqa: S310 - https, checked above
-    if parts.hostname == GITHUB_API_HOST:
+    if parts.hostname == GITHUB_API_HOST and token is not None:
         request.add_unredirected_header("Authorization", f"Bearer {token}")
     return request
 
@@ -153,12 +158,26 @@ def open_with_same_host_redirects() -> OpenUrl:
     return open_url
 
 
+def _read(url: str, token: str | None, *, open_url: OpenUrl, limit: int) -> bytes:
+    with open_url(release_request(url, token)) as response:
+        return response.read(limit + 1)
+
+
 def fetch_json(url: str, token: str, *, open_url: OpenUrl, limit: int) -> dict[str, Any]:
-    """The JSON object ``url`` answers, at most ``limit`` bytes of it."""
+    """The JSON object ``url`` answers, at most ``limit`` bytes of it.
+
+    Some GitHub organizations refuse a request that carries a token, although anyone may read the same release without
+    one. A request GitHub refuses with 403 is therefore made once more without the token."""
     try:
-        with open_url(release_request(url, token)) as response:
-            data = response.read(limit + 1)
-    except OSError as error:
+        try:
+            data = _read(url, token, open_url=open_url, limit=limit)
+        except urllib.error.HTTPError as refused:
+            if refused.code != HTTP_FORBIDDEN or urllib.parse.urlsplit(url).hostname != GITHUB_API_HOST:
+                raise
+            data = _read(url, None, open_url=open_url, limit=limit)
+    except urllib.error.HTTPError as error:
+        raise ReleaseCheckError(f"{url}: the request failed with HTTP status {error.code}") from error
+    except (OSError, http.client.HTTPException) as error:
         raise ReleaseCheckError(f"{url}: the request failed") from error
     if len(data) > limit:
         raise ReleaseCheckError(f"{url}: the answer is larger than {limit} bytes")
@@ -261,22 +280,29 @@ def pinned_tools(opa_pin: Mapping[str, Any], scanner_pin: Mapping[str, Any]) -> 
     return tools
 
 
-def compare(tools: Sequence[PinnedTool], token: str, now: datetime, *, open_url: OpenUrl) -> list[Comparison]:
+def compare(
+    tools: Sequence[PinnedTool], token: str, now: datetime, *, open_url: OpenUrl
+) -> tuple[list[Comparison], dict[str, ReleaseCheckError]]:
     """Each tool of ``tools`` beside its newest release, with whether the release is older than the waiting period at
-    ``now``."""
+    ``now``; and the error of each tool whose newest release could not be read, by the tool's name."""
     found: list[Comparison] = []
+    errors: dict[str, ReleaseCheckError] = {}
     for tool in tools:
-        if tool.source == "github":
-            newest = github_newest(tool.origin, token, open_url=open_url)
-        else:
-            newest = pypi_newest(tool.origin, token, open_url=open_url)
+        try:
+            if tool.source == "github":
+                newest = github_newest(tool.origin, token, open_url=open_url)
+            else:
+                newest = pypi_newest(tool.origin, token, open_url=open_url)
+        except ReleaseCheckError as error:
+            errors[tool.name] = error
+            continue
         found.append(Comparison(tool, newest, now - newest.published_at >= WAITING_PERIOD))
-    return found
+    return found, errors
 
 
-def report(comparisons: Sequence[Comparison]) -> str:
-    """The Markdown table of ``comparisons`` and a line for each tool that is not at its newest release. It holds only
-    checked versions and times, and the names of the tools."""
+def report(comparisons: Sequence[Comparison], not_read: Iterable[str] = ()) -> str:
+    """The Markdown table of ``comparisons``, a line for each tool that is not at its newest release and one for each
+    tool of ``not_read``. It holds only checked versions and times, and the names of the tools."""
     lines = [
         "| Tool | Pinned | Newest release | Published (UTC) | Waiting period passed |",
         "| --- | --- | --- | --- | --- |",
@@ -291,6 +317,7 @@ def report(comparisons: Sequence[Comparison]) -> str:
             lines.append(f"\n{each.tool.name}: a newer release exists than the pin.")
         elif each.is_older_than_the_pin:
             lines.append(f"\n{each.tool.name}: the newest release is older than the pin.")
+    lines += [f"\n{name}: its newest release could not be read, see the run." for name in not_read]
     return "\n".join(lines) + "\n"
 
 
@@ -319,12 +346,16 @@ def main(argv: Sequence[str], *, open_url: OpenUrl, now: datetime) -> int:
             check_opa_published_at(_read_pin(OPA_PIN_FILE), token, open_url=open_url)
             return 0
         tools = pinned_tools(_read_pin(OPA_PIN_FILE), _read_pin(SCANNER_PIN_FILE))
-        comparisons = compare(tools, token, now, open_url=open_url)
+        comparisons, errors = compare(tools, token, now, open_url=open_url)
     except ReleaseCheckError as error:
         print(f"check_pinned_releases: {error}", file=sys.stderr)
         return 1
-    arguments.report.write_text(report(comparisons), encoding="utf-8")
-    return EXIT_NEWER_RELEASE if any(each.is_newer or each.is_older_than_the_pin for each in comparisons) else 0
+    for problem in errors.values():
+        print(f"check_pinned_releases: {problem}", file=sys.stderr)
+    arguments.report.write_text(report(comparisons, errors), encoding="utf-8")
+    if errors:
+        return EXIT_NOT_EVERY_TOOL_COMPARED
+    return EXIT_NOT_THE_NEWEST if any(each.is_newer or each.is_older_than_the_pin for each in comparisons) else 0
 
 
 if __name__ == "__main__":

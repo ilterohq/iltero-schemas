@@ -1,7 +1,9 @@
 name: Scheduled checks
 
 # Every Monday morning (UTC), and on demand: audits the locked dependencies against known vulnerabilities and compares
-# the pinned tools with the newest release their makers published. A finding opens, or updates, one issue.
+# the pinned tools with the newest release their makers published. A finding opens, or updates, one issue, and adds a
+# comment when the findings are not the ones the issue lists. When nothing is found, an open issue is closed. A check
+# that does not finish keeps the text of an open issue and adds a comment to it, or opens an issue when none is open.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -35,6 +37,7 @@ jobs:
       contents: read
     outputs:
       report: ${{ steps.report.outputs.report }}
+      result: ${{ steps.report.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,24 +49,33 @@ jobs:
           cache: false
       - run: pdm install -G dev --no-isolation
       - run: pip install --require-hashes --no-deps -r .github/requirements/pip-audit.txt
-      # A finding or an audit error fails this step, and the report step says so; it does not fail the job.
+      # For each audited list: what pip-audit found, as JSON, and its exit code. The report step reads them, and it also
+      # reports an audit that did not finish, so neither fails the job.
       - id: audit
         continue-on-error: true
         env:
           LOCKS: src/iltero_schemas/scanners/common/locks
         run: |
-          status=0
-          pdm export -G dev --format requirements --output "$RUNNER_TEMP/requirements.txt"
-          pip-audit --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/requirements.txt" || status=1
+          lists="$RUNNER_TEMP/lists"
+          audits="$RUNNER_TEMP/audits"
+          mkdir "$lists" "$audits"
+          pdm export -G dev --format requirements --output "$lists/pdm-lock.txt"
           # The Checkov locks name each package once for each platform. Each distinct name and version is audited; a
           # package named with two versions goes to a second list, because a requirements file names a package once.
-          mkdir "$RUNNER_TEMP/locks"
           cat "$LOCKS"/*.txt | sed -E 's/^([^ ]+==[^ ]+) .*/\1/' | sort -u |
-            awk -F'==' -v dir="$RUNNER_TEMP/locks" '{ n[$1]++; print > (dir "/layer-" n[$1] ".txt") }'
-          for list in "$RUNNER_TEMP"/locks/layer-*.txt; do
-            pip-audit --strict --disable-pip --no-deps -r "$list" || status=1
+            awk -F'==' -v dir="$lists" '{ n[$1]++; print > (dir "/checkov-" n[$1] ".txt") }'
+          for list in "$lists"/*.txt; do
+            name=$(basename "$list" .txt)
+            how=(--no-deps)
+            if [ "$name" = "pdm-lock" ]; then how=(--require-hashes); fi
+            code=0
+            pip-audit --strict --disable-pip "${how[@]}" --format json --desc off --output "$audits/$name.json" \
+              -r "$list" || code=$?
+            echo "$code" > "$audits/$name.code"
+            echo "$name: exit code $code"
           done
-          exit "$status"
+          touch "$audits/finished"
+      # Any exit code but 0 is a finding or an error, and the report says which.
       - id: releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -71,68 +83,80 @@ jobs:
           rc=0
           pdm run python scripts/check_pinned_releases.py --report "$RUNNER_TEMP/releases.md" || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
-          # 3 means a finding to report; anything else but 0 is an error and fails the job.
-          case "$rc" in 0 | 3) exit 0 ;; *) exit "$rc" ;; esac
       - id: report
         env:
-          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
           RELEASES_RC: ${{ steps.releases.outputs.rc }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$AUDIT_OUTCOME" = "success" ] && [ "$RELEASES_RC" = "0" ]; then
-            echo "report=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          python -I scripts/scheduled_check_report.py --releases "$RUNNER_TEMP/releases.md" \
+            --releases-code "$RELEASES_RC" --audits "$RUNNER_TEMP/audits" --run-url "$RUN_URL" \
+            --output "$RUNNER_TEMP/issue.md"
+          cat "$RUNNER_TEMP/issue.md"
+          result=findings
+          if [ ! -s "$RUNNER_TEMP/issue.md" ]; then result=clean; fi
+          echo "result=$result" >> "$GITHUB_OUTPUT"
           delimiter="report_$(openssl rand -hex 16)"
           {
             echo "report<<$delimiter"
-            echo "## Pinned releases"
-            echo
-            cat "$RUNNER_TEMP/releases.md"
-            if [ "$AUDIT_OUTCOME" != "success" ]; then
-              echo
-              echo "## Locked dependencies"
-              echo
-              echo "The dependency audit did not pass (a finding or an audit error): see the run."
-              echo "Locks audited: pdm.lock (dev group) and the Checkov locks under scanners/common/locks."
-            fi
-            echo
-            echo "Run: $RUN_URL"
+            cat "$RUNNER_TEMP/issue.md"
             echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
 
   issue:
-    name: Open or update the issue
+    name: Open, update or close the issue
     needs: [check]
     # A scheduled run is always on the default branch; a manual run from another branch writes no issue.
     if: >-
       always() &&
-      (needs.check.result == 'failure' || needs.check.outputs.report != '') &&
+      needs.check.result != 'skipped' &&
       (github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      issues: write # open or update the scheduled-check issue
+      issues: write # open, update or close the scheduled-check issue
     steps:
       # The label scheduled-check is created once by hand. Only an open issue with that label, opened by
-      # github-actions, with exactly this title, is updated.
+      # github-actions, with exactly this title, is updated or closed.
       - name: Write the issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           CHECK_RESULT: ${{ needs.check.result }}
           REPORT: ${{ needs.check.outputs.report }}
+          RESULT: ${{ needs.check.outputs.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TITLE: "Scheduled check: pinned releases and known vulnerabilities"
         run: |
-          if [ "$CHECK_RESULT" = "failure" ]; then
-            body="The scheduled check could not run to the end. See the run: $RUN_URL"
-          else
-            body="$REPORT"
-          fi
           number=$(gh issue list --state open --label scheduled-check --author app/github-actions \
             --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          current=""
           if [ -n "$number" ]; then
+            current=$(gh issue view "$number" --json body --jq .body)
+          fi
+          if [ "$CHECK_RESULT" = "success" ] && [ "$RESULT" = "clean" ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "The scheduled check found nothing this time. See the run: $RUN_URL"
+            fi
+            exit 0
+          fi
+          marker=$(printf '%s\n' "$REPORT" | grep -E '^<!-- findings [0-9a-f]{64} -->$' || true)
+          if [ "$CHECK_RESULT" = "success" ] && [ "$RESULT" = "findings" ] && [ -n "$marker" ]; then
+            body="$REPORT"
+            comment="The result of the scheduled check changed. See the text of this issue and the run: $RUN_URL"
+          else
+            # The check did not finish, for example because the job ran out of time. The findings an open issue lists may
+            # still apply, so its text is kept.
+            marker="<!-- the last check did not finish -->"
+            comment="The scheduled check could not run to the end. See the run: $RUN_URL"
+            body=$(printf '%s\n\n%s' "${current:-$comment}" "$marker")
+            if grep -qF -- "$marker" <<< "$current"; then exit 0; fi
+          fi
+          if [ -n "$number" ]; then
+            # GitHub sends no email for an edited issue, only for a comment. The comment comes first, so that a failure
+            # between the two steps is made up for by the next run.
+            if ! grep -qF -- "$marker" <<< "$current"; then
+              gh issue comment "$number" --body "$comment"
+            fi
             printf '%s\n' "$body" | gh issue edit "$number" --body-file -
           else
             printf '%s\n' "$body" | gh issue create --label scheduled-check --title "$TITLE" --body-file -

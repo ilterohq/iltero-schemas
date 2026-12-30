@@ -24,7 +24,8 @@ metadata:
     clusters or their instances.
   remediation: >-
     Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
-    instance class other than db.t3.micro or db.t3.small.
+    instance class other than db.t3.micro or db.t3.small. Do not change storage_encrypted on an existing instance:
+    Terraform would delete the database and create an empty one.
 spec:
   change_type: iac_change
   stage: plan
@@ -57,13 +58,14 @@ spec:
 | `metadata.version`, `metadata.title` | A version such as `1.0.0`, and a one-line title that states what must be true. |
 | `metadata.description`, `metadata.remediation` | What the check does and does not show, and what to change when it fails. |
 | `spec.change_type` | `iac_change`, `image_release`, or `null` for an assertion about any change. |
-| `spec.stage` | The stage it is checked at, such as `plan` or `pre_deploy`. |
+| `spec.stage`, `spec.evidence.stages` | The stage it is checked at, such as `plan` or `pre_deploy`. An assertion that only scanner checks decide lists its stages in `spec.evidence.stages` instead. |
 | `spec.target` | What it is about: a `resource`, a `change`, a `deployment`, an `artifact` (a built image) or `assurance`. |
 | `spec.when` | An optional condition. When it is false, the result is `not_applicable`. |
 | `spec.assert` | The rule, built from comparisons joined with `all`, `any`, `not` and `exists`. `null` when only scanner checks decide the assertion. |
 
-A rule reads values from the [evaluation input](02-evaluation-input.md) by path. A value that is missing, hidden or
-not yet known makes the result `unknown`, never `fail`.
+A rule reads values from the [evaluation input](02-evaluation-input.md) by path. A comparison that reads a value that
+is missing, hidden or not yet known is `unknown`, never false. The result is `unknown` too, unless the other
+comparisons already decide it.
 
 ## Model and checks
 

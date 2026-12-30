@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:69918dd2abe427dc786ed962cc2973e08f7a916cdf96670834d4c6f9a3c7821c"
+    "digest": "sha256:285dbfafe299a50af1eb5a47f052d524f7c2c88e762c603ee3dd17016980049e"
   },
   "trust_level": {
     "level": "policy_enforced",
     "reason": "run_statement"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:e510a3ec419ae9722a483a597ed9011bc37c300f78fdac54f15b9dcec517e297",
+    "digest": "sha256:5629cedc1a83d95d9092be2641c8fa9b2fd162e2e7c5c3526cd809ca33f5ba18",
     "listed_as": "subject",
     "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
@@ -52,12 +56,12 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:133432f514898e82a55c0fbc9c41fe1b9093abb4fe27ccccd0b2eb90a3387f2b",
-      "bundle_tarball_digest": "sha256:aa8d6f309668534ad44446a71816a0b93dd787a107852e1c34527551b51a002c",
+      "bundle_content_digest": "sha256:7542210eaa2edc286d56eb03f37753c36c939a16c5a642913de0e29b614fdfb2",
+      "bundle_tarball_digest": "sha256:03c22e1f5b09d49ff3cd0afbfc883f0a1769a12f09fc1eabe421302cc03f732e",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "plan": "sha256:2da65aa8dece7a0a74f2903ed202d1d910dcedd3d8da4390cdf7610f74dfe576"
+        "plan": "sha256:b4e46e581a63a98e2661d3a04d700146fb528b2c6b3e5538364c16f949d67516"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -88,8 +92,8 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "plan": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -110,7 +114,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "verified",
@@ -165,7 +169,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 2 of 2 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, artifact repository, artifact digest, artifact build commit, vulnerability findings, test counts, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
+      "detail": "the server decided again 2 of 2 evaluations from inputs it worked out from the record and from what it served: it got the same result for 2; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, artifact repository, artifact digest, artifact build commit, vulnerability findings, test counts, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
     },
     "plan_age": {
       "state": "not_assessed",

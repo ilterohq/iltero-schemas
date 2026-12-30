@@ -4,13 +4,15 @@ metadata:
   id: ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES
   version: "1.0.0"
   title: >-
-    After the rollout, every compared container in the workload's running pods runs the image Iltero checked
+    After the rollout, every running container of the workload that uses the checked image's repository runs the exact
+    image that was checked
   description: >-
-    This passes when the rollout is complete, every running pod the rollout expects was read, at least one running
-    container was compared, and every compared running container runs the image Iltero checked or one of its platform
-    versions. A running pod is one in the live state. A compared container is one whose image comes from the same
-    repository as the image Iltero checked. It does not show containers the check did not compare, or pods that were
-    not live.
+    This passes when the rollout is complete, the pipeline read every running pod the rollout expects, at least one
+    container was compared, and every compared container in those pods runs the image Iltero checked or one of its
+    platform versions, the copies built for each CPU architecture. A running pod is one that is neither being deleted
+    nor finished. A compared container is one whose image, in the pod or in the workload's pod template, comes from
+    the same repository as the image Iltero checked. It reports one reading of the workload: it does not show
+    containers that were not compared, other pods, or what runs after the reading.
   remediation: Finish the rollout of the checked image, or find what replaced it in the workload.
 spec:
   change_type: image_release

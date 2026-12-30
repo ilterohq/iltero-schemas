@@ -68,8 +68,8 @@ Trimmed from `src/iltero_schemas/vectors/contexts/iac/plan_resource.json`. `…`
 | `approvals`, `evaluations`, `commit_review`, `verified_source` | Parts only Iltero Platform holds, such as approvals and code review. |
 
 Each stage carries only the parts it needs; the others are `null`. A part only Iltero Platform holds is an unknown
-marker in a local run, such as `{"__unknown": true, "reason": "not_supplied_by_the_server"}`. A policy that reads it
-gives `unknown`, never `fail`.
+marker in a local run, such as `{"__unknown": true, "reason": "not_supplied_by_the_server"}`. A comparison that reads
+it is `unknown`. The result is `unknown` too, unless the other comparisons already decide it.
 
 ## Model and checks
 

@@ -2723,5 +2723,6 @@
   "features": [
     "rego_v1",
     "keywords_in_refs"
-  ]
+  ],
+  "allow_net": []
 }

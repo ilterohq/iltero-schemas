@@ -10,26 +10,6 @@
     "message": "the descriptor's key_id names a key that is not trusted, or is revoked"
   },
   {
-    "name": "descriptor_signed_by_a_key_of_another_purpose",
-    "vector": "iac/served_catalog.json",
-    "set": {
-      "/key_id": "dev-run-statements"
-    },
-    "remove": [],
-    "refused_by": "check",
-    "message": "the descriptor's key_id names a key that is not for signing scanner check mappings"
-  },
-  {
-    "name": "descriptor_signed_by_an_audit_package_key",
-    "vector": "iac/served_catalog.json",
-    "set": {
-      "/key_id": "dev-audit-packages"
-    },
-    "remove": [],
-    "refused_by": "check",
-    "message": "the descriptor's key_id names a key that is not for signing scanner check mappings"
-  },
-  {
     "name": "descriptor_whose_mapping_is_not_a_scanner_check_mapping",
     "vector": "iac/served_catalog.json",
     "set": {
@@ -83,7 +63,7 @@
     "name": "descriptor_with_a_signature_in_its_high_s_form",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZH0JgemmiNDzKStRc1FqCqnX_JvlJFCQaxpThETE8udyw"
+      "/signature": "qOAia8nZgv03rau_6IoqbPD4KpZvBPyepDMRPuzLP4L6piKKv-jHyWOl4QO3qOLPgVrE1lvTjFBbrLq-OyAinA"
     },
     "remove": [],
     "refused_by": "check",
@@ -93,7 +73,7 @@
     "name": "descriptor_with_a_signature_whose_r_is_zero",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeHhg"
+      "/signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFWd10QBc4N5xaHvxIVx0wO4w110tEEjSYDRAEwUMCtQ"
     },
     "remove": [],
     "refused_by": "check",
@@ -103,7 +83,7 @@
     "name": "descriptor_with_a_signature_spelled_another_way",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZEL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeHhh"
+      "/signature": "qOAia8nZgv03rau_6IoqbPD4KpZvBPyepDMRPuzLP4IFWd10QBc4N5xaHvxIVx0wO4w110tEEjSYDRAEwUMCtR"
     },
     "remove": [],
     "refused_by": "check",
@@ -113,7 +93,7 @@
     "name": "descriptor_with_a_signature_written_with_padding",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZEL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeH=="
+      "/signature": "qOAia8nZgv03rau_6IoqbPD4KpZvBPyepDMRPuzLP4IFWd10QBc4N5xaHvxIVx0wO4w110tEEjSYDRAEwUMC=="
     },
     "remove": [],
     "refused_by": "model",

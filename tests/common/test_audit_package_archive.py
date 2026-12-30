@@ -533,7 +533,7 @@ def test_an_archive_written_by_the_standard_library_is_read_to_its_end() -> None
             info = tarfile.TarInfo(path)
             info.size, info.mode = len(data), 0o644
             written.addfile(info, io.BytesIO(data))
-    keys = {key_id: signer.key(key_id=key_id, purpose="audit_package")}
+    keys = {key_id: signer.key(key_id=key_id)}
     opened = read_audit_package(io.BytesIO(buffer.getvalue()), keys, verify_es256)
     assert {file.path: b"".join(file.chunks) for file in opened.files()} == content
     assert opened.complete

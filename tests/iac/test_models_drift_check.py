@@ -31,6 +31,14 @@ def test_the_drift_check_of_the_verified_record_validates() -> None:
     assert DriftCheck.model_validate(CHECK).differences_count == 0
 
 
+def test_the_verified_record_whose_reading_differs_only_by_empty_tags_lists_its_resource_and_no_difference() -> None:
+    record = json.loads(
+        (VECTORS / "records" / "iac" / "local_run_post_verify_empty_tags_only.json").read_text(encoding="utf-8")
+    )
+    check = DriftCheck.model_validate(record["change"]["drift_check"])
+    assert (check.empty_tags_only_differences, check.differences_count) == (["aws_iam_policy.p"], 0)
+
+
 def test_a_drift_check_names_both_readings_by_their_keyed_digests_or_neither() -> None:
     assert CHECK["first_reading_digest"] is None and CHECK["second_reading_digest"] is None
     keyed = DriftCheck.model_validate(
@@ -76,6 +84,17 @@ REFUSED_CHANGES: list[tuple[dict[str, Any], str]] = [
         | {"resources_read": 1},
         "only a resource that was read",
     ),
+    ({"empty_tags_only_differences": ["b.b", "a.a"], "resources_read": 9}, "differ only by empty tags are sorted"),
+    ({"empty_tags_only_differences": ["a.a", "a.a"], "resources_read": 9}, "differ only by empty tags are sorted"),
+    (
+        {"empty_tags_only_differences": ["aws_s3_bucket.logs"], "differences": DIFFERENCES, "differences_count": 2}
+        | {"resources_read": 9},
+        "not listed as changed or deleted",
+    ),
+    (
+        {"empty_tags_only_differences": ["a.a"], "first_reading_only_differences": DIFFERENCES, "resources_read": 2},
+        "only a resource that was read",
+    ),
     ({"minimum_interval_seconds": 10**20}, "less than or equal to 86400"),
     (
         {"first_reading_at": "9999-12-31T23:59:59Z", "second_reading_at": "9999-12-31T23:59:59Z"},
@@ -95,6 +114,10 @@ REFUSED_IDS = [
     "in the latest reading and the first only",
     "first reading's differences out of order",
     "more differences in the two lists than were read",
+    "empty tags out of order",
+    "empty tags twice",
+    "changed and only empty tags",
+    "more in the three lists than were read",
     "too long",
     "at the last instant",
 ]
@@ -112,6 +135,20 @@ def test_a_drift_check_lists_what_differed_in_the_latest_reading() -> None:
         ("aws_db_instance.payments", "changed"),
         ("aws_s3_bucket.logs", "deleted"),
     ]
+
+
+def test_a_resource_that_differs_only_by_empty_tags_is_listed_and_not_counted() -> None:
+    check = DriftCheck.model_validate(_check(empty_tags_only_differences=["aws_iam_policy.read"], resources_read=1))
+    assert (check.differences_count, check.empty_tags_only_differences) == (0, ["aws_iam_policy.read"])
+
+
+def test_a_resource_changed_in_the_first_reading_may_differ_only_by_empty_tags_in_the_latest() -> None:
+    both = _check(
+        first_reading_only_differences=DIFFERENCES[:1],
+        empty_tags_only_differences=[DIFFERENCES[0]["address"]],
+        resources_read=1,
+    )
+    assert DriftCheck.model_validate(both).addresses_that_differed() == {"aws_db_instance.payments"}
 
 
 @pytest.mark.parametrize(

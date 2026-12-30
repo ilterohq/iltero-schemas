@@ -5,15 +5,15 @@
     "archive_folder": "unsigned_audit_package_archives",
     "reader": "unsigned",
     "signed": false,
-    "statement_digest": "sha256:d90e6aad936985a2d783330eac19788fc154288f06707adeccb704e8e0427f51",
+    "statement_digest": "sha256:4f8abd96f9ee34f57589472cb80e83b377dfa26d15d0c079974045a99afec01c",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11738
+        "size": 11742
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 89043
+        "size": 89660
       }
     ]
   },
@@ -23,19 +23,19 @@
     "archive_folder": "unsigned_audit_package_archives",
     "reader": "unsigned",
     "signed": false,
-    "statement_digest": "sha256:32205426286feb2582adcbc8d4c794d12bd3707ab36e7456eb79d688e2fad6c3",
+    "statement_digest": "sha256:53bf87ab984a42a1db8deba8a985cf2644f06d49560c2a3d8a5e0fe88b4558fd",
     "files": [
       {
         "path": "run-lists/2026-10.json",
-        "size": 3781
+        "size": 3790
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11738
+        "size": 11742
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 89043
+        "size": 89660
       }
     ]
   },
@@ -45,23 +45,23 @@
     "archive_folder": "unsigned_audit_package_archives",
     "reader": "unsigned",
     "signed": false,
-    "statement_digest": "sha256:4645f8fa84eeb7660db7c5b215e9f549e37479c9df2f1bc38ca7089d6ed672e1",
+    "statement_digest": "sha256:94ae5f7aa015b7e4586389e17aac347e3f03d1d640c0129f354a486506dc1f4a",
     "files": [
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/691226573f4fe17ee5f40e0b1562a56f1165ef8018e6829392ec664fdd15741a.json",
-        "size": 42197
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/5fa81d0c547c89fb841df70aca4e1092ef5f04342182f9a4a6d947dc7033217b.json",
+        "size": 42449
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/8ee453898921f1225240997b342199883ca21ff56a0cbf3635e854ebbe62d3c6.json",
-        "size": 51065
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/f3a35b83d6f98c2afcd848948e92aaa32464ad78afc65e1675cfe5520c217ec4.json",
+        "size": 51359
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10825
+        "size": 10829
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 64809
+        "size": 65145
       }
     ]
   },
@@ -80,23 +80,23 @@
     "archive_folder": "unsigned_audit_package_archives",
     "reader": "unsigned",
     "signed": false,
-    "statement_digest": "sha256:d395232797b92b0b671c8840ed0d01efaf6c73220daf602a9568e8b64936b681",
+    "statement_digest": "sha256:5b91ecb24bef3de3c038481d44b0b66a1b2744b4fb0e13e57fb162432c5c2215",
     "files": [
       {
         "path": "run-lists/2026-10.json",
-        "size": 3781
+        "size": 3790
       },
       {
         "path": "run-lists/2026-11.json",
-        "size": 1193
+        "size": 1202
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11738
+        "size": 11742
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 89043
+        "size": 89660
       }
     ]
   },
@@ -106,19 +106,19 @@
     "archive_folder": "unsigned_audit_package_archives",
     "reader": "unsigned",
     "signed": false,
-    "statement_digest": "sha256:ba8e88fcc408628d9d518974d79d39bd9b180d79af0d74829b9011479f37197b",
+    "statement_digest": "sha256:40ab3a0f1016ce99a4761cf1b3ffd9286aefc01eef8906e47281c9e32455ca3a",
     "files": [
       {
         "path": "run-lists/2026-10.json",
-        "size": 3781
+        "size": 3790
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11738
+        "size": 11742
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 89043
+        "size": 89660
       }
     ]
   },

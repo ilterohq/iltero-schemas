@@ -27,8 +27,8 @@ from typing import Annotated, Literal, TypeAlias
 from pydantic import Field, model_validator
 
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
-from iltero_schemas.kinds.iac.tables import kind_of
+from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
+from iltero_schemas.categories.iac.tables import category_of
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Address, Identifier, PlanDigest, UnitName
@@ -153,13 +153,13 @@ def _addresses_name_their_resources(
 ) -> None:
     """Raise ``ValueError`` unless the address of every entry names a managed resource of ``tool``, one whose resource
     type its tool's address rule reads, and each of ``entries``, the resolved ones, is of the cloud resource type that
-    type is of. A type outside the tool's kind table is accepted for a resource that was not resolved."""
+    type is of. A type outside the tool's category table is accepted for a resource that was not resolved."""
     type_of = RESOURCE_TYPE_OF_ADDRESS[tool]
     types = [type_of(entry.iac.address) for entry in entries]
     if None in types or any(type_of(entry.address) is None for entry in unresolved):
         raise ValueError("every address of the document names a managed resource of its tool")
     for entry, found in zip(entries, types, strict=True):
-        if found is None or kind_of(tool, entry.cloud.provider, found) != entry.cloud.resource_type:
+        if found is None or category_of(tool, entry.cloud.provider, found) != entry.cloud.resource_type:
             raise ValueError("every resolved identity is of the cloud resource type its address's type is of")
 
 

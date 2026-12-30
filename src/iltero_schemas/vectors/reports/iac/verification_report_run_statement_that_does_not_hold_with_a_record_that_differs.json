@@ -9,21 +9,25 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "a93d61c6-9e0e-5bb2-a745-b3a90bff63db",
-    "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c"
+    "uuid": "83c82602-43b9-57c5-9de3-edd407fdc592",
+    "digest": "sha256:c3a8aed21b0fc4432d2d5b6e468d104ea6f7e73e8bd6a3fa5e699ec37fb92f7d"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "run_statement_does_not_hold"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
+    "digest": "sha256:ff3dcfb742e9ed1842ff3833faf4474d229f3103885fbcc1a0808c318886ab4f",
     "listed_as": "not_listed",
     "scanner_results_counted": null,
     "run": null,
@@ -38,7 +42,7 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
+  "stage_signing_keys_file_digests": {
     "runtime": null
   },
   "properties": {
@@ -151,14 +155,14 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
-        "under_verification": true,
+        "digest": "sha256:04c42b3aaabbb60c52e4be43b5664efd291a5194e86a69041a67329572951587",
+        "under_verification": false,
         "listed_by_the_run_statement": false,
         "counts_at_a_stage": false
       },
       {
-        "digest": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
-        "under_verification": false,
+        "digest": "sha256:c3a8aed21b0fc4432d2d5b6e468d104ea6f7e73e8bd6a3fa5e699ec37fb92f7d",
+        "under_verification": true,
         "listed_by_the_run_statement": false,
         "counts_at_a_stage": false
       }
@@ -168,11 +172,11 @@
         "reason": "fixed_part_differs",
         "stage": "runtime",
         "part": "subject",
-        "record": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
-        "reference": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
+        "record": "sha256:c3a8aed21b0fc4432d2d5b6e468d104ea6f7e73e8bd6a3fa5e699ec37fb92f7d",
+        "reference": "sha256:04c42b3aaabbb60c52e4be43b5664efd291a5194e86a69041a67329572951587",
         "affected": 1,
         "reference_counts": false,
-        "sentence": "Records sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e and sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c hold the subject part differently, though it does not change between the records of a unit."
+        "sentence": "Records sha256:c3a8aed21b0fc4432d2d5b6e468d104ea6f7e73e8bd6a3fa5e699ec37fb92f7d and sha256:04c42b3aaabbb60c52e4be43b5664efd291a5194e86a69041a67329572951587 hold the subject part differently, though it does not change between the records of a unit."
       }
     ],
     "accepted_records_not_given": null,

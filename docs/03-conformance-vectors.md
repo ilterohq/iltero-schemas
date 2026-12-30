@@ -14,8 +14,10 @@ The table lists every folder.
 | --- | --- |
 | `admission/` | Images with their attached build record, and whether a program must admit each one, and why. |
 | `apply_job_timing/` | Apply job details and approvals, and the plan age and approval counts a program works out. |
+| `arguments_left_out/` | Real Terraform plans, and the arguments a program must read as left out of their code. |
+| `arguments_that_refer_to_a_resource/` | Real Terraform plans, and the arguments that refer to one other resource. |
 | `assertion_applicability/` | Assertions and activities, and whether each activity evaluates each assertion. |
-| `assertion_origins/` | Records with kept assertion bundles, and the stages whose bundle a key Iltero ships signed. |
+| `assertion_origins/` | Changes to an event, and whose assertion it evaluated, whichever key signed its bundle. |
 | `assertions/` | Assertion documents that a program compiles and evaluates. |
 | `assertions_invalid/` | Assertion documents a program must refuse, with the path and message of each refusal. |
 | `attached_build_records/` | Image manifests holding a build record, and the record and run statement layers of each. |
@@ -41,6 +43,7 @@ The table lists every folder.
 | `display_words/` | Sentence entries and their values, with the exact text a program must show. |
 | `evaluation/` | Compiled assertions with an input, and the result the pinned Open Policy Agent must give. |
 | `evaluation_fields/` | Policy answers, and the evaluation fields a program must write for each. |
+| `evaluation_input_redaction/` | Evaluation inputs, a redaction policy for each, and the values it would still hide. |
 | `evaluation_inputs/` | The inputs of an image stage worked out from its record, or the reason they cannot be. |
 | `events/` | Valid evaluation events, with the digest of each. |
 | `external_scans/` | Image scans, and the scan coverage, scan age and external image facts a program works out. |
@@ -62,6 +65,7 @@ The table lists every folder.
 | `numbered_files/` | Evaluations cut into numbered files, the lists of those files, and the problems to report. |
 | `opa/` | The built-in functions a compiled policy must not call, and how the pinned Open Policy Agent is called. |
 | `opa_output/` | Printed Open Policy Agent output, and the answers a program must read from it. |
+| `plan_stage_recounts/` | Records with their kept plan and what the stage read from it, and the problems to report. |
 | `policy_result_differences/` | Records with policy results decided again, and the differences a program must find. |
 | `raw_plans/` | Raw Terraform plans, and the record whose plan digest each must reproduce. |
 | `raw_states/` | Raw Terraform states, and the record whose redacted state digest each must reproduce. |
@@ -100,6 +104,7 @@ The table lists every folder.
 | `scanner_evidence/` | Records with their kept scanner reports, and edits to each with the problems to report. |
 | `scanner_observations/` | Scanner observations read from reports, with the digest of each. |
 | `scanner_reports/` | Scanner reports, and the kept copy and observations each gives, or why it is refused. |
+| `scanner_results_not_required/` | Plan checks, and whether each lacks a scanner result the run did not require. |
 | `scanner_run_fills/` | Scanner runs filled with their values: the arguments, environment, files and folder. |
 | `scanner_verdicts/` | Scanner checks and observations, and the status and reason each gives a subject. |
 | `sent_document_splits/` | Stage files with sizes and limits, split into files within the limits and over one. |
@@ -109,11 +114,12 @@ The table lists every folder.
 | `served_exceptions_invalid/` | Changes to served exceptions that a program must refuse, with the message. |
 | `served_exceptions_kept/` | Records and their kept copies of served exceptions, and the problems to report. |
 | `served_input_parts/` | Evaluation inputs, and the problems found where they differ from what the server served. |
-| `signing_keys/` | Public development keys that the signed vectors verify under, and a sample operator trust file. |
+| `signing_keys/` | Signing keys files: the public test keys the signed vectors verify under, and sample files. |
 | `subjects/` | Subjects with their identities, and the key, a digest, that a program must compute for each. |
 | `unit_records/` | Records of one unit cut after each stage, and where they disagree. |
 | `unsigned_audit_package_archives/` | Unsigned audit package archives, and what reading each gives or refuses. |
 | `unsigned_audit_package_statements/` | Unsigned audit package statements, read or refused with a reason. |
+| `values_only_a_server_supplies/` | Checks, and whether each is unknown for want of a value from a server. |
 | `vulnerability_exceptions/` | Vulnerability findings and exceptions, and the outcome a program gives each finding. |
 | `vulnerability_findings/` | Image scans, and the vulnerability findings a program must build from them. |
 <!-- folders:end -->
@@ -122,8 +128,8 @@ Each document folder has a `digests.json` that gives the digest of each file, ke
 
 ## How a case is written
 
-A folder that tests refusals holds a `cases.json`. Each case names a base document, the values to change, and what
-must happen:
+Most folders that test refusals hold a `cases.json`, some of them one in `iac/` and one in `image/`. Each case names a
+base document, the values to change, and what must happen:
 
 ```json
 {
@@ -152,10 +158,10 @@ Trimmed from `src/iltero_schemas/vectors/records_invalid/iac/cases.json`. `set` 
 
 ```bash
 opa eval --format json --strict-builtin-errors \
-  --capabilities capabilities.json \
-  --data ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC.rego \
+  --capabilities ./capabilities.json \
+  --data ./ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC.rego \
   --stdin-input \
-  'data.iltero.assertions["ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"].evaluate' < input.json
+  'data.iltero.assertions["ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"].evaluate' < ./input.json
 ```
 
 `capabilities.json` ships as `iltero_schemas/opa/capabilities.json` (`iltero_schemas.opa.CAPABILITIES`), the `.rego`

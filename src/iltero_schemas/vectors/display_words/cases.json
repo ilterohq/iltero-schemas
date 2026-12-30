@@ -26,7 +26,7 @@
         "approver": "platform-team",
         "until": "2026-12-31"
       },
-      "text": "Not met, excepted by the project's own file: LOCAL-3; the file names platform-team as approver, which nothing checks; until 2026-12-31."
+      "text": "Not met, excepted by the project's own file: LOCAL-3; the file names platform-team as approver; until 2026-12-31."
     },
     {
       "name": "suppression_covered_by_an_exception",
@@ -131,24 +131,16 @@
       "text": "A local run, opened by the CLI, not by a server: only the record's writer vouches for it, and no server signs for it."
     },
     {
-      "name": "signed_by_iltero",
-      "entry": "/signed_by/iltero",
+      "name": "signed_by",
+      "entry": "/signed_by",
       "values": {
-        "key_id": "iltero-run-statements-2026",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
-      },
-      "text": "The run statement is signed by Iltero's key iltero-run-statements-2026; the list of trusted keys checked has the digest sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597."
-    },
-    {
-      "name": "signed_by_an_operator",
-      "entry": "/signed_by/operator",
-      "values": {
-        "operator": "Example Corp",
         "key_id": "example-run-statements-1",
-        "operator_file": "ops/trust.json",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+        "server": "iltero.example.com",
+        "operator": "Example Corp",
+        "issued_at": "2026-12-01T00:00:00Z",
+        "given_signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
       },
-      "text": "The run statement is signed by Example Corp's server, key example-run-statements-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
+      "text": "The run statement is signed by key example-run-statements-1, which the signing keys file given to the verifier lists for the server iltero.example.com. That file names Example Corp as the server's operator, was issued at 2026-12-01T00:00:00Z and has the digest sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0. Compare that digest with the file the server serves now. A key withdrawn after that time is not known here."
     },
     {
       "name": "reissued_run_statement",
@@ -397,7 +389,7 @@
         "approver": "Zoë Müller",
         "until": "2027-02-28"
       },
-      "text": "Not met, excepted by the project's own file: LOCAL-5; the file names Zoë Müller as approver, which nothing checks; until 2027-02-28."
+      "text": "Not met, excepted by the project's own file: LOCAL-5; the file names Zoë Müller as approver; until 2027-02-28."
     },
     {
       "name": "unknown_placeholder_refused",
@@ -447,13 +439,13 @@
       "name": "audit_package_does_not_show_compliance",
       "entry": "/audit_package/does_not_show/4",
       "values": {},
-      "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework."
+      "text": "The package does not hold the signing keys file its signatures are checked with. Get that file from the server or its operator, not from whoever gave you the package, and keep it apart from the package."
     },
     {
       "name": "audit_package_does_not_show_earlier_records",
       "entry": "/audit_package/does_not_show/5",
       "values": {},
-      "text": "A package holds each unit's subject record and may hold its other accepted records. A record is policy-enforced only when every one is in the package or given beside it and no disagreement between it and another of them fails it; a disagreement between two other records, or a replaced record that differs, is listed without failing it. The files an other record cites are not checked; a package holds only files a reported record cites. Refused and conflicting uploads are not compared."
+      "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework."
     },
     {
       "name": "audit_package_record_with_its_cited_files",
@@ -500,24 +492,16 @@
       "refused": "the sentence needs a value for its placeholder unit"
     },
     {
-      "name": "audit_package_signed_by_iltero",
-      "entry": "/audit_package/signed_by/iltero",
+      "name": "audit_package_signed_by",
+      "entry": "/audit_package/signed_by",
       "values": {
-        "key_id": "iltero-audit-packages-2026",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
-      },
-      "text": "The audit package is signed by Iltero's key iltero-audit-packages-2026; the list of trusted keys checked has the digest sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597."
-    },
-    {
-      "name": "audit_package_signed_by_an_operator",
-      "entry": "/audit_package/signed_by/operator",
-      "values": {
-        "operator": "Example Corp",
         "key_id": "example-audit-packages-1",
-        "operator_file": "ops/trust.json",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+        "server": "iltero.example.com",
+        "operator": "Example Corp",
+        "issued_at": "2026-12-01T00:00:00Z",
+        "given_signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
       },
-      "text": "The audit package is signed by Example Corp's server, key example-audit-packages-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
+      "text": "The audit package is signed by key example-audit-packages-1, which the signing keys file given to the verifier lists for the server iltero.example.com. That file names Example Corp as the server's operator, was issued at 2026-12-01T00:00:00Z and has the digest sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0. Compare that digest with the file the server serves now. A key withdrawn after that time is not known here."
     },
     {
       "name": "audit_package_replaces_a_package_built_again",
@@ -535,7 +519,7 @@
         "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
         "replaced_key_id": "iltero-audit-packages-2026"
       },
-      "text": "The server states that this audit package replaces the package it names by its statement's digest sha256:abababababababababababababababababababababababababababababababab, signed with key iltero-audit-packages-2026. The verifier checked that this key is a trusted audit package key of the same server that was revoked, but did not check that digest or compare the two packages."
+      "text": "The server states that this audit package replaces the package it names by its statement's digest sha256:abababababababababababababababababababababababababababababababab, signed with key iltero-audit-packages-2026. The verifier checked that this key is a key of the same server that was revoked, but did not check that digest or compare the two packages."
     },
     {
       "name": "audit_package_no_run",
@@ -615,7 +599,7 @@
       "name": "findings_not_all_listed_because_the_findings_were_not_read",
       "entry": "/notes/vulnerability_findings_not_all_listed/findings_not_read",
       "values": {},
-      "text": "Not every finding is listed: the findings of one or more platform images could not be read, so the findings of those platform images are not listed."
+      "text": "Findings may be missing from this list: the scans of one or more platform images do not show that every known vulnerability was found, for example because a report could not be read or a vulnerability database was older than the age limit."
     },
     {
       "name": "findings_not_all_listed_because_there_are_too_many",

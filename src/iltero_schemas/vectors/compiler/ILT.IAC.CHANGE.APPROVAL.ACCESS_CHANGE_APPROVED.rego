@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:33014a9cb77bac4bf518d221b6aa97cead2ac4a67af6ec15f367ed3dabf26622"
+assertion_source_digest := "sha256:00ab1e11a20831b2790a66a0f68c9d2bf47932b15ea0525cd16f07af884386cb"
 
 _has_when := true
 
@@ -21,7 +21,7 @@ _check := any_of([
 
 where_1(item) := all_of([
 	predicate("equal", lookup_item(item, "item.provider"), literal("aws")),
-	predicate("in", lookup_item(item, "item.kind"), literal(["iam_access_key", "iam_group_membership", "iam_group_policy", "iam_identity_provider", "iam_policy", "iam_policy_attachment", "iam_role", "iam_role_policy", "iam_user_console_password", "iam_user_policy", "identity_center_account_assignment", "identity_center_group_membership", "identity_center_inline_policy", "identity_center_permission_set", "identity_center_permissions_boundary", "identity_center_policy_attachment", "kms_grant", "kms_key", "kms_key_policy", "network_acl", "network_acl_rule", "security_group", "security_group_rule"])),
+	predicate("in", lookup_item(item, "item.category"), literal(["iam_access_key", "iam_group_membership", "iam_group_policy", "iam_identity_provider", "iam_instance_profile", "iam_policy", "iam_policy_attachment", "iam_role", "iam_role_policy", "iam_user", "iam_user_console_password", "iam_user_policy", "identity_center_account_assignment", "identity_center_group_membership", "identity_center_inline_policy", "identity_center_permission_set", "identity_center_permissions_boundary", "identity_center_policy_attachment", "kms_alias", "kms_grant", "kms_key", "login_credential", "network_acl", "network_acl_association", "network_acl_rule", "organization_policy", "public_access_setting", "rds_cluster_snapshot", "rds_instance_snapshot", "resource_policy", "resource_sharing", "security_group", "security_group_association", "security_group_rule", "workload_identity"])),
 ])
 
 where_2(item) := all_of([

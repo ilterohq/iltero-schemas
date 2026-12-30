@@ -19,7 +19,7 @@ RUN_STARTER = "/run/run_started_by"
 APPROVALS = "/stages/pre_deploy/approvals"
 # The account every statement of the vectors names as the run's starter and as the starter of its attempts, and another.
 STARTER = "4410001"
-# An Iltero user, named by their Iltero user id in the organization.
+# An Iltero user, named by their user id in the organization.
 ILTERO_USER_ID = "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
 ANOTHER_STARTER = "4410002"
 # An account the deployed record's commit review lists as the author and committer of the change's commits.

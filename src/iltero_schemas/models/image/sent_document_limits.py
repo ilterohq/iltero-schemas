@@ -30,9 +30,9 @@ __all__ = [
     "sent_document_limits",
 ]
 
-# A kept scanner report (``ImageScannerReport``). Measured on that image: Trivy's kept report is 980,636 bytes and
-# 43,008 values, Grype's 1,265,903 bytes and 49,078 values, as the reader counts them.
-KEPT_SCANNER_REPORT_LIMITS = SentDocumentLimits(max_bytes=6 * 1024 * 1024, max_values=200_000)
+# A kept scanner report (``ImageScannerReport``). Measured on that image: Trivy's kept report is 1,102,855 bytes and
+# 46,043 values, Grype's 1,648,669 bytes and 65,587 values, as the reader counts them.
+KEPT_SCANNER_REPORT_LIMITS = SentDocumentLimits(max_bytes=7 * MEBIBYTE, max_values=270_000)
 # A package counts document (``PackageCounts``). Measured on that image: 482 bytes and 29 values.
 PACKAGE_COUNTS_LIMITS = SentDocumentLimits(max_bytes=16 * 1024, max_values=1_024)
 # A platform image's manifest, kept as the registry gave it. Measured on that image: 8,813 bytes and 188 values.

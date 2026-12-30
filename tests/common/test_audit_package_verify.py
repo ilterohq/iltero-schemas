@@ -1,11 +1,10 @@
-"""An audit package statement is relied on only when a trusted key of the audit package purpose signed exactly its
+"""An audit package statement is relied on only when a trusted key signed exactly its
 canonical payload, while the key was valid."""
 
 from __future__ import annotations
 
 import dataclasses
 import json
-from typing import Any
 
 import pytest
 
@@ -28,10 +27,8 @@ SIGNER, SUCCESSOR = Signer(), Signer()
 ISSUED_AT = "2026-11-02T00:00:00Z"
 REISSUED_AT = "2026-11-27T12:00:00Z"
 KEYS: dict[str, SigningKey] = {
-    KEY_ID: SIGNER.key(key_id=KEY_ID, purpose="audit_package"),
-    SUCCESSOR_ID: dataclasses.replace(
-        SUCCESSOR.key(key_id=SUCCESSOR_ID, purpose="audit_package"), valid_from="2026-11-26T00:00:00Z"
-    ),
+    KEY_ID: SIGNER.key(key_id=KEY_ID),
+    SUCCESSOR_ID: dataclasses.replace(SUCCESSOR.key(key_id=SUCCESSOR_ID), valid_from="2026-11-26T00:00:00Z"),
 }
 REVOKED = dataclasses.replace(
     KEYS[KEY_ID],
@@ -87,20 +84,6 @@ def test_a_statement_signed_by_a_key_the_trust_set_does_not_hold_is_refused() ->
         "key_not_trusted",
         "the audit package's key is not one the trust set holds",
     )
-
-
-@pytest.mark.parametrize("purpose", ["run_statement", "check_definitions", "run_list"])
-def test_a_statement_signed_by_a_key_of_another_purpose_is_refused(purpose: Any) -> None:
-    keys = {KEY_ID: SIGNER.key(key_id=KEY_ID, purpose=purpose)}
-    assert _reason(SIGNER.envelope(PAYLOAD, key_id=KEY_ID), keys) == (
-        "key_of_another_purpose",
-        "the audit package's key is trusted for another purpose than audit packages",
-    )
-
-
-def test_the_purpose_of_the_key_is_refused_before_the_signature_is_checked() -> None:
-    keys = {KEY_ID: SIGNER.key(key_id=KEY_ID, purpose="run_statement")}
-    assert _reason(Signer().envelope(PAYLOAD, key_id=KEY_ID), keys)[0] == "key_of_another_purpose"
 
 
 def test_a_statement_signed_by_a_revoked_key_is_refused_and_says_a_reissue_may_exist() -> None:
@@ -201,12 +184,6 @@ def test_a_package_re_issued_after_its_key_was_revoked_is_checked_against_the_is
         ),
         (
             _reissue(),
-            {**AFTER_REVOCATION, KEY_ID: dataclasses.replace(REVOKED, purpose="run_statement")},
-            "replaced_key_of_another_purpose",
-            "the key of the audit package it replaces is trusted for another purpose than audit packages",
-        ),
-        (
-            _reissue(),
             {**AFTER_REVOCATION, KEY_ID: dataclasses.replace(REVOKED, server="iltero.operator.example")},
             "replaced_key_of_another_server",
             "the key of the audit package it replaces belongs to another server",
@@ -239,7 +216,6 @@ def test_a_package_re_issued_after_its_key_was_revoked_is_checked_against_the_is
     ids=[
         "signed with the key it replaces",
         "replaced key not held",
-        "replaced key of another purpose",
         "replaced key of another server",
         "replaced key not revoked",
         "replaced key retired before the period ended",
@@ -278,14 +254,12 @@ def test_a_package_made_again_signed_with_the_key_it_replaces_verifies() -> None
 def test_every_refusal_of_a_signed_statement_that_does_not_hold_is_one_the_verifier_gives() -> None:
     given = {
         "key_not_trusted",
-        "key_of_another_purpose",
         "key_revoked",
         "signature_invalid",
         "key_of_another_server",
         "key_not_valid_at_the_issue",
         "reissued_by_the_replaced_key",
         "replaced_key_not_trusted",
-        "replaced_key_of_another_purpose",
         "replaced_key_of_another_server",
         "replaced_key_not_revoked",
         "replaced_key_retired_before_the_period_ended",

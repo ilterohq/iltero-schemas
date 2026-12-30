@@ -1,6 +1,6 @@
 {
   "assertion": {
-    "digest": "sha256:0d606cff0a0c30c22be353b3d1ffaee72d03b0b290aad1669f68b8b2eb7320d4",
+    "digest": "sha256:09ed0c1b59b391fb94bc1ffad7d295b1981ef2e817f3c1ec58de34411ca1d13f",
     "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
     "version": "1.0.0"
   },
@@ -42,7 +42,7 @@
       "local_exception": null
     },
     "scanner_checks": {
-      "digest": "sha256:f5622b58bc0358a51ce5c76fbe4b877f8d1dd61dc32b9480c9763afe069d01aa"
+      "digest": "sha256:3de72485066c0e314e4d994a62e9479388479c6420fd3638925e1b5077c56205"
     },
     "executor": {
       "ci_run_id": null,

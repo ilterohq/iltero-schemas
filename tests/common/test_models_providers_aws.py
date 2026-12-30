@@ -8,7 +8,7 @@ from typing import get_args
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.kinds.common.vocabulary import RESOURCE_KINDS
+from iltero_schemas.categories.common.vocabulary import RESOURCE_CATEGORIES
 from iltero_schemas.models.iac.resource_identities import CloudSide, Resolver
 from iltero_schemas.models.providers.aws import (
     ARN_SHAPES,
@@ -153,7 +153,7 @@ def test_every_cloud_provider_has_a_cloud_side_and_a_resolver() -> None:
 
 
 def test_every_aws_resource_an_identity_names_is_a_kind_a_selector_can_name() -> None:
-    assert set(get_args(AwsResourceType)) <= RESOURCE_KINDS["aws"]
+    assert set(get_args(AwsResourceType)) <= RESOURCE_CATEGORIES["aws"]
 
 
 OTHER = "9999" + "8888" + "7777"

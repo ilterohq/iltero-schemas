@@ -30,12 +30,13 @@ from iltero_schemas.canonical import (
     digest,
     record_uuid,
 )
+from iltero_schemas.categories.common.shipped import RESOURCE_CATEGORIES_DIGEST
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.events_file import EVENTS_FILE_KIND
 from iltero_schemas.models.common.redaction import path_order
 from iltero_schemas.models.common.stage_counts import evaluator_status_counts
-from iltero_schemas.opa import OPA_RELEASE_PIN
+from iltero_schemas.opa import INPUT_BYTES_PER_PROCESS, OPA_RELEASE_PIN
 from iltero_schemas.opa.capabilities import CAPABILITIES_DIGEST
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY as BUILT_IN
 from iltero_schemas.redaction.common.value_change import paired_before
@@ -60,6 +61,8 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/change/drift_check", None),
     # The re-plan check the apply job made, which only a run that applies in a later job names.
     ("records", "/change/replan_check", None),
+    # The categories the record's resources were given, named by their digest, since a later release may add to them.
+    ("records", "/change/plan/resource_categories_digest", RESOURCE_CATEGORIES_DIGEST),
     # A run the tool opened leaves out the pre-deploy stage as needing the server.
     ("records", "/expected_stages", ["plan", "post_deploy", "post_verify"]),
     ("records", "/out_of_scope", [{"stage": "pre_deploy", "reason": "needs_the_server", "declared_in": None}]),
@@ -75,25 +78,25 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/stages/plan/apply_job_details", None),
     # The failed checks served exceptions cover in full: none in a run the tool opened.
     ("records", "/stages/plan/coverage/failed_checks_excepted", 0),
-    # The changes of local_run_on_placeholders alone (the other baseline records are written by the CLI): RDS storage
-    # encryption is decided by scanners, no scanner gave a report, so its check is not evaluated and the stage is
-    # incomplete. Its run id is the one its own plan digest gives, and its events name it.
+    # The changes of local_run_on_placeholders alone (the other baseline records are written by the CLI): the check of
+    # RDS storage encryption also reads what a new replica or restored instance leaves unknown. Its run id is the one
+    # its own plan digest gives, and its events name it.
     ("records", "/run/id", "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4"),
     ("records", "/metadata/uuid", "59513f58-9f81-52fb-9f0b-73ba8be57054"),
     *[("records", f"/events/{n}/provenance/run/id", "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4") for n in range(5)],
-    ("records", "/coverage/assertions_evaluated", 4),
+    ("records", "/coverage/assertions_evaluated", 5),
     (
         "records",
         "/coverage/assertions_required/required_assertion_digest",
-        "sha256:cb5469c34bd4aced754a572c7dd42b74cb0f2c83dbe276ad3cb5c02c629ed4e9",
+        "sha256:1430ddf49581a9945b2cce1e430e4909ac83e363228c218422c7f6150134fc4a",
     ),
-    ("records", "/coverage/gaps", [{"count": 1, "kind": "no_scanner_report", "stage": "plan"}]),
-    ("records", "/coverage/status_counts/not_evaluated", 1),
-    ("records", "/coverage/status_counts/pass", 3),
+    ("records", "/coverage/gaps", []),
+    ("records", "/coverage/status_counts/not_evaluated", 0),
+    ("records", "/coverage/status_counts/pass", 4),
     (
         "records",
         "/events/3/assertion/digest",
-        "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+        "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
     ),
     # The production instance class check refuses only the burstable classes db.t3.micro and db.t3.small, so it keeps
     # one condition where the baseline's check held four.
@@ -121,96 +124,164 @@ CHANGED: list[tuple[str, str, Any]] = [
             },
         ],
     ),
-    ("records", "/events/3/evaluation/observations", None),
-    ("records", "/events/3/evaluation/policy_reason", None),
-    ("records", "/events/3/evaluation/status", "not_evaluated"),
-    ("records", "/events/3/evaluation/status_reason", "no_scanner_report"),
+    (
+        "records",
+        "/events/3/evaluation/observations",
+        {
+            "predicates": [
+                {
+                    "actual": True,
+                    "clause": "assert",
+                    "expected": True,
+                    "index": 0,
+                    "op": "equal",
+                    "path": "resource.after.storage_encrypted",
+                    "status": "true",
+                },
+                {
+                    "actual": None,
+                    "clause": "assert",
+                    "expected": None,
+                    "index": 1,
+                    "op": "equal",
+                    "path": "resource.after.replicate_source_db",
+                    "status": "true",
+                },
+                {
+                    "actual": [],
+                    "clause": "assert",
+                    "expected": None,
+                    "index": 2,
+                    "matched": 0,
+                    "op": "exists",
+                    "path": "resource.after.restore_to_point_in_time",
+                    "status": "false",
+                },
+                {
+                    "actual": None,
+                    "clause": "assert",
+                    "expected": None,
+                    "index": 3,
+                    "op": "not_equal",
+                    "path": "resource.after.resource_id",
+                    "status": "unknown",
+                },
+            ],
+            "unknown": None,
+            "when": None,
+        },
+    ),
+    ("records", "/events/3/evaluation/policy_reason", "assert: true"),
+    ("records", "/events/3/evaluation/status", "pass"),
+    ("records", "/events/3/evaluation/status_reason", None),
     (
         "records",
         "/events/3/provenance/assertion_source_digest",
-        "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+        "sha256:bb3e11b8d4b4ac7c94c766769848638cd0d5780ae4fef4b1a68ddc7073008a3f",
     ),
-    ("records", "/events/3/provenance/bundle", None),
+    (
+        "records",
+        "/events/3/provenance/bundle",
+        {
+            "content_digest": None,
+            "key_id": None,
+            "kind": "local_bundle",
+            "tarball_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        },
+    ),
     (
         "records",
         "/events/3/provenance/compiled_digest",
-        "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+        "sha256:37423f913b767bbb5290524dca25745d5c89646aff3268a5fbdb4fc308a9e3bf",
     ),
-    ("records", "/events/3/provenance/evaluator", None),
+    (
+        "records",
+        "/events/3/provenance/evaluator",
+        {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "engine": "opa",
+            "limits": {
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
+                "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
+                "max_output_bytes": 1054720,
+                "memory_limit": {"bytes": 536870912, "enforced": False, "kind": "none"},
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60,
+            },
+            "version": "1.23.2",
+        },
+    ),
     # The pinned OPA release the evaluator runs, named by every event it decided and by the stage.
     *(("records", f"/events/{index}/provenance/evaluator/version", OPA_RELEASE_PIN.version) for index in (0, 1, 2, 4)),
+    # The size of the inputs one evaluator process is given, which each evaluation's limits name.
+    *(
+        ("records", f"/events/{index}/provenance/evaluator/limits/input_bytes_per_process", INPUT_BYTES_PER_PROCESS)
+        for index in (0, 1, 2, 4)
+    ),
     ("records", "/stages/plan/execution/evaluator/version", OPA_RELEASE_PIN.version),
-    # The list of engine functions a policy may call gained two, so its digest changed, and every module it compiled.
+    # The list of engine functions a policy may call gained two, which changed every compiled module. Its file now also
+    # names the hosts the evaluator may fetch from (none). Both changed its digest.
     *(
         ("records", f"/events/{index}/provenance/evaluator/limits/capabilities_digest", CAPABILITIES_DIGEST)
         for index in (0, 1, 2, 4)
     ),
     ("records", "/stages/plan/execution/bundle/capabilities_digest", CAPABILITIES_DIGEST),
-    ("records", "/evidence_refs/12/digest", "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb"),
-    ("records", "/evidence_refs/12/size_bytes", 1317),
-    ("records", "/evidence_refs/11/digest", "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8"),
-    ("records", "/evidence_refs/11/size_bytes", 18409),
-    ("records", "/evidence_refs/10/digest", "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f"),
-    ("records", "/evidence_refs/10/size_bytes", 462),
+    ("records", "/evidence_refs/12/digest", "sha256:8e54c38266b525572df9bdad8f5a7fe7849e32011e08ffb9d47433a29e29f4fb"),
+    ("records", "/evidence_refs/12/size_bytes", 2147),
+    ("records", "/evidence_refs/11/digest", "sha256:37423f913b767bbb5290524dca25745d5c89646aff3268a5fbdb4fc308a9e3bf"),
+    ("records", "/evidence_refs/11/size_bytes", 18835),
+    ("records", "/evidence_refs/10/digest", "sha256:ce45845c577d32ebf8c0bc16fe84cc84ef811b04be1fb003fc577b550e09aba8"),
+    ("records", "/evidence_refs/10/size_bytes", 1510),
     ("records", "/evidence_refs/16/digest", "sha256:3c260b7adeee01d69825a4f2f5ec4d6cf7b3e8d8482269759930cd20b2c787b7"),
     ("records", "/evidence_refs/16/size_bytes", 5182),
-    ("records", "/evidence_refs/22/digest", "sha256:30a7bcf1655fa5798adca0d0962b03c64c6ded80f60112ceee7ea92924f609fc"),
-    ("records", "/evidence_refs/22/size_bytes", 10527),
+    ("records", "/evidence_refs/22/digest", "sha256:9c26ce5ea30e37f4e45a1fd21e71855fafa557cfdb18b40a5706006fe9b85cec"),
+    ("records", "/evidence_refs/22/size_bytes", 11960),
     (
         "records",
         "/stages/plan/assertions/digest",
         "sha256:3c260b7adeee01d69825a4f2f5ec4d6cf7b3e8d8482269759930cd20b2c787b7",
     ),
-    ("records", "/stages/plan/coverage/assertions_evaluated", 4),
+    ("records", "/stages/plan/coverage/assertions_evaluated", 5),
     (
         "records",
         "/stages/plan/coverage/assertions_required/required_assertion_digest",
-        "sha256:38f80ef2b1a1e52bc15b1dd1dc757eb84aad154140f5175a7c60f25447e048ad",
+        "sha256:afa4e467b390c7911f466679406d20c7f240435079533ad1974a8be8c5066166",
     ),
-    ("records", "/stages/plan/coverage/gaps", [{"count": 1, "kind": "no_scanner_report", "stage": None}]),
-    ("records", "/stages/plan/coverage/status_counts/not_evaluated", 1),
-    ("records", "/stages/plan/coverage/status_counts/pass", 3),
+    ("records", "/stages/plan/coverage/gaps", []),
+    ("records", "/stages/plan/coverage/status_counts/not_evaluated", 0),
+    ("records", "/stages/plan/coverage/status_counts/pass", 4),
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:30a7bcf1655fa5798adca0d0962b03c64c6ded80f60112ceee7ea92924f609fc",
+        "sha256:9c26ce5ea30e37f4e45a1fd21e71855fafa557cfdb18b40a5706006fe9b85cec",
     ),
     (
         "records",
         "/evidence_status",
         {
-            "value": "has_gaps",
             "reasons": [
-                {
-                    "detail": "1 of 5 required checks were not evaluated",
-                    "reason": "required_checks_not_evaluated",
-                    "stage": "plan",
-                },
                 {
                     "detail": "upstream inputs replaced with placeholders: 1",
                     "reason": "upstream_state_unavailable",
                     "stage": "plan",
-                },
+                }
             ],
+            "value": "has_gaps",
         },
     ),
     (
         "records",
         "/stages/plan/evidence_status",
         {
-            "value": "has_gaps",
             "reasons": [
-                {
-                    "detail": "1 of 5 required checks were not evaluated",
-                    "reason": "required_checks_not_evaluated",
-                    "stage": None,
-                },
                 {
                     "detail": "upstream inputs replaced with placeholders: 1",
                     "reason": "upstream_state_unavailable",
                     "stage": None,
-                },
+                }
             ],
+            "value": "has_gaps",
         },
     ),
     ("records", "/coverage/failed_checks_excepted", 0),
@@ -230,9 +301,9 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/subject/project_tree", {"id": "7e3d5a1000000000000000000000000000000000"}),
     # Who opened the run is a value of the run, no longer of the record's governance: here the tool on its own.
     ("records", "/run/opened_by", "local"),
-    # A stage names the trust data it checked its bundle against: none for a stage that loads the project's own
+    # A stage names the signing keys file it checked its bundle against: none for a stage that loads the project's own
     # assertions.
-    ("records", "/stages/plan/execution/bundle/trust_data_digest", None),
+    ("records", "/stages/plan/execution/bundle/signing_keys_file_digest", None),
     # The checks a stage before the deployment stops on in advisory mode: for a local run of an infrastructure change,
     # the checks of its apply job and the re-plan check.
     (
@@ -298,16 +369,11 @@ VERDICT_WORDS: dict[int, tuple[str, str | None]] = {
     4: ("incomplete", "evaluator_failed"),
     6: ("incomplete", "not_evaluated"),
 }
-# The verdicts a failed check now decides, which an undecided check decided at the baseline, and the one a check no
-# scanner decided now gives (``incomplete`` with ``not_evaluated``), by vector and by stage or record.
+# The verdicts a failed check now decides, which an undecided check decided at the baseline, by vector and by stage or
+# record.
 REORDERED_VERDICTS: dict[str, dict[str, str | tuple[str, str]]] = {
     "local_run.json": {"plan": "not_met", "record": "not_met"},
     "local_run_declared_units.json": {"plan": "not_met", "record": "not_met"},
-    # RDS storage encryption is decided by scanners: no scanner gave a report, so the check is not evaluated.
-    "local_run_on_placeholders.json": {
-        "plan": ("incomplete", "not_evaluated"),
-        "record": ("incomplete", "not_evaluated"),
-    },
 }
 # The baseline cases whose evidence status named one reason where it now lists every reason that holds.
 LISTED_REASONS_CASES = frozenset({"plan_incomplete_on_placeholders_names_the_plan"})
@@ -771,6 +837,17 @@ def _in_the_contract_order(moved: dict[str, Any]) -> None:
         moved["evidence_refs"][slot] = ref
 
 
+PUBLIC_ACCESS_BLOCKED = "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED"
+
+
+def _with_the_clause_on_other_blocks(predicates: list[dict[str, Any]]) -> None:
+    """The check now also looks for another block of the bucket that leaves a setting off; a bucket that passes has
+    none, so its one-clause trace gains a clause that matched nothing."""
+    (block,) = predicates
+    assert block["status"] == "true"
+    predicates.append({**block, "index": 1, "matched": 0, "status": "false"})
+
+
 def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     """The baseline record ``name`` in the change-type envelope, with the change digest the new rule gives and every
     value bound to it, and each stage's events file digested from its events."""
@@ -799,6 +876,8 @@ def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     _with_plan_observation(moved, name)
     for event in moved["events"]:
         event["evaluation"]["policy_reason"] = _reworded_reason(event["evaluation"]["policy_reason"])
+        if event["assertion"]["id"] == PUBLIC_ACCESS_BLOCKED and event["evaluation"]["observations"]:
+            _with_the_clause_on_other_blocks(event["evaluation"]["observations"]["predicates"])
     _in_the_contract_order(moved)
     for stage, record in moved["stages"].items():
         events = [event for event in moved["events"] if event["evaluation"]["stage"] == stage]

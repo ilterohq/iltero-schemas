@@ -212,6 +212,19 @@ def test_a_record_whose_check_could_not_be_finished_says_check_did_not_finish_an
     assert row.record_id is not None and row.verdict is None
 
 
+def test_the_record_of_a_run_whose_statement_key_is_not_listed_is_not_checked_and_shows_none_of_its_claims() -> None:
+    (row,) = _rows("a_run_whose_statement_names_a_key_the_signing_keys_file_does_not_list")
+    assert row.record_check != "checked" and row.trust_level_reason is None
+    assert (row.verdict, row.evidence_status, row.approvals) == (None, None, None)
+
+
+def test_a_record_whose_signing_key_is_not_listed_shows_the_reason_and_none_of_its_claims() -> None:
+    (row,) = _rows("a_record_whose_bundle_names_a_key_the_signing_keys_file_does_not_list")
+    assert (row.record_check, row.trust_level) == ("checked", "self_attested")
+    assert row.trust_level_reason == "signing_key_not_held" and row.record_id is not None
+    assert (row.verdict, row.evidence_status, row.approvals) == (None, None, None)
+
+
 def test_the_inputs_of_a_record_vectors_case_are_its_package_files_its_predicate_and_its_given_files() -> None:
     case = next(case for case in CASES if case["name"] == "a_deployed_run")
     files, predicate, given = case_package_inputs(case)

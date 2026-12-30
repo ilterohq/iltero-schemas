@@ -88,11 +88,11 @@ def test_the_starter_mapping_maps_each_check_verified_against_the_pinned_scanner
         "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED": {"checkov": ["CKV2_AWS_48"]},
         "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP": {"trivy": ["AWS-0107"]},
         "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY": {"checkov": ["CKV_AWS_62"]},
+        "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED": {"prowler": ["rds_instance_storage_encrypted"]},
         "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC": {"checkov": ["CKV_AWS_17"], "trivy": ["AWS-0180"]},
         "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED": {
             "checkov": ["CKV_AWS_16"],
             "trivy": ["AWS-0080"],
-            "prowler": ["rds_instance_storage_encrypted"],
         },
         "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED": {
             "checkov": ["CKV_AWS_53", "CKV_AWS_54", "CKV_AWS_55", "CKV_AWS_56"]

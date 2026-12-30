@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import base64
-import dataclasses
 import hashlib
 import json
 import subprocess
@@ -33,7 +32,6 @@ from iltero_schemas.compiler import COMPILER_VERSION, package_of
 from iltero_schemas.models.common.bundle import BundleDescriptor
 from iltero_schemas.opa import CAPABILITIES, CAPABILITIES_DIGEST
 from iltero_schemas.signing.signature import P256_ORDER, SignatureError
-from iltero_schemas.trust.keys import KeyPurpose
 from tests.bundles import (
     BUNDLE,
     DESCRIPTOR,
@@ -176,14 +174,6 @@ def test_the_signed_bytes_and_signature_verify_with_the_trusted_key() -> None:
 def test_a_key_the_trust_set_does_not_allow_is_refused(status: str | None) -> None:
     with pytest.raises(BundleError, match="not trusted"):
         check_descriptor(DESCRIPTOR, {} if status is None else bundle_keys(status))
-
-
-@pytest.mark.parametrize("purpose", ["run_statement", "audit_package"])
-@pytest.mark.parametrize("status", ["active", "revoked"])
-def test_a_key_of_another_purpose_is_refused(status: str, purpose: KeyPurpose) -> None:
-    keys = {KEY_ID: dataclasses.replace(bundle_keys(status)[KEY_ID], purpose=purpose)}
-    with pytest.raises(BundleError, match="is not for signing assertion bundles"):
-        check_descriptor(DESCRIPTOR, keys)
 
 
 def _changed(**fields: object) -> BundleDescriptor:

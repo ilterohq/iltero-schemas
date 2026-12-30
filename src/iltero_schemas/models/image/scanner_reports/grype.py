@@ -15,6 +15,11 @@ report holds the manifest as Grype embedded it, byte for byte, and its digest, b
 hold the build's environment. It holds the platform the configuration names, the distribution, the distinct
 end-of-life warnings, the database's schema version, build time and providers (never its path on the runner), a closed
 list of the settings (``grype_configuration``), each finding and each suppressed finding with the rules that hid it.
+
+Beside a match's vulnerability and its related vulnerabilities, Grype can list exploit data: the entries of CISA's
+Known Exploited Vulnerabilities catalog (``knownExploited``) and the Exploit Prediction Scoring System scores
+(``epss``) its database holds, each naming a CVE id. An entry can name a CVE id that the match names nowhere else, so a
+finding keeps those ids (``other_cve_ids``). The entries themselves, their dates and their scores are not kept.
 """
 
 from __future__ import annotations
@@ -72,6 +77,7 @@ __all__ = [
     "GrypeAlert",
     "GrypeDatabase",
     "GrypeDistribution",
+    "GrypeFinding",
     "GrypeProvider",
     "GrypeReport",
     "GrypeSuppressedFinding",
@@ -80,6 +86,7 @@ __all__ = [
     "MAX_GIVEN_BYTES",
     "MAX_GIVEN_VALUES",
     "MAX_LIKE_DISTRIBUTIONS",
+    "MAX_OTHER_CVE_IDS",
     "MAX_PROVIDERS",
     "MAX_UNKNOWN_SETTINGS",
     "TOOL",
@@ -115,6 +122,11 @@ MAX_APPLIED_IGNORE_RULES = 64
 MAX_LIKE_DISTRIBUTIONS = 32
 # More providers than a database holds data of: 27 in the database captured.
 MAX_PROVIDERS = 256
+# More other CVE ids than one finding's exploit data names: one advisory can cover many CVE ids. Captured findings name
+# at most three.
+MAX_OTHER_CVE_IDS = 1_024
+# The lists of exploit data Grype writes beside a match; each entry names a CVE id.
+_EXPLOIT_DATA_FIELDS = ("epss", "knownExploited")
 # More settings than a release adds that this reader does not know.
 MAX_UNKNOWN_SETTINGS = 256
 
@@ -179,10 +191,30 @@ class GrypeDatabase(StrictModel):
         return self
 
 
+class GrypeFinding(KeptFinding):
+    """One vulnerability Grype found in one package, as a kept report holds it."""
+
+    other_cve_ids: Annotated[list[Text], Field(max_length=MAX_OTHER_CVE_IDS)]
+    """The CVE ids, as Grype wrote them, that only its exploit data for the finding names (the ``knownExploited`` and
+    ``epss`` entries of the vulnerability and of its related vulnerabilities): each is neither the finding's own id nor
+    one of its related ids. Sorted, each once, and empty when there is none. An id here can be another vulnerability
+    that the same advisory covers: it is not another name of this finding's vulnerability, and an exception that names
+    it does not cover the finding. An id here does not say that a vulnerability is known to be exploited, and an empty
+    list does not say that none is."""
+
+    @model_validator(mode="after")
+    def _other_ids_only(self) -> GrypeFinding:
+        if not sorted_unique(self.other_cve_ids):
+            raise ValueError("a finding lists its other CVE ids sorted, each once")
+        if {self.vulnerability_id, *self.related_ids} & set(self.other_cve_ids):
+            raise ValueError("a finding's other CVE ids are neither its own id nor its related ids")
+        return self
+
+
 class GrypeSuppressedFinding(StrictModel):
     """A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them."""
 
-    finding: KeptFinding
+    finding: GrypeFinding
     """The finding that an ignore rule hid."""
     applied_ignore_rules: Annotated[list[BoundedObject], Field(min_length=1, max_length=MAX_APPLIED_IGNORE_RULES)]
     """The ignore rules Grype says matched the finding, as Grype wrote them; at least one."""
@@ -224,7 +256,7 @@ class GrypeReport(StrictModel):
     unknown_configuration_keys: Annotated[list[Text], Field(max_length=MAX_UNKNOWN_SETTINGS)]
     """The names of the settings in the report's configuration that the contract package does not know; sorted, each
     once."""
-    findings: Annotated[list[KeptFinding], Field(max_length=MAX_FINDINGS)]
+    findings: Annotated[list[GrypeFinding], Field(max_length=MAX_FINDINGS)]
     """The vulnerabilities Grype found, each in one package, in the order of their canonical JSON."""
     suppressed_findings: Annotated[list[GrypeSuppressedFinding], Field(max_length=MAX_FINDINGS)]
     """The findings an ignore rule hid, each with the rules that hid it, in the order of their canonical JSON."""
@@ -254,6 +286,19 @@ class GrypeReport(StrictModel):
         return self
 
 
+def _exploit_data_ids(vulnerabilities: list[dict[str, Any]], what: str) -> list[str]:
+    """The CVE ids the exploit data of ``vulnerabilities``, those of one match, names, sorted, each once."""
+    named = [
+        require_field(entry, "cve", f"{what} exploit data entry in {field}")
+        for vulnerability in vulnerabilities
+        for field in _EXPLOIT_DATA_FIELDS
+        for entry in require_list_or_empty(
+            optional_field(vulnerability, field, what), f"{what} exploit data list {field}"
+        )
+    ]
+    return sorted_unique_strings(named, f"{what} exploit data CVE ids")
+
+
 def _finding(match: object, keys: frozenset[str], what: str) -> dict[str, Any]:
     entry = require_object(match, what)
     closed_keys(entry, keys, what)
@@ -271,14 +316,24 @@ def _finding(match: object, keys: frozenset[str], what: str) -> dict[str, Any]:
         for location in locations
     ]
     related = [
-        require_field(require_object(other, f"{what} related vulnerability"), "id", f"{what} related vulnerability")
+        require_object(other, f"{what} related vulnerability")
         for other in require_list_or_empty(
             optional_field(entry, "relatedVulnerabilities", what), f"{what} related vulnerabilities"
         )
     ]
+    identifier = require_field(vulnerability, "id", f"{what} vulnerability")
+    related_ids = sorted_unique_strings(
+        [require_field(other, "id", f"{what} related vulnerability") for other in related],
+        f"{what} related vulnerability ids",
+    )
     return {
-        "vulnerability_id": require_field(vulnerability, "id", f"{what} vulnerability"),
-        "related_ids": sorted_unique_strings(related, f"{what} related vulnerability ids"),
+        "vulnerability_id": identifier,
+        "related_ids": related_ids,
+        "other_cve_ids": [
+            cve
+            for cve in _exploit_data_ids([vulnerability, *related], what)
+            if cve != identifier and cve not in related_ids
+        ],
         "package_type": package_type,
         "package_name": require_field(package, "name", f"{what} artifact"),
         "package_url": without_qualifiers(optional_field(package, "purl", f"{what} artifact"), f"{what} purl"),

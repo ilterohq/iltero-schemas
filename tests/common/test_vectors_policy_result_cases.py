@@ -5,18 +5,27 @@ from __future__ import annotations
 
 import copy
 import json
+from functools import partial
 from typing import Any
 
 import pytest
 
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches, decided_again_order
+from iltero_schemas.models.common.evaluation_batches import (
+    all_evaluation_batches,
+    decided_again_order,
+    evaluation_batches,
+)
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.input_event_ties import input_event_problem
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
-from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
+from iltero_schemas.models.common.policy_result_differences import (
+    group_result_differences,
+    policy_result_differences,
+)
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, answers_from_output
@@ -94,17 +103,24 @@ def test_every_evaluation_fields_vector_gives_its_four_values(case: dict[str, An
 @pytest.mark.parametrize("case", DIFFERENCES, ids=[case["name"] for case in DIFFERENCES])
 def test_every_policy_result_difference_vector_gives_its_differences(case: dict[str, Any]) -> None:
     car = _car(case)
-    assert decided_again_order(car) == case["decided_again"]
-    assert all_evaluation_batches(car) == case["groups"]
+    stage = Stage(case["stage"]) if "stage" in case else None
+    sizes = case["input_sizes"]
+    if "group" in case:
+        assert case["groups"] == [case["group"]]
+        compare = partial(group_result_differences, car, case["group"])
+    else:
+        groups = all_evaluation_batches(car, sizes) if stage is None else evaluation_batches(car, stage, sizes)
+        assert groups == case["groups"]
+        assert decided_again_order(car, stage=stage) == case["decided_again"]
+        compare = partial(policy_result_differences, car, stage=stage)
     assert [index for group in case["groups"] for index in group] == case["decided_again"]
-    outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
-    if "refused" in case:
-        with pytest.raises(ValueError, match=case["refused"]):
-            policy_result_differences(car, outcomes)
+    outcomes = [_read(each) for each in case["outcomes"]]
+    if "message" in case:
+        with pytest.raises(ValueError) as refused:
+            compare(outcomes)
+        assert str(refused.value) == case["message"]
         return
-    found = [
-        {"event_index": each.event_index, "field": each.field} for each in policy_result_differences(car, outcomes)
-    ]
+    found = [{"event_index": each.event_index, "field": each.field} for each in compare(outcomes)]
     assert found == case["differences"]
 
 
@@ -150,11 +166,21 @@ def test_the_policy_result_vectors_cover_each_field_and_the_process_failure_rule
     fields = {each["field"] for case in DIFFERENCES for each in case.get("differences", [])}
     assert fields == {"status", "status_reason", "policy_reason", "observations"}
     names = {case["name"] for case in DIFFERENCES}
-    assert any("beyond_the_runners_limits" in name for name in names)
-    assert any(case.get("refused") for case in DIFFERENCES)
+    for failure in ("timeout", "memory_limit", "crash"):
+        assert f"a_stated_{failure}_is_accepted_when_the_server_got_a_pass" in names
+        assert f"a_stated_{failure}_is_refused_when_the_servers_own_process_failed_the_same_way" in names
+    assert any(case.get("message") for case in DIFFERENCES)
 
 
 def test_more_inputs_of_one_assertion_than_a_process_takes_run_in_groups_of_at_most_sixty_four() -> None:
     (case,) = [each for each in DIFFERENCES if each["name"] == "seventy_inputs_of_one_assertion_run_in_two_groups"]
     assert [len(group) for group in case["groups"]] == [1, 1, 64, 6, 1, 1]
     assert case["differences"] == []
+
+
+def test_inputs_that_take_more_bytes_together_than_a_process_reads_run_in_more_groups() -> None:
+    by_name = {each["name"]: each for each in DIFFERENCES}
+    six = by_name["five_inputs_of_six_mebibytes_run_two_to_a_group"]
+    assert [len(group) for group in six["groups"] if len(group) > 1] == [2, 2]
+    largest = by_name["an_input_of_the_largest_size_runs_alone"]
+    assert all(len(group) == 1 for group in largest["groups"])

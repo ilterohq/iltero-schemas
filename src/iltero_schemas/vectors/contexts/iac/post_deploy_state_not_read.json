@@ -57,7 +57,7 @@
         "id": "aws_db_instance.payments",
         "provider": "aws",
         "type": "aws_db_instance",
-        "kind": "rds_instance",
+        "category": "rds_instance",
         "action": "update",
         "module": null
       }
@@ -80,11 +80,12 @@
         "id": "aws_db_instance.payments",
         "provider": "aws",
         "type": "aws_db_instance",
-        "kind": "rds_instance",
+        "category": "rds_instance",
         "action": "update",
         "module": null
       }
-    ]
+    ],
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
   },
   "subject": {
     "kind": "deployment",

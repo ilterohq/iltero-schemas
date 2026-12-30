@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:8192842c91e009fee844f4fbe9f62b46ba0e9e33b72a00e5cf4f8d2d0105528c"
+    "digest": "sha256:330d281d8043c57d0912b959ce56200aa3405fc580b5e85e3c9112057093202f"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "run_statement_does_not_hold"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:e19371448c9e0ededb7ba204e060a0b20bf69451577bd8d18e92713b0f5a27e4",
+    "digest": "sha256:c70b70223ec6b2c95e0d30b02ce1723a8ecd96c071755e1cf2b64d7d5c41fcdf",
     "listed_as": "subject",
     "scanner_results_counted": "no_scanner_results",
     "run": {
@@ -66,10 +70,10 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "plan": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "post_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "pre_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -90,7 +94,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the plan, pre_deploy and post_deploy stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the plan, pre_deploy and post_deploy stages' bundles are signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "claimed_by_record",

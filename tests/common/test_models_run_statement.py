@@ -784,7 +784,7 @@ def test_a_served_database_was_published_at_one_of_its_publishers_locations() ->
     _refused(_vulnerability_settings([elsewhere], 7), "one of the publisher locations this contract lists", BUILD)
 
 
-REPLACES = {"digest": OTHER, "key_id": "dev-run-statements", "reason": "signing_key_revoked"}
+REPLACES = {"digest": OTHER, "key_id": "dev-server-signing-key", "reason": "signing_key_revoked"}
 
 
 def test_a_statement_that_replaces_another_names_when_it_was_reissued() -> None:

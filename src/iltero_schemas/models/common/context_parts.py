@@ -18,7 +18,9 @@ from pydantic import (
 )
 
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
-from iltero_schemas.kinds import RESOURCE_KINDS, kind_of
+from iltero_schemas.categories import UNCATEGORIZED
+from iltero_schemas.categories.common.shipped import ResourceCategoriesDigest
+from iltero_schemas.categories.common.table import CategoryTable
 from iltero_schemas.models.common.assertion import ProviderName
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel, TargetKindValue
@@ -44,7 +46,14 @@ from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDef
 from iltero_schemas.models.common.redaction import MaybeRedacted, MaybeRedactedAddress
 from iltero_schemas.models.common.unknown_markers import NotReported, NotSuppliedByTheServer
 from iltero_schemas.models.iac.tool_names import IacTool
-from iltero_schemas.models.iac.tools.variants import RelatedToolData, ResourceToolData, check_tool_data
+from iltero_schemas.models.iac.tools.variants import (
+    RelatedToolData,
+    ResourceToolData,
+    check_arguments_left_out,
+    check_arguments_that_refer_to_a_resource,
+    check_related_names,
+    check_tool_data,
+)
 
 __all__ = [
     "CommitRef",
@@ -52,7 +61,6 @@ __all__ = [
     "EvaluationRun",
     "GitRef",
     "Identified",
-    "KindNotMapped",
     "Named",
     "OrganizationScope",
     "Plan",
@@ -61,10 +69,11 @@ __all__ = [
     "RelatedResource",
     "Relation",
     "ResourceIndexEntry",
+    "ResourceTypeNotReviewed",
     "RunRef",
     "Source",
     "Subject",
-    "check_kinds",
+    "check_categories",
 ]
 
 Relation = Literal["attached_to", "member_of", "targets", "configures"]
@@ -199,23 +208,25 @@ class Subject(StrictModel):
     """Every identity known for the subject, at least one, including its local identity."""
 
 
-class KindNotMapped(StrictModel):
-    """What stands where a tool's adapter could not name a resource's kind: an evaluation that reads it is unknown."""
+class ResourceTypeNotReviewed(StrictModel):
+    """What stands in place of a resource's category when nobody has reviewed its type: an evaluation that reads it is
+    unknown."""
 
     model_config = ConfigDict(serialize_by_alias=True)
 
     unknown: Literal[True] = Field(alias="__unknown")
     """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
-    a resource kind the tool's adapter could not name."""
-    reason: Literal["kind_unmapped"]
-    """Always ``kind_unmapped``: the tool's adapter could not map the resource type to a kind."""
+    the category of a resource whose type nobody has reviewed."""
+    reason: Literal["resource_type_not_reviewed"]
+    """Always ``resource_type_not_reviewed``: the contract's table does not hold the resource type."""
 
 
 class ResourceIndexEntry(StrictModel):
-    """One line of the plan's table of contents: which resource, of which type and kind, planned to do what.
+    """One line of the plan's table of contents: which resource, of which type and category, planned to do what.
 
-    ``provider`` is the provider's short name (``aws``). ``kind`` is the kind the contract's table for the plan's tool
-    gives the type; the unknown marker when the table has none; null exactly for a provider with no kinds.
+    ``provider`` is the provider's short name (``aws``). ``category`` is the category the contract's table for the
+    plan's tool gives the type; ``uncategorized`` for a type reviewed as being in none; the unknown marker for a type
+    nobody has reviewed; null exactly for a provider with no categories.
     """
 
     id: Address
@@ -225,9 +236,10 @@ class ResourceIndexEntry(StrictModel):
     """The short name of the provider the resource comes from, such as ``aws``."""
     type: Identifier
     """The resource type the tool gives the resource, such as ``aws_s3_bucket``."""
-    kind: Identifier | KindNotMapped | None
-    """The neutral kind the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``; the
-    unknown marker when the table has none; null for a provider that has no kinds."""
+    category: Identifier | ResourceTypeNotReviewed | None
+    """The category the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``;
+    ``uncategorized`` for a type that was reviewed and is in no category; the unknown marker for a type nobody has
+    reviewed; null for a provider that has no categories."""
 
     action: Action
     """What the plan does to the resource, such as ``create``, ``update`` or ``delete``."""
@@ -235,18 +247,23 @@ class ResourceIndexEntry(StrictModel):
     """The address of the module the resource sits in, such as ``module.network``; null when it is not in a module."""
 
 
-def check_kinds(tool: IacTool, entries: Sequence[ResourceIndexEntry | PlanResource]) -> None:
-    """Raise ``ValueError`` unless every entry names the kind ``tool``'s table gives its type."""
+def check_categories(
+    categories: CategoryTable, tool: IacTool, entries: Sequence[ResourceIndexEntry | PlanResource]
+) -> None:
+    """Raise ``ValueError`` unless every entry names the category ``categories``, the resource categories the input was
+    written with, give its type as ``tool`` declares it."""
     for entry in entries:
-        named = kind_of(tool, entry.provider, entry.type)
-        if entry.provider not in RESOURCE_KINDS:
-            valid = entry.kind is None
+        named = categories.category_of(tool, entry.provider, entry.type)
+        if entry.provider not in categories.categories:
+            valid = entry.category is None
+        elif categories.is_uncategorized(tool, entry.provider, entry.type):
+            valid = entry.category == UNCATEGORIZED
         elif named is None:
-            valid = isinstance(entry.kind, KindNotMapped)
+            valid = isinstance(entry.category, ResourceTypeNotReviewed)
         else:
-            valid = entry.kind == named
+            valid = entry.category == named
         if not valid:
-            raise ValueError(f"every entry names the kind the {tool} table gives its type")
+            raise ValueError(f"every entry names the category the {tool} table gives its type")
 
 
 class ProposedChange(StrictModel):
@@ -284,6 +301,9 @@ class Plan(StrictModel):
     none was, and the digest is null."""
     source_commit: Commit
     """The commit the plan was made from, which is the source's commit."""
+    resource_categories_digest: ResourceCategoriesDigest
+    """The digest of the resource categories of the contract release the resources' categories are from: the categories
+    a check may name, the category of each resource type, and the types reviewed as being in no category."""
     complete: bool | NotReported
     """Whether the tool says the plan is complete, or the not-reported marker when the tool's plan format has no such
     flag."""
@@ -311,16 +331,27 @@ class RelatedResource(StrictModel):
     type: MaybeRedacted
     """The type of the related resource, or the redacted marker when it was hidden."""
     relation: Relation
-    """How the related resource refers to this one: ``attached_to``, ``member_of``, ``targets`` or ``configures``."""
+    """How the related resource refers to this one: ``attached_to``, ``member_of``, ``targets`` or ``configures``.
+    ``configures`` is given when the related resource's type name is this resource's type name followed by an underscore
+    and more, such as ``aws_s3_bucket_public_access_block`` for ``aws_s3_bucket``, unless its attributes show that it
+    refers to another resource of this type instead."""
     via: list[MaybeRedacted]
     """Where the reference is written in the related resource: the attributes that hold it, or ``count``, ``for_each``,
-    ``depends_on``, ``provisioner`` or ``module``; the redacted marker for each one that was hidden."""
+    ``depends_on``, ``provisioner`` or ``module``; the redacted marker for each one that was hidden. An attribute
+    that takes the reference through a module input is listed by its own name. One that takes it through ``each.key`` or
+    ``each.value`` is listed beside ``for_each``, or beside ``module`` when the ``for_each`` is on a module call.
+    ``module`` stands for a module call's ``depends_on``, ``count`` or ``for_each``. An attribute the
+    plan's tool is known to name a resource with, such as an S3 bucket's name, is listed when its known value is this
+    resource's name, even when it holds no reference. One whose known value shows that it names another resource is not
+    listed, nor is one whose value after the change the plan shows while this resource's own name is known only after
+    the deployment. A resource the plan removes is judged by its values before, and is listed also when it holds the
+    name this resource had before the change."""
     resource: dict[str, Any] | None
     """The related resource's planned values, or null when its values were not carried; an evaluation that reads through
     it is then ``unknown``."""
     tool_data: RelatedToolData
-    """What only the plan's tool says about how the reference was matched, such as to one instance or to every instance;
-    told apart by ``tool``."""
+    """What only the plan's tool says about how the reference was matched, such as whether the plan shows that it names
+    this resource; told apart by ``tool``."""
 
 
 class PlanResource(StrictModel):
@@ -333,9 +364,10 @@ class PlanResource(StrictModel):
     """The short name of the provider the resource comes from, such as ``aws``."""
     type: Identifier
     """The resource type the tool gives the resource, such as ``aws_s3_bucket``."""
-    kind: Identifier | KindNotMapped | None
-    """The neutral kind the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``; the
-    unknown marker when the table has none; null for a provider that has no kinds."""
+    category: Identifier | ResourceTypeNotReviewed | None
+    """The category the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``;
+    ``uncategorized`` for a type that was reviewed and is in no category; the unknown marker for a type nobody has
+    reviewed; null for a provider that has no categories."""
     name: MaybeRedacted
     """The resource's name, or the redacted marker when it was hidden."""
     module: Address | None
@@ -353,7 +385,33 @@ class PlanResource(StrictModel):
     ``tool``."""
 
     @model_validator(mode="after")
-    def _kind_from_its_tools_table(self) -> PlanResource:
-        check_kinds(self.tool_data.tool, [self])
+    def _related_data_of_its_tool(self) -> PlanResource:
         check_tool_data(self.tool_data.tool, [related.tool_data for related in self.related], "related.tool_data")
+        return self
+
+    @model_validator(mode="after")
+    def _arguments_left_out_are_unknown(self) -> PlanResource:
+        check_arguments_left_out(self.tool_data, self.type, self.action, self.after)
+        return self
+
+    @model_validator(mode="after")
+    def _arguments_that_refer_to_a_resource_are_unknown(self) -> PlanResource:
+        check_arguments_that_refer_to_a_resource(self.tool_data, self.action, self.after)
+        return self
+
+    @model_validator(mode="after")
+    def _related_names_agree(self) -> PlanResource:
+        planned = self.after if self.after is not None else self.before
+        for related in self.related:
+            if isinstance(related.type, str) and related.resource is not None:
+                after = related.resource.get("after")
+                values = after if after is not None else related.resource.get("before")
+                check_related_names(
+                    self.tool_data.tool,
+                    (self.type, planned),
+                    (related.type, values),
+                    related.via,
+                    before=self.before,
+                    related_is_removed=after is None,
+                )
         return self

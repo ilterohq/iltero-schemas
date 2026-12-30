@@ -14,10 +14,10 @@ place. A reader works out again which exception covers each failed result (``ser
 record keeps. That shows the record agrees with the copy it kept, not that the server served it: only the server
 confirms that. The rules every exception follows are in ``models.common.exception_terms``.
 
-The exception names who asked for it and who approved it by each one's Iltero user id in the organization
-(``IlteroUser``), not by an account at an identity provider. Records identify people: an Iltero user id is the same
+The exception names who asked for it and who approved it by each one's user id in the organization
+(``IlteroUser``), not by an account at an identity provider. Records identify people: a user id is the same
 everywhere that organization's records name that user, and the record also names the run's own continuous integration
-(CI) run and attempt. The contract checks that the two Iltero user ids differ: two Iltero users, which does not show
+(CI) run and attempt. The contract checks that the two user ids differ: two Iltero users, which does not show
 they are two people. The server says whether the requester and the approver are each the run's starter
 (``requester_and_run_starter``, ``approver_and_run_starter``), or that it could not tell. The run's settings say whether
 the server serves an exception whose approver is the run's starter, or whom it could not tell from the run's starter, or

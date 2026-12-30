@@ -10,7 +10,7 @@ from iltero_schemas.bundle.build import (
     unsigned_bundle,
 )
 from iltero_schemas.bundle.check import UnverifiedBundle, check_descriptor, signature_in, signature_of
-from iltero_schemas.bundle.read_back import ReadBackBundle, read_signed_bundle
+from iltero_schemas.bundle.read_back import BundleContents, ReadBackBundle, read_bundle_contents, read_signed_bundle
 from iltero_schemas.signing.signature import (
     BUNDLE_SIGNING_SCOPE,
     SIGNATURE_BYTES,
@@ -19,6 +19,7 @@ from iltero_schemas.signing.signature import (
 )
 
 __all__ = [
+    "BundleContents",
     "SIGNING_ALGORITHM",
     "BUNDLE_SIGNING_SCOPE",
     "SIGNATURE_BYTES",
@@ -30,6 +31,7 @@ __all__ = [
     "descriptor",
     "files_signing_input",
     "normalized_signature",
+    "read_bundle_contents",
     "read_signed_bundle",
     "signature_in",
     "signature_of",

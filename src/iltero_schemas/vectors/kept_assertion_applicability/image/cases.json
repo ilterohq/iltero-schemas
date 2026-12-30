@@ -6,6 +6,8 @@
     "set": {},
     "document_kept": true,
     "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": []
   },
   {
@@ -15,6 +17,8 @@
     "set": {},
     "document_kept": false,
     "hand_written": null,
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.1.assertion",
@@ -46,6 +50,8 @@
         "file": "tests_ran.rego"
       }
     },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": []
   },
   {
@@ -72,6 +78,8 @@
         "file": "tests_ran.rego"
       }
     },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.1.assertion",
@@ -103,6 +111,8 @@
         "file": "approved.rego"
       }
     },
+    "events_no_scanner_decided": [],
+    "events_left_out": [],
     "problems": [
       [
         "events.1.assertion.id",

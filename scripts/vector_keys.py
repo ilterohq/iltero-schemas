@@ -1,8 +1,8 @@
 """The development keys that sign the conformance vectors: the same key, and the same signatures, on every run.
 
 Each private key is worked out from its key id, so anyone can make it: it is no secret, and its signature proves
-nothing outside the vectors. Only a development key, one whose id starts ``dev-``, is ever made. Iltero's signing keys
-file (``trust/signing-keys.json``) and an operator's trust file refuse every such key; the files under
+nothing outside the vectors. Only a development key, one whose id starts ``dev-``, is ever made. A signing keys
+file read for a real server refuses every such key; the files under
 ``vectors/signing_keys/`` list them for checking the vectors only. The key of the sample served bundles,
 ``dev-signing-key-vectors``, is not made here. Signing follows RFC 6979, which gives one input one signature, so
 signing the vectors again changes only those whose content changed.

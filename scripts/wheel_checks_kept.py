@@ -33,6 +33,7 @@ from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.kept_attestation import kept_attestation_problems
 from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import MAX_INPUT_BYTES
@@ -42,6 +43,7 @@ from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
 from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
+from iltero_schemas.models.iac.plan_stage_recount import plan_stage_recount_problems
 from iltero_schemas.models.iac.post_verify_identities import (
     POST_VERIFY_IDENTITIES_REF_ID,
     post_verify_identities_problems,
@@ -62,6 +64,7 @@ from iltero_schemas.vectors.kept_files import (
     kept_served_bundles,
 )
 from iltero_schemas.vectors.paths import VECTORS
+from iltero_schemas.vectors.plan_stage_recount_cases import plan_stage_recount_case
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
@@ -184,7 +187,8 @@ def check_kept_inputs() -> None:
     for path, case in cases("kept_inputs", change_types=CHANGE_TYPES):
         record, inputs = _edited_input(case)
         car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
-        require(problem_lists(kept_input_problems(car, inputs)) == case["problems"], path)
+        stage = Stage(case["stage"]) if "stage" in case else None
+        require(problem_lists(kept_input_problems(car, inputs, stage=stage)) == case["problems"], path)
 
 
 def _plans_for(record: dict[str, Any], kept: Mapping[str, bytes], given: dict[str, Any] | None) -> dict[str, object]:
@@ -220,6 +224,13 @@ def check_kept_plans() -> None:
         change = change_of(car, IacChange, path)
         files = kept_files_of_parts(plans=_plans_for(record, kept, case["plans"]))
         require(problem_lists(kept_plan_digest_problems(car, change, files)) == case["problems"], path)
+
+
+def check_plan_stage_recounts() -> None:
+    for path, case in cases("plan_stage_recounts", change_types=("iac",)):
+        car, files = plan_stage_recount_case(case)
+        problems = plan_stage_recount_problems(car, change_of(car, IacChange, path), files)
+        require(problem_lists(problems) == case["problems"], path)
 
 
 def check_replan_recounts() -> None:
@@ -414,6 +425,7 @@ def _scanner_evidence_files(record: dict[str, Any], folder: str) -> dict[str, An
         "platform_manifests": {},
         "package_counts": {},
         "vulnerability_database_metadata": {},
+        "plan_readings": {},
         "image_indexes": {},
         "evaluation_files": {},
         "resolution_files": {},

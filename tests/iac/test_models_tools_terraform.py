@@ -3,15 +3,23 @@
 from __future__ import annotations
 
 import copy
-import time
+import json
+from importlib.resources import files
+from pathlib import Path
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.ast.document import load_document
+from iltero_schemas.models.common.context_parts import PlanResource
 from iltero_schemas.models.iac.deployment import Apply
-from iltero_schemas.models.iac.tools.terraform import DeposedDelete, configured_address
-from tests.conftest import POST_DEPLOY, change
+from iltero_schemas.models.iac.tools.terraform import (
+    ATTRIBUTES_THAT_NAME_A_RESOURCE,
+    DeposedDelete,
+    check_related_names,
+)
+from tests.conftest import POST_DEPLOY, VECTORS, change
 
 APPLY: dict[str, Any] = POST_DEPLOY["deployment"]["apply"]
 LOG_INCOMPLETE = {"__unknown": True, "reason": "deployment_log_incomplete"}
@@ -234,28 +242,171 @@ def test_a_cut_log_never_shows_a_deposed_objects_delete_was_not_attempted() -> N
         Apply.model_validate(apply)
 
 
+def _types_of_settings_read(clause: Any) -> set[str]:
+    """The resource types a check's expression reads as settings of the resource it checks."""
+    if isinstance(clause, list):
+        return set().union(*(_types_of_settings_read(part) for part in clause))
+    if not isinstance(clause, dict):
+        return set()
+    clauses = clause.get("all")
+    found = _types_of_settings_read(list(clause.values()))
+    if isinstance(clauses, list) and {"path": "item.relation", "equal": "configures"} in clauses:
+        found |= {part["equal"] for part in clauses if part.get("path") == "item.type"}
+    return found
+
+
+def test_every_setting_a_shipped_check_reads_can_be_tied_to_its_resource_by_a_known_name() -> None:
+    """Without the link, a check would pass on the resource's own older value beside a setting that replaces it. A
+    recorder's status is not tied by its name alone: recorders in different regions often share one, and a recorder has
+    no older value of its own, so one with no linked status fails. The check compares the two names itself. Its
+    description says that a second status that gives the name as plain text is not seen."""
+    folder = Path(str(files("iltero_schemas"))) / "assertions"
+    read = {
+        kind
+        for path in folder.rglob("*.yaml")
+        for kind in _types_of_settings_read(load_document(path.read_text(encoding="utf-8"))["spec"]["assert"])
+    }
+    named = {resource_type for resource_type, _attribute in ATTRIBUTES_THAT_NAME_A_RESOURCE}
+    # No shipped check reads these: a project's or a server's own checks do.
+    read_by_other_checks = {"aws_flow_log", "aws_s3_bucket_logging", "aws_s3_bucket_versioning"}
+    assert read - {"aws_config_configuration_recorder_status"} == named - read_by_other_checks
+
+
 @pytest.mark.parametrize(
-    ("address", "base"),
-    [
-        ('module.a["k"].aws_x.y[0]', "module.a.aws_x.y"),
-        ('aws_x.y["a]b"]', "aws_x.y"),
-        ("aws_x.y", "aws_x.y"),
-        ("aws_x.y[", "aws_x.y["),
-        ("a[0]b[", "ab["),
-    ],
+    ("setting_type", "attribute", "resource_type", "name"),
+    [(*setting, *named) for setting, named in ATTRIBUTES_THAT_NAME_A_RESOURCE.items()],
 )
-def test_an_address_s_indexes_are_dropped_to_give_the_configuration_s_address(address: str, base: str) -> None:
-    assert configured_address(address) == base
+def test_each_setting_tied_by_a_known_name_is_compared_with_that_name(
+    setting_type: str, attribute: str, resource_type: str, name: str
+) -> None:
+    this, own = (resource_type, {name: "one"}), {attribute: "one"}
+    check_related_names(this, (setting_type, own), [attribute], before=None, related_is_removed=False)
+    with pytest.raises(ValueError, match=f"known value is the {name} of another resource"):
+        check_related_names(
+            this, (setting_type, {attribute: "two"}), [attribute], before=None, related_is_removed=False
+        )
+    unknown = (resource_type, {name: UNKNOWN_NAME})
+    with pytest.raises(ValueError, match=f"own {name} is known only after the deployment"):
+        check_related_names(unknown, (setting_type, own), [attribute], before=None, related_is_removed=False)
 
 
-def test_an_address_with_many_opening_brackets_and_no_closing_one_is_read_in_linear_time() -> None:
-    def seconds(count: int) -> float:
-        fastest = float("inf")
-        for _ in range(5):
-            started = time.perf_counter()
-            configured_address("[" * count)
-            fastest = min(fastest, time.perf_counter() - started)
-        return fastest
+BLOCK = "aws_s3_bucket_public_access_block"
+UNKNOWN_NAME = {"__unknown": True, "reason": "known_after_deploy", "present": True}
+HIDDEN_NAME = {"__redacted": True, "reason": "declared_sensitive", "present": True, "type": "string"}
 
-    small, large = seconds(20_000), seconds(80_000)
-    assert large < 10 * small, (small, large)
+
+def test_a_setting_listed_by_a_known_name_names_the_resource_it_is_listed_for() -> None:
+    check_related_names(
+        ("aws_s3_bucket", {"bucket": "logs"}),
+        (BLOCK, {"bucket": "logs"}),
+        ["bucket"],
+        before=None,
+        related_is_removed=False,
+    )
+    with pytest.raises(ValueError, match="listed by its bucket attribute"):
+        check_related_names(
+            ("aws_s3_bucket", {"bucket": "logs"}),
+            (BLOCK, {"bucket": "other"}),
+            ["bucket"],
+            before=None,
+            related_is_removed=False,
+        )
+
+
+@pytest.mark.parametrize("name", [HIDDEN_NAME, None])
+def test_a_name_that_is_hidden_or_not_given_is_not_compared(name: Any) -> None:
+    check_related_names(
+        ("aws_s3_bucket", {"bucket": "logs"}),
+        (BLOCK, {"bucket": name}),
+        ["bucket"],
+        before=None,
+        related_is_removed=False,
+    )
+    check_related_names(
+        ("aws_s3_bucket", {"bucket": name}),
+        (BLOCK, {"bucket": "logs"}),
+        ["bucket"],
+        before=None,
+        related_is_removed=False,
+    )
+
+
+def test_a_setting_whose_shown_name_a_bucket_named_after_the_deployment_cannot_have_is_not_listed_by_it() -> None:
+    """A name the plan already shows was not read from one known only after the deployment."""
+    bucket = ("aws_s3_bucket", {"bucket": UNKNOWN_NAME})
+    check_related_names(bucket, (BLOCK, {"bucket": UNKNOWN_NAME}), ["bucket"], before=None, related_is_removed=False)
+    check_related_names(bucket, (BLOCK, {"bucket": HIDDEN_NAME}), ["bucket"], before=None, related_is_removed=False)
+    check_related_names(
+        bucket, (BLOCK, {"bucket": "corp-shared"}), ["depends_on"], before=None, related_is_removed=False
+    )
+    with pytest.raises(ValueError, match="own bucket is known only after the deployment"):
+        check_related_names(
+            bucket, (BLOCK, {"bucket": "corp-shared"}), ["bucket"], before=None, related_is_removed=False
+        )
+
+
+def test_a_removed_setting_may_hold_the_name_a_replaced_bucket_had() -> None:
+    """The setting's value before the change says nothing about the name the bucket gets."""
+    path = VECTORS / "contexts/iac/plan_resource_beside_a_removed_setting_that_held_its_old_name.json"
+    resource = json.loads(path.read_text("utf-8"))["resource"]
+    PlanResource.model_validate(resource)
+    setting = resource["related"][0]["resource"]
+    setting.update(action="update", after=setting["before"])
+    with pytest.raises(ValidationError, match="own bucket is known only after the deployment"):
+        PlanResource.model_validate(resource)
+
+
+@pytest.mark.parametrize(
+    ("setting_type", "attribute", "resource_type", "name"),
+    [(*setting, *named) for setting, named in ATTRIBUTES_THAT_NAME_A_RESOURCE.items()],
+)
+def test_a_removed_setting_may_hold_the_name_a_replaced_resource_had_when_its_new_name_is_known(
+    setting_type: str, attribute: str, resource_type: str, name: str
+) -> None:
+    """An input made after the deployment holds the new name."""
+    this, setting = (resource_type, {name: "new"}), (setting_type, {attribute: "old"})
+    earlier: list[Any] = [{name: "old"}, {name: HIDDEN_NAME}]
+    for before in earlier:
+        check_related_names(this, setting, [attribute], before=before, related_is_removed=True)
+        with pytest.raises(ValueError, match=f"known value is the {name} of another resource"):
+            check_related_names(this, setting, [attribute], before=before, related_is_removed=False)
+    elsewhere: list[Any] = [{name: "another"}, None]
+    for before in elsewhere:
+        with pytest.raises(ValueError, match=f"known value is the {name} of another resource"):
+            check_related_names(this, setting, [attribute], before=before, related_is_removed=True)
+
+
+def test_a_replaced_bucket_is_read_after_the_deployment_beside_the_setting_its_plan_removed() -> None:
+    name = "plan_resource_with_its_new_name_beside_a_removed_setting_that_held_the_old_one.json"
+    resource = json.loads((VECTORS / "contexts/iac" / name).read_text("utf-8"))["resource"]
+    PlanResource.model_validate(resource)
+    resource["before"]["bucket"] = "another"
+    with pytest.raises(ValidationError, match="listed by its bucket attribute"):
+        PlanResource.model_validate(resource)
+
+
+def test_a_setting_listed_by_another_reference_is_not_compared_by_name() -> None:
+    check_related_names(
+        ("aws_s3_bucket", {"bucket": "logs"}),
+        (BLOCK, {"bucket": "other"}),
+        ["depends_on"],
+        before=None,
+        related_is_removed=False,
+    )
+
+
+@pytest.mark.parametrize("removed", ["setting", "bucket"])
+def test_a_removed_resource_is_compared_by_its_name_before_the_change(removed: str) -> None:
+    """A resource the plan deletes has no values after the change."""
+
+    def context(setting_name: str) -> dict[str, Any]:
+        document = json.loads((VECTORS / "contexts/iac/plan_resource_with_related_settings.json").read_text("utf-8"))
+        bucket, setting = document["resource"], document["resource"]["related"][1]["resource"]
+        bucket["after"]["bucket"], setting["after"]["bucket"] = "logs", setting_name
+        gone = setting if removed == "setting" else bucket
+        gone.update(before=gone["after"], after=None)
+        return dict(document["resource"])
+
+    PlanResource.model_validate(context("logs"))
+    with pytest.raises(ValidationError, match="listed by its bucket attribute"):
+        PlanResource.model_validate(context("other"))

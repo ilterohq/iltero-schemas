@@ -30,7 +30,7 @@ from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
 from iltero_schemas.redaction.iac.state import redacted_state_digest
 from iltero_schemas.signing.signature import SIGNATURE_BYTES
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
-from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys_file_digest
 from tests.conftest import VECTORS
 from tests.records import (
     NOT_READ_BY_THE_STAGE,
@@ -355,12 +355,12 @@ SERVED_MAPPING_USED: dict[str, Any] = {
 def from_the_servers_bundle(document: dict[str, Any]) -> None:
     """Make every assertion ``document`` evaluates one from the server's bundle, as a run the server opened requires:
     each evaluation names the server's bundle, and each stage evaluates over it, checked against the development
-    trust data, and applies only the scanner check mapping the server served, whose copy the register lists in place
-    of the copies it no longer applies."""
+    signing keys file, and applies only the scanner check mapping the server served, whose copy the register lists in
+    place of the copies it no longer applies."""
     for stage in document["stages"].values():
         bundle = stage["execution"].get("bundle")
         if bundle is not None:
-            bundle.update(SERVER_BUNDLE, trust_data_digest=vector_trust_data_digest())
+            bundle.update(SERVER_BUNDLE, signing_keys_file_digest=vector_signing_keys_file_digest())
         scanners = stage.get("scanners")
         if scanners is None:
             continue

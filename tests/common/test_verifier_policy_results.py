@@ -56,10 +56,11 @@ def test_the_verified_detail_counts_what_was_and_was_not_decided_again() -> None
     )
     detail = scanned.properties.policy_results.detail
     assert detail == (
-        "the server decided again 4 of 7 evaluations from the inputs the record kept and got the same results; not "
-        "decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the "
-        "pipeline's word) and 3 from a scanner, including scanners not run (see scanner_reports); which assertions "
-        "and subjects were evaluated is the pipeline's word"
+        "the server decided again 5 of 8 evaluations from the inputs the record kept: it got the same result for 5; "
+        "not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: "
+        "the pipeline's word) and 3 from a scanner, including scanners not run (see scanner_reports); the pipeline's "
+        "word: which assertions and subjects were evaluated, and every value in the inputs that the server did not "
+        "serve"
     )
 
 
@@ -71,7 +72,11 @@ def test_an_error_is_among_the_evaluations_decided_again() -> None:
     assert len(decided_again_order(car)) == 10
     decided = policy_results_held(car, _statement_of(ENDED_BADLY), _digest(car))
     assert (decided.state, decided.reason) == ("verified", "decided_again_by_the_server")
-    assert decided.detail is not None and decided.detail.startswith("the server decided again 10 of 11")
+    assert decided.detail is not None and decided.detail.startswith(
+        "the server decided again 10 of 11 evaluations from the inputs the record kept: it got the same result for 9, "
+        "and pass or not applicable for 1 error the record states because the evaluator ran out of time or memory, or "
+        "crashed (each stays an error in the record); not decided again: "
+    )
 
 
 def _digest(car: CAR) -> str:

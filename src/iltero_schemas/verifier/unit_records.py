@@ -285,11 +285,11 @@ def _sentence(found: UnitRecordsDisagreement, digests: Sequence[str]) -> str:
         if found.problem is UnitRecordsProblem.evidence_entry_missing:
             return (
                 f"Record {record} lacks {found.affected} evidence {noun} that record {reference} keeps; "
-                f"the {ordinal} path is in part."
+                f"the {ordinal} path is given in the field `part`."
             )
         return (
             f"Record {record} keeps {found.affected} evidence {noun} with other content than record {reference} "
-            f"gives {pronoun}; the {ordinal} path is in part."
+            f"gives {pronoun}; the {ordinal} path is given in the field `part`."
         )
     if found.problem is UnitRecordsProblem.fixed_part_differs:
         return (

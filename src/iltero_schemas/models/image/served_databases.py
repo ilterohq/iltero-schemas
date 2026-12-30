@@ -10,8 +10,8 @@ manifest it saw at the location ``published_at`` names, which the Iltero CLI dow
 (``manifest_digest``); a Grype database is an archive downloaded by its address and has none. A record does not name the
 manifest and nothing compares its digest with one: a record's database is compared by its file's digest and size
 (``served_database_difference``). A mirror must hold the same manifest, byte for byte; another of the publisher's
-locations can hold the same database file under another manifest. The registry address is signed and kept, so it names
-no user information, query string or fragment. The server also names who chose the database's location
+locations can hold the same database file under another manifest. The registry address is signed and kept, so it is one
+address without user information, query string or fragment. The server also names who chose the database's location
 (``declared_by``: Iltero, or the organization, which may choose a mirror) and where it saw the publisher publish a
 database with that digest (``published_at``), one of the publisher's own locations
 (``scanners.image.database_publishers``): a database downloaded from anywhere but that location's download base came
@@ -109,7 +109,7 @@ class ServedVulnerabilityDatabase(StrictModel):
     """Who chose where the database is downloaded from: ``iltero``, or ``organization`` when the organization chose it,
     such as a mirror."""
     registry: Address
-    """Where the database is downloaded from; it holds no user information, query string or fragment."""
+    """Where the database is downloaded from; one address, without user information, query string or fragment."""
     published_at: Address
     """Where the server saw the publisher publish a database with this digest: one of the locations the contract package
     lists for the scanner and database role."""

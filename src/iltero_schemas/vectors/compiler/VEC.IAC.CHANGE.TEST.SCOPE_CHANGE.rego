@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:c3743456dc748f6437a84d11f165422a173daa0e243eddd8b4a8adf4781a2744"
+assertion_source_digest := "sha256:7e91fccc25ae512a007969ef8cc526b223a15b423bbea9449c49d90958576838"
 
 _has_when := true
 
@@ -24,12 +24,12 @@ _check := predicate("equal", lookup("change.digest"), literal("sha256:0000000000
 
 where_1(item) := all_of([
 	predicate("equal", lookup_item(item, "item.provider"), literal("aws")),
-	predicate("in", lookup_item(item, "item.kind"), literal(["kms_key"])),
+	predicate("in", lookup_item(item, "item.category"), literal(["kms_key"])),
 ])
 
 where_2(item) := all_of([
 	predicate("equal", lookup_item(item, "item.provider"), literal("aws")),
-	predicate("in", lookup_item(item, "item.kind"), literal(["iam_role"])),
+	predicate("in", lookup_item(item, "item.category"), literal(["iam_role"])),
 ])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each

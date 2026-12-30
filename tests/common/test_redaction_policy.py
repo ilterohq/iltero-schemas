@@ -13,6 +13,7 @@ from iltero_schemas.redaction.common.credentials import ASSIGNMENT
 from iltero_schemas.redaction.common.paths import parse_path
 from iltero_schemas.redaction.common.policy import (
     BUILT_IN_REDACTION_POLICY,
+    GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT,
     HIDDEN_PLAN_PLACES,
     NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS,
     POLICY_ID,
@@ -75,7 +76,16 @@ def test_the_policy_digest_covers_the_places_whose_values_are_hidden_whatever_th
 def test_the_policy_digest_covers_the_names_that_are_not_tested_as_credential_keys() -> None:
     document = NO_PATHS.as_dict()
     fewer = {**document, "names_not_tested_as_credential_keys": NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS[:-1]}
+    assert document["names_not_tested_as_credential_keys"] == list(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS)
     assert len(set(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS)) == len(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS)
+    assert digest_of(fewer) != NO_PATHS.digest
+
+
+def test_the_policy_digest_covers_the_git_names_that_are_not_tested_for_an_assignment() -> None:
+    document = NO_PATHS.as_dict()
+    fewer = {**document, "git_names_not_tested_for_an_assignment": GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT[:-1]}
+    assert document["git_names_not_tested_for_an_assignment"] == list(GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT)
+    assert len(set(GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT)) == len(GIT_NAMES_NOT_TESTED_FOR_AN_ASSIGNMENT)
     assert digest_of(fewer) != NO_PATHS.digest
 
 

@@ -1,13 +1,31 @@
 {
-  "assert": null,
+  "assert": {
+    "exists": {
+      "in": "resource.after.recording_group",
+      "where": {
+        "all": [
+          {
+            "predicate": {
+              "literal": true,
+              "op": "equal",
+              "path": "item.all_supported"
+            }
+          },
+          {
+            "predicate": {
+              "literal": true,
+              "op": "equal",
+              "path": "item.include_global_resource_types"
+            }
+          }
+        ]
+      }
+    }
+  },
   "ast_version": 1,
   "change_type": "iac_change",
-  "evidence": {
-    "stages": [
-      "plan"
-    ]
-  },
   "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+  "stage": "plan",
   "target": {
     "kind": "resource",
     "resources": [

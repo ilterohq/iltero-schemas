@@ -2,8 +2,8 @@
   "assert": {
     "predicate": {
       "op": "equal",
-      "path": "artifact.build_commit",
-      "ref": "verified_source.commit"
+      "path": "verified_source.commit",
+      "ref": "artifact.build_commit"
     }
   },
   "ast_version": 1,

@@ -175,6 +175,11 @@
   "reason": "A fragment of a message built elsewhere, not a whole message."
  },
  {
+  "string": "models/common/coverage.py: , besides … that the run did not require a scanner result for",
+  "kind": "AugAssign",
+  "reason": "It ends the sentence that says how many required checks were not evaluated."
+ },
+ {
   "string": "models/common/kept_input_reader.py: an evaluation input",
   "kind": "argument of strict_json",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
@@ -325,7 +330,7 @@
   "reason": "A label or a part of a sentence, not a message that refuses a document."
  },
  {
-  "string": "models/iac/runtime_evaluations.py:  for each resource of its kind the reading names",
+  "string": "models/iac/runtime_evaluations.py:  for each resource in its category the reading names",
   "kind": "argument of ListedEvaluationsCheck",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
@@ -675,6 +680,21 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
+  "string": "models/image/scanner_reports/grype.py: … exploit data CVE ids",
+  "kind": "argument of sorted_unique_strings",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … exploit data entry in …",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … exploit data list …",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
   "string": "models/image/scanner_reports/grype.py: … fix versions",
   "kind": "argument of sorted_unique_strings",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
@@ -691,7 +711,7 @@
  },
  {
   "string": "models/image/scanner_reports/grype.py: … related vulnerability",
-  "kind": "argument of require_object",
+  "kind": "argument of require_field",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
@@ -945,7 +965,12 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
-  "string": "trust/keys.py: a trust file",
+  "string": "trust/file_history.py: key …: …",
+  "kind": "a fragment",
+  "reason": "A prefix that puts the key's id before a problem of its history, which is read on its own."
+ },
+ {
+  "string": "trust/keys.py: a signing keys file",
   "kind": "argument of strict_json",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
@@ -973,6 +998,16 @@
   "string": "vectors/folder_table.py: | Folder | What it holds |",
   "kind": "Assign",
   "reason": "Markup or a table header of the docs page the script writes, not a message."
+ },
+ {
+  "string": "verifier/report.py: The first file not given is the one at …, which the record names by ….",
+  "kind": "argument of append",
+  "reason": "A sentence of a report's detail that says what the reader was not given, not a message that refuses a document."
+ },
+ {
+  "string": "verifier/report.py: The … stage's bundle names key … as its signer, and …, so its signature was not checked.",
+  "kind": "argument of append",
+  "reason": "A sentence of a report's detail that says what the reader was not given, not a message that refuses a document."
  },
  {
   "string": "verifier/statement_results.py: closed",
@@ -1113,5 +1148,35 @@
   "string": "audit_package/unsigned.py: an unsigned audit package statement's payload",
   "kind": "argument of strict_json",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "redaction/common/policy.py: the Git reference a build's verified attestation in an evaluation input names",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the Git reference of a pipeline definition a verified source in an evaluation input names",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the Git reference of a pipeline definition an evaluation input's environment allows",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the branch or tag an evaluation input's source names",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "models/iac/plan_stage_recount.py: a reading of the plan",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/tools/terraform_settings.py: a reading of a plan lists its resources, their related resources and what ties them",
+  "kind": "argument of TypeError",
+  "reason": "The recount catches the error and gives its own message for a reading that cannot be read."
  }
 ]

@@ -2,11 +2,11 @@
   {
     "name": "scanner_verdict_edited_to_pass",
     "set_record": {
-      "/events/7/evaluation/status": "pass"
+      "/events/8/evaluation/status": "pass"
     },
     "problems": [
       [
-        "events.7.evaluation",
+        "events.8.evaluation",
         "is not the verdict its scanner's results give"
       ]
     ]
@@ -52,7 +52,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
+              "tarball_digest": "sha256:fcfd1a4ab2d58518f62426f23924efbc627750803fe38e8300124a17a6d4e66b"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -71,8 +71,9 @@
               "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
                 "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
                   "bytes": 536870912,
@@ -89,7 +90,7 @@
               "provider": "local",
               "type": "human"
             },
-            "input_digest": "sha256:d15bc1f34ee9e81ddb9c607c694fc8b20d314f9aa74efae00cd8868d59166824",
+            "input_digest": "sha256:c4f8e9b7421f86aae7f3a927d0e1c7d1aa3eb5b6f5a946343bb63f7c7d1200d6",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
@@ -222,7 +223,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
+              "tarball_digest": "sha256:fcfd1a4ab2d58518f62426f23924efbc627750803fe38e8300124a17a6d4e66b"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -241,8 +242,9 @@
               "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
                 "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
                   "bytes": 536870912,
@@ -259,7 +261,7 @@
               "provider": "local",
               "type": "human"
             },
-            "input_digest": "sha256:3eccaf3d675311c52ce69c35e57d9bcdceea8b2f92a57e2972eed47f5dbbd7f1",
+            "input_digest": "sha256:92a31fa8ea5ebf60894208d7972fc5b82356b67518e84faccadfcbf385d87b39",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
@@ -407,7 +409,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
+              "tarball_digest": "sha256:fcfd1a4ab2d58518f62426f23924efbc627750803fe38e8300124a17a6d4e66b"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -426,8 +428,9 @@
               "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
                 "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
                   "bytes": 536870912,
@@ -444,7 +447,7 @@
               "provider": "local",
               "type": "human"
             },
-            "input_digest": "sha256:72bd6ccaca2229a15fbb68a136346e5b987008e2cdeea33b8556766684abf5c7",
+            "input_digest": "sha256:a90f22cefd0a57f3861cbff0718f9d969a355ca570bae49a1ba711055a9897c0",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
@@ -469,7 +472,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+            "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -485,7 +488,7 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:bb3e11b8d4b4ac7c94c766769848638cd0d5780ae4fef4b1a68ddc7073008a3f",
             "bundle": null,
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -521,7 +524,7 @@
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:077e327b8376f17ee699272b08cfbd25f401da5273e95de00c42a8dd62be63e2"
+              "digest": "sha256:9f8a61fe9435940d190739f7f028dca6efe4521765dc86c36691e97d1c2077d2"
             },
             "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
@@ -542,7 +545,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+            "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -572,12 +575,12 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:bb3e11b8d4b4ac7c94c766769848638cd0d5780ae4fef4b1a68ddc7073008a3f",
             "bundle": {
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
+              "tarball_digest": "sha256:fcfd1a4ab2d58518f62426f23924efbc627750803fe38e8300124a17a6d4e66b"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -585,7 +588,7 @@
               "kind": "plan",
               "tool": "terraform"
             },
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:37423f913b767bbb5290524dca25745d5c89646aff3268a5fbdb4fc308a9e3bf",
             "compiler": {
               "contract_digest": null,
               "contract_version": "0.1.0",
@@ -596,8 +599,9 @@
               "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
                 "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
                   "bytes": 536870912,
@@ -615,7 +619,7 @@
               "type": "human"
             },
             "served_by": null,
-            "input_digest": "sha256:288179be80a2cb75fb8da6cf6ead3b5653f143a3c1433be5c477271bc37d62a0",
+            "input_digest": "sha256:4dde1c22c4c8c00abc198b8238038e21f30baf0e0196870beb3abb8f9b3ff28b",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
@@ -639,7 +643,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+            "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -655,7 +659,7 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:bb3e11b8d4b4ac7c94c766769848638cd0d5780ae4fef4b1a68ddc7073008a3f",
             "bundle": null,
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -691,7 +695,7 @@
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:dae8b8e42034edf00aba8c4c1768f971d37b2939cdb0491c11bd101487a2bed0"
+              "digest": "sha256:f27cca7bc5e2e964a135a662cd284244ebf37c8ac54f9e173f35ac52cd977615"
             },
             "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
@@ -712,7 +716,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+            "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0"
           },
@@ -732,6 +736,19 @@
                   "op": "exists",
                   "path": "resource.related",
                   "status": "false"
+                },
+                {
+                  "actual": {
+                    "count": 3,
+                    "type": "array"
+                  },
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 1,
+                  "matched": 1,
+                  "op": "exists",
+                  "path": "resource.related",
+                  "status": "true"
                 }
               ],
               "unknown": null,
@@ -746,12 +763,12 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:7c96ba7d5c37ce6a22c3e0965bcbb7af5e543ea3ea3731657c32fbb3886a926d",
+            "assertion_source_digest": "sha256:f303e7a615a4236943da5d1e1dbd95a0c72153b4c874d751ad19d266f3d00eaa",
             "bundle": {
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
+              "tarball_digest": "sha256:fcfd1a4ab2d58518f62426f23924efbc627750803fe38e8300124a17a6d4e66b"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -759,7 +776,7 @@
               "kind": "plan",
               "tool": "terraform"
             },
-            "compiled_digest": "sha256:184eca93ae9634af110e29aca8eb706ef55d806a934f87ac3fc3c860702923d4",
+            "compiled_digest": "sha256:b6042c66f7740fb6860af3f84623ec97eb37ac39262ce8f7a5b6eba706bbcda1",
             "compiler": {
               "contract_digest": null,
               "contract_version": "0.1.0",
@@ -770,8 +787,9 @@
               "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+                "capabilities_digest": "sha256:72fdc193eea528be1e97b57a10fd5e7f7af788d2286d06d9cce37727fe35abc2",
                 "evaluations_per_process": 64,
+                "input_bytes_per_process": 16777216,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
                   "bytes": 536870912,
@@ -788,7 +806,7 @@
               "provider": "local",
               "type": "human"
             },
-            "input_digest": "sha256:6f45115a9515e0d6e476933f8eee776ba338eb3c5dc4e4acb9d7f51d3fe12b55",
+            "input_digest": "sha256:a5451573fec4343150b8ff3fc83fe871542486b73c8e21517f34af66ea433963",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
@@ -824,7 +842,7 @@
   {
     "name": "evaluator_of_another_assertion",
     "set_record": {
-      "/events/1/provenance/scanner_checks/digest": "sha256:077e327b8376f17ee699272b08cfbd25f401da5273e95de00c42a8dd62be63e2"
+      "/events/1/provenance/scanner_checks/digest": "sha256:9f8a61fe9435940d190739f7f028dca6efe4521765dc86c36691e97d1c2077d2"
     },
     "problems": [
       [
@@ -850,13 +868,13 @@
   {
     "name": "resource_the_plan_does_not_say_configures_the_subject",
     "set_record": {
-      "/events/7/provenance/evaluator/result_addresses": [
+      "/events/8/provenance/evaluator/result_addresses": [
         "aws_s3_bucket.logs"
       ]
     },
     "problems": [
       [
-        "events.7.provenance.evaluator",
+        "events.8.provenance.evaluator",
         "does not name the checks, resources and unknown paths its verdict rests on"
       ]
     ]
@@ -864,11 +882,11 @@
   {
     "name": "failing_check_left_out",
     "set_record": {
-      "/events/7/provenance/evaluator/failed_rule_ids": []
+      "/events/8/provenance/evaluator/failed_rule_ids": []
     },
     "problems": [
       [
-        "events.7.provenance.evaluator",
+        "events.8.provenance.evaluator",
         "does not name the checks, resources and unknown paths its verdict rests on"
       ]
     ]
@@ -892,7 +910,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -916,7 +934,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -966,11 +984,11 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.6.provenance.input_digest",
+        "events.7.provenance.input_digest",
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -997,7 +1015,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -1007,7 +1025,7 @@
     "drop_file": [
       [
         "assertions",
-        "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+        "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61"
       ]
     ],
     "problems": [
@@ -1020,11 +1038,15 @@
         "names an assertion document that is not given"
       ],
       [
+        "events.7.assertion",
+        "names an assertion document that is not given"
+      ],
+      [
         "events.5.provenance.scanner_checks",
         "names no scanner checks entry of its stage's scanner check mappings"
       ],
       [
-        "events.6.provenance.scanner_checks",
+        "events.7.provenance.scanner_checks",
         "names no scanner checks entry of its stage's scanner check mappings"
       ]
     ]
@@ -1053,7 +1075,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -1090,11 +1112,11 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.6.provenance.input_digest",
+        "events.7.provenance.input_digest",
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -1131,11 +1153,11 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.6.provenance.input_digest",
+        "events.7.provenance.input_digest",
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -1170,7 +1192,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]
@@ -1199,7 +1221,7 @@
         "names a report whose observations do not hold"
       ],
       [
-        "events.7.provenance.input_digest",
+        "events.8.provenance.input_digest",
         "names a report whose observations do not hold"
       ]
     ]

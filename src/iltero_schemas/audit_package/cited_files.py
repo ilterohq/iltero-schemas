@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Final, Literal
+from typing import Final, Literal
 
 from iltero_schemas.audit_package.archive import MAX_AUDIT_PACKAGE_ARCHIVE_BYTES
 from iltero_schemas.audit_package.layout import RECORD_FILE_NAME, cited_file_store_key
@@ -170,7 +170,7 @@ def given_files_not_cited(cited: Mapping[str, Collection[tuple[str, str]]], give
     return tuple(sorted(key for key in given if key not in wanted))
 
 
-def run_store_files(cars: Iterable[CAR], statement: VerifiedRunStatement[Any]) -> frozenset[tuple[str, str]]:
+def run_store_files(cars: Iterable[CAR], statement: VerifiedRunStatement) -> frozenset[tuple[str, str]]:
     """The files the store of one run is expected to hold, each as its digest and path: every file the records ``cars``
     cite at its path, and every record digest the verified run statement ``statement`` names at ``car.json``: the
     records accepted at any stage of any unit (the one that counts and the earlier ones), the conflicting uploads, the

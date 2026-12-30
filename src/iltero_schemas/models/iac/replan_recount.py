@@ -15,10 +15,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.canonical.iac.plan import redacted_plan_digest_of_kept
 from iltero_schemas.models.common.fields import parse_timestamp
 from iltero_schemas.models.iac.replan_check import ReplanCheck
-from iltero_schemas.models.iac.scanner_report_evidence import digest_or_none
+from iltero_schemas.models.iac.scanner_report_evidence import digest_or_none, redacted_plan_digest_or_none
 from iltero_schemas.models.iac.tool_names import PLAN_COLLECTORS
 from iltero_schemas.models.iac.tools.variants import KEPT_PLANNED_RESOURCE_READERS
 
@@ -76,7 +75,7 @@ def _plan_stage_copies(car: CAR, change: IacChange, files: KeptFiles) -> list[ob
         if ref.redaction_policy is not None
         and isinstance(plan := files.plans.get(ref.digest), dict)
         and digest_or_none(plan) == ref.digest
-        and redacted_plan_digest_of_kept(tool, plan) == change.plan.digest
+        and redacted_plan_digest_or_none(tool, plan) == change.plan.digest
     ]
 
 

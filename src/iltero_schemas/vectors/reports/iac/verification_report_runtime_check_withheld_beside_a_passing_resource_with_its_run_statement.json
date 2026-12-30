@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:4b42523cddba8f78eae1a1ee4a2a7c62480a4b32117bc8f4518dbdc62f64a516"
+    "digest": "sha256:792935e9c3dac480a1fb405e505e9dda656d3830314b2de93cbc526671004da5"
   },
   "trust_level": {
     "level": "policy_enforced",
     "reason": "run_statement"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:8a390d063ee98288f1c38f8e64acd1c96fdfc0308e39df20925b7384b25e0432",
+    "digest": "sha256:41e227046b3606e02dc5390d94cea2acad8795e74f3066f6f2bb103e4ef61f70",
     "listed_as": "subject",
     "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
@@ -52,12 +56,12 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:961bfd439777d6540afc326ab6e8a1ac4efbbe912ba4ae8e45fe2479ac9c4a8a",
-      "bundle_tarball_digest": "sha256:645ca9fc25c29c3d9450c60437f047a53f11516228bd5a4cca93881086b1a08b",
-      "scanner_check_mapping_descriptor_digest": "sha256:c7340e963596f2149bb51742d9b850ea62680ac6262061fc27a74632711021d6",
-      "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
+      "bundle_content_digest": "sha256:b805c125b4bc2f103c30bbec41482d469264672a5877f8872ba777c75712cde0",
+      "bundle_tarball_digest": "sha256:62f71ef2adcf8159f2189ec76de9616bce30b433e91024751c830483113a8064",
+      "scanner_check_mapping_descriptor_digest": "sha256:9133ecc2bfb4157531e8ea284b0105dd57f242ea1ea983ab5d3a298bc7da6f23",
+      "scanner_pin_digest": "sha256:a13393ca19a86921bf60768bc09224b137370e1522ffb09c76b3b334ee79180f",
       "required_assertion_digests": {
-        "runtime": "sha256:1adbcbaccf8bfe506d20324dbd1a09b021232b8bf2a4f4d2958839a11920722f"
+        "runtime": "sha256:3abc3ed98e6330f2d93b90552716d6940344c3e10f17fa3eee9b2ffea6a48e47"
       },
       "excluded_assertions": [
         {
@@ -188,6 +192,12 @@
         },
         {
           "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
           "reason": "outside_the_activity",
           "reason_text_digest": null,
           "ends_at": null
@@ -324,8 +334,8 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "runtime": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "runtime": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -346,7 +356,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the runtime stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the runtime stage's bundle is signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "verified",

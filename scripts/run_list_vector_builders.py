@@ -26,9 +26,9 @@ from iltero_schemas.models.common.run_list import (
 )
 from iltero_schemas.run_list import envelope, run_list_content_digest, statement_payload
 from iltero_schemas.statement import read_envelope, read_run_statement, statement_content_digest
-from iltero_schemas.vectors.vector_run_lists import CHAIN_MONTHS, RUN_LIST_KEY_ID
+from iltero_schemas.vectors.vector_run_lists import CHAIN_MONTHS
 from iltero_schemas.vectors.vector_run_statements import VECTOR_ORGANIZATION_ID
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
+from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, SERVER_KEY_ID
 
 SERVER = DEVELOPMENT_SERVER
 ORGANIZATION = VECTOR_ORGANIZATION_ID
@@ -281,7 +281,7 @@ def chain_documents(statements: Statements) -> dict[str, dict[str, Any]]:
 
 
 def sign_run_list(
-    signer: Signer, document: Mapping[str, Any], *, key_id: str = RUN_LIST_KEY_ID, checked: bool = True
+    signer: Signer, document: Mapping[str, Any], *, key_id: str = SERVER_KEY_ID, checked: bool = True
 ) -> dict[str, Any]:
     """The envelope of the run list ``document``, signed by ``signer`` under ``key_id``. With ``checked`` false the
     payload is the canonical JSON of ``document`` whether or not it is a run list; otherwise it is the payload of the

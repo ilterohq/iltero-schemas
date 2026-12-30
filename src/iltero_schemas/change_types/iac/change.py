@@ -18,7 +18,12 @@ from pydantic import model_validator
 from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_ID, NO_DRIFT_ID
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
-from iltero_schemas.change_types.common.activity import Activity, no_requirement_places
+from iltero_schemas.categories.common.shipped import ResourceCategoriesDigest, categories_of_digest
+from iltero_schemas.change_types.common.activity import (
+    Activity,
+    no_requirement_places,
+    scanner_pins_of_the_stages_scanners,
+)
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.iac.apply_job import (
     PRE_DEPLOY_BUILT_INS,
@@ -112,6 +117,9 @@ class PlanRecord(StrictModel):
     flag."""
     applyable: bool | NotReported
     """Whether the tool says the plan can be applied, or the not-reported marker when the plan does not say."""
+    resource_categories_digest: ResourceCategoriesDigest
+    """The digest of the resource categories of the contract release the evaluation inputs were written with: the
+    categories a check may name, the category of each resource type, and the types reviewed as being in no category."""
 
     @model_validator(mode="after")
     def _a_saved_plan_names_its_digest_and_file(self) -> PlanRecord:
@@ -258,7 +266,8 @@ def _input_parts_of_the_record(car: CAR, stage: Stage) -> Mapping[str, object]:
 def _check_record(car: CAR) -> None:
     check_plan_digest_form(car, _body(car))
     check_stage_files(car, _body(car).plan.tool)
-    check_provider_source_gaps(car, _body(car).plan.tool)
+    plan = _body(car).plan
+    check_provider_source_gaps(car, categories_of_digest(plan.resource_categories_digest), plan.tool)
     _check_plan(car)
     check_deployment(car, _body(car))
     check_deposed(car, _body(car))
@@ -293,8 +302,8 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 def _expected_statuses(car: CAR) -> dict[str, str]:
     """The status each built-in check must have, recomputed from what the record holds: what the apply job's details
-    give, whether the applied plan is the evaluated one, and whether the reading after the apply found no resource
-    that differed."""
+    give, whether the applied plan is the evaluated one, and whether the drift check after the apply counts
+    no resource changed or deleted."""
     change = _body(car)
     expected: dict[str, str] = apply_job_expected_statuses(car, change)
     if change.deployment is not None:
@@ -419,6 +428,7 @@ IAC_CHANGE = Activity(
     scanner_tools=frozenset(tool for tool, kinds in TOOL_READS.items() if "plan" in kinds),
     scanner_runs=IAC_SCANNER_RUNS,
     recorded_scanner_runs=_recorded_scanner_runs,
+    scanner_pins_by_stage=scanner_pins_of_the_stages_scanners,
     stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
     kept_scanner_report_problems=scanner_evidence_problems,
     scanner_reports_results=iac_scanner_reports_results,

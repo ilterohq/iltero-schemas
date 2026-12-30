@@ -124,102 +124,9 @@
       "title": "GrypeDistribution",
       "type": "object"
     },
-    "GrypeProvider": {
+    "GrypeFinding": {
       "additionalProperties": false,
-      "description": "One provider whose data the database holds, and when the database's build captured that data, in UTC.",
-      "properties": {
-        "captured": {
-          "description": "When the database's build captured this provider's data, in UTC.",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
-          "title": "Captured",
-          "type": "string"
-        },
-        "name": {
-          "description": "The name of the provider whose vulnerability data the database holds.",
-          "maxLength": 256,
-          "minLength": 1,
-          "title": "Name",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "captured"
-      ],
-      "title": "GrypeProvider",
-      "type": "object"
-    },
-    "GrypeSuppressedFinding": {
-      "additionalProperties": false,
-      "description": "A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them.",
-      "properties": {
-        "applied_ignore_rules": {
-          "description": "The ignore rules Grype says matched the finding, as Grype wrote them; at least one.",
-          "items": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "maxItems": 64,
-          "minItems": 1,
-          "title": "Applied Ignore Rules",
-          "type": "array"
-        },
-        "finding": {
-          "$ref": "#/$defs/KeptFinding",
-          "description": "The finding that an ignore rule hid."
-        }
-      },
-      "required": [
-        "finding",
-        "applied_ignore_rules"
-      ],
-      "title": "GrypeSuppressedFinding",
-      "type": "object"
-    },
-    "ImagePlatform": {
-      "additionalProperties": false,
-      "description": "The platform an image's configuration names: its operating system and processor architecture, and the architecture's variant when it names one (`linux`, `arm64`, `v8`).",
-      "properties": {
-        "architecture": {
-          "description": "The processor architecture the image's configuration names, such as `arm64`.",
-          "maxLength": 256,
-          "minLength": 1,
-          "title": "Architecture",
-          "type": "string"
-        },
-        "os": {
-          "description": "The operating system the image's configuration names, such as `linux`.",
-          "maxLength": 256,
-          "minLength": 1,
-          "title": "Os",
-          "type": "string"
-        },
-        "variant": {
-          "anyOf": [
-            {
-              "maxLength": 256,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The architecture's variant, such as `v8`; null when the configuration names none.",
-          "title": "Variant"
-        }
-      },
-      "required": [
-        "os",
-        "architecture",
-        "variant"
-      ],
-      "title": "ImagePlatform",
-      "type": "object"
-    },
-    "KeptFinding": {
-      "additionalProperties": false,
-      "description": "One vulnerability a scanner found in one package, as a kept report holds it.",
+      "description": "One vulnerability Grype found in one package, as a kept report holds it.",
       "properties": {
         "fixed_versions": {
           "description": "The versions the scanner says fix the vulnerability; sorted, each once, and empty when it names none.",
@@ -247,6 +154,17 @@
           },
           "maxItems": 256,
           "title": "Locations",
+          "type": "array"
+        },
+        "other_cve_ids": {
+          "description": "The CVE ids, as Grype wrote them, that only its exploit data for the finding names (the `knownExploited` and `epss` entries of the vulnerability and of its related vulnerabilities): each is neither the finding's own id nor one of its related ids. Sorted, each once, and empty when there is none. An id here can be another vulnerability that the same advisory covers: it is not another name of this finding's vulnerability, and an exception that names it does not cover the finding. An id here does not say that a vulnerability is known to be exploited, and an empty list does not say that none is.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1024,
+          "title": "Other Cve Ids",
           "type": "array"
         },
         "package_name": {
@@ -334,9 +252,103 @@
         "tool_status",
         "tool_severity",
         "severity_source",
-        "locations"
+        "locations",
+        "other_cve_ids"
       ],
-      "title": "KeptFinding",
+      "title": "GrypeFinding",
+      "type": "object"
+    },
+    "GrypeProvider": {
+      "additionalProperties": false,
+      "description": "One provider whose data the database holds, and when the database's build captured that data, in UTC.",
+      "properties": {
+        "captured": {
+          "description": "When the database's build captured this provider's data, in UTC.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Captured",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the provider whose vulnerability data the database holds.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "captured"
+      ],
+      "title": "GrypeProvider",
+      "type": "object"
+    },
+    "GrypeSuppressedFinding": {
+      "additionalProperties": false,
+      "description": "A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them.",
+      "properties": {
+        "applied_ignore_rules": {
+          "description": "The ignore rules Grype says matched the finding, as Grype wrote them; at least one.",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Applied Ignore Rules",
+          "type": "array"
+        },
+        "finding": {
+          "$ref": "#/$defs/GrypeFinding",
+          "description": "The finding that an ignore rule hid."
+        }
+      },
+      "required": [
+        "finding",
+        "applied_ignore_rules"
+      ],
+      "title": "GrypeSuppressedFinding",
+      "type": "object"
+    },
+    "ImagePlatform": {
+      "additionalProperties": false,
+      "description": "The platform an image's configuration names: its operating system and processor architecture, and the architecture's variant when it names one (`linux`, `arm64`, `v8`).",
+      "properties": {
+        "architecture": {
+          "description": "The processor architecture the image's configuration names, such as `arm64`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Architecture",
+          "type": "string"
+        },
+        "os": {
+          "description": "The operating system the image's configuration names, such as `linux`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Os",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The architecture's variant, such as `v8`; null when the configuration names none.",
+          "title": "Variant"
+        }
+      },
+      "required": [
+        "os",
+        "architecture",
+        "variant"
+      ],
+      "title": "ImagePlatform",
       "type": "object"
     }
   },
@@ -382,7 +394,7 @@
     "findings": {
       "description": "The vulnerabilities Grype found, each in one package, in the order of their canonical JSON.",
       "items": {
-        "$ref": "#/$defs/KeptFinding"
+        "$ref": "#/$defs/GrypeFinding"
       },
       "maxItems": 15000,
       "title": "Findings",

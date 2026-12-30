@@ -37,7 +37,7 @@ from tests.run_lists import (
 from tests.statements import record_of, statement_document, statement_parts
 
 SAMPLE_RECORD = "iac/tracked_run_post_verify.json"
-STATEMENT_KEY = KEYS["dev-run-statements"]
+STATEMENT_KEY = KEYS["dev-server-signing-key"]
 ORGANIZATION = "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46"
 OTHER_ORGANIZATION = "d5c3b0f2-4a69-4e7b-8c11-2f9e6b3a0d57"
 SERVER = "development"
@@ -56,7 +56,7 @@ def listed_record_problems(
     return listed_record_problems_for(lists, records, organization_id=organization_id, server=server)
 
 
-def _statement(*edits: Any) -> VerifiedRunStatement[Any]:
+def _statement(*edits: Any) -> VerifiedRunStatement:
     """The statement of the sample record, changed by ``edits`` (each given the subjects and the predicate)."""
     subjects, value = statement_parts(SAMPLE_RECORD)
     # As the vector run statement is: it names the run list of the month before the one its run ended in.
@@ -81,7 +81,7 @@ def _october(*edits: Any) -> list[Any]:
 
 def _problems(
     lists: list[Any],
-    statement: VerifiedRunStatement[Any],
+    statement: VerifiedRunStatement,
     organization_id: str = ORGANIZATION,
     server: str = SERVER,
 ) -> list[tuple[str, str]]:
@@ -255,7 +255,7 @@ def test_statement_reissued_twice_matches_by_content() -> None:
     first = _statement()
     again = _statement(
         lambda _s, value: value.update(
-            replaces={"digest": first.digest, "key_id": "dev-run-statements", "reason": "signing_key_revoked"},
+            replaces={"digest": first.digest, "key_id": "dev-server-signing-key", "reason": "signing_key_revoked"},
             reissued_at="2026-11-27T12:00:00Z",
         )
     )

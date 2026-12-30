@@ -20,7 +20,7 @@ from iltero_schemas.audit_package.other_record_file import record_in, why_not_th
 from iltero_schemas.audit_package.runs import PackagedRun
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.report_unit_records import MAX_UNIT_RECORDS
-from iltero_schemas.statement.verify import Key, VerifiedRunStatement
+from iltero_schemas.statement.verify import VerifiedRunStatement
 from iltero_schemas.verifier.unit_records import accepted_records, record_digest_of
 
 __all__ = ["OtherRecordProblem", "UnitRecordsGiven", "unit_records_given"]
@@ -96,7 +96,7 @@ def _record_of_package(
 def unit_records_given(
     car: CAR,
     packaged: PackagedRun,
-    statement: VerifiedRunStatement[Key],
+    statement: VerifiedRunStatement,
     *,
     files: Mapping[str, bytes],
     given: Mapping[str, bytes],

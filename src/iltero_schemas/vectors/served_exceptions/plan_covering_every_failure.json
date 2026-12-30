@@ -52,7 +52,7 @@
           "assertion": {
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0",
-            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e"
+            "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf"
           },
           "environment": "production",
           "resources": [

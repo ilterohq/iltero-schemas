@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from es256 import verify_es256
-from run_statement_vector_builders import Signer, payload_of
+from run_statement_vector_builders import UNLISTED_KEY_ID, Signer, payload_of
 
 from iltero_schemas.audit_package import RUN_CHECK_DID_NOT_FINISH_PROBLEM
 from iltero_schemas.vectors.audit_package_population_inputs import (
@@ -26,7 +26,8 @@ from iltero_schemas.vectors.audit_package_population_inputs import (
 )
 from iltero_schemas.vectors.earlier_records import replaced_records_by_digest
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
-from iltero_schemas.vectors.vector_run_statements import ANOTHER_ORGANIZATION_ID, RUN_STATEMENT_KEY_ID
+from iltero_schemas.vectors.vector_run_statements import ANOTHER_ORGANIZATION_ID
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 
 __all__ = ["audit_package_population_vectors"]
 
@@ -39,6 +40,8 @@ EXCEPTED_RECORD = "iac/tracked_run_every_failure_excepted.json"
 FIRST_RUN = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
 SECOND_RUN = "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21"
 RUNTIME_CHECK_RUN = "bc55b5d0-8c51-58c2-95c5-696009fd7d35"
+# The key that signs the assertion bundle each tracked sample record names.
+BUNDLE_KEY_ID = "dev-signing-key-vectors"
 NOVEMBER = ("2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z")
 DECEMBER = ("2026-12-01T00:00:00Z", "2027-01-01T00:00:00Z")
 # A change that makes a record fail its own integrity check without changing anything else a reader relies on.
@@ -156,12 +159,13 @@ def _record(
     other_records: str = "in_the_package",
     replaced: tuple[dict[str, Any], ...] = (),
     storage: dict[str, Any] | None = None,
+    statement_key_id: str = SERVER_KEY_ID,
 ) -> dict[str, Any]:
     named = {"record": record, "record_set": set_ or {}}
     edit = _listing_replaced(named, replaced) if replaced else _opened_with(storage) if storage else None
     envelope = (
-        Signer(RUN_STATEMENT_KEY_ID).envelope(payload_of(named, edit))
-        if signed_for_the_changed_record or replaced or storage
+        Signer(statement_key_id).envelope(payload_of(named, edit), key_id=statement_key_id)
+        if signed_for_the_changed_record or replaced or storage or statement_key_id != SERVER_KEY_ID
         else None
     )
     return {
@@ -185,6 +189,7 @@ def _records(
     *runs: dict[str, Any],
     package_set: dict[str, Any] | None = None,
     given: Any = "all",
+    keys_not_listed: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     case: dict[str, Any] = {
         "name": name,
@@ -193,6 +198,7 @@ def _records(
             "period": list(period),
             "package_set": package_set or {},
             "given": given,
+            "keys_not_listed": list(keys_not_listed),
             "runs": list(runs),
         },
     }
@@ -400,6 +406,17 @@ def case_inputs() -> list[dict[str, Any]]:
                 signed_for_the_changed_record=True,
                 other_records="not_held",
             ),
+        ),
+        _records(
+            "a_record_whose_bundle_names_a_key_the_signing_keys_file_does_not_list",
+            NOVEMBER,
+            _record(FIRST_RUN, DEPLOYED_RECORD, statement=True),
+            keys_not_listed=(BUNDLE_KEY_ID,),
+        ),
+        _records(
+            "a_run_whose_statement_names_a_key_the_signing_keys_file_does_not_list",
+            NOVEMBER,
+            _record(FIRST_RUN, DEPLOYED_RECORD, statement=True, statement_key_id=UNLISTED_KEY_ID),
         ),
         _records(
             "a_deployed_run",

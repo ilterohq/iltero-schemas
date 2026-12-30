@@ -11,6 +11,7 @@ import re
 
 __all__ = [
     "ASSIGNMENT",
+    "ASSIGNMENT_SHAPE",
     "AWS_ACCESS_KEY_PREFIXES",
     "CREDENTIAL_WORDS",
     "IDENTIFIER_WORDS",
@@ -132,6 +133,8 @@ _ASSIGNED_WORDS = (
     r"password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key"
     r"|account[_-]?key|sharedaccesskey"
 )
+# The name of the shape that finds such a word followed by its value.
+ASSIGNMENT_SHAPE = "embedded_assignment"
 VALUE_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws_access_key_id", re.compile(rf"\b({'|'.join(AWS_ACCESS_KEY_PREFIXES)})[0-9A-Z]{{16}}\b")),
     ("private_key_block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
@@ -143,5 +146,5 @@ VALUE_SHAPES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
     ("authorization_header", re.compile(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9._=+/-]{16,}")),
     ("iltero_token", re.compile(rf"\b(?:{'|'.join(ILTERO_TOKEN_PREFIXES)})[A-Za-z0-9_-]{{16,}}")),
-    ("embedded_assignment", re.compile(rf"(?i)(?:{_ASSIGNED_WORDS})\s*+(?:[\"']\s*+)?[:=]\s*+[\"']?\S")),
+    (ASSIGNMENT_SHAPE, re.compile(rf"(?i)(?:{_ASSIGNED_WORDS})\s*+(?:[\"']\s*+)?[:=]\s*+[\"']?\S")),
 )

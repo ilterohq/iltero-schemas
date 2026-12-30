@@ -36,6 +36,7 @@ __all__ = [
     "NAMING_FIELD_MAX_LENGTHS",
     "NamedTypes",
     "exclusion_reason",
+    "hides_actions",
     "leaves_scope",
     "named_resource_types_of_targets",
 ]
@@ -76,6 +77,13 @@ def leaves_scope(change: Mapping[str, Any]) -> bool:
     """Whether the plan deletes the resource of ``change``, or forgets it: it is no subject after the change."""
     body = change.get("change")
     return isinstance(body, dict) and body.get("actions") in _LEAVES_SCOPE
+
+
+def hides_actions(change: Mapping[str, Any]) -> bool:
+    """Whether a redaction marker stands for what the plan does to the resource of ``change``, or for part of it."""
+    body = change.get("change")
+    actions = body.get("actions") if isinstance(body, dict) else None
+    return any(is_redaction_marker(action) for action in (actions if isinstance(actions, list) else [actions]))
 
 
 def _identity_problem(naming: PlanNaming, change: Mapping[str, Any]) -> ExclusionReason | None:

@@ -6,16 +6,20 @@ metadata:
   title: >-
     An S3 bucket encrypts new objects by default with a KMS key, which may be a key AWS manages
   description: >-
-    An S3 bucket passes this assertion when its default server-side encryption algorithm is aws:kms or aws:kms:dsse,
-    set on the aws_s3_bucket_server_side_encryption_configuration resource for it or, when there is none, on the
-    bucket itself. A KMS key AWS manages, such as aws/s3, passes. Amazon S3 managed keys (SSE-S3) fail. When the plan
-    has no such configuration for a bucket the change creates, the bucket's algorithm is known only after the
-    deployment: the check is unknown at plan, and if it is checked again after the deployment, a bucket left on the
-    Amazon S3 managed keys every new bucket gets by default fails. It does not show which KMS key is used, or how
-    objects uploaded with their own encryption settings are encrypted.
+    Passes when a bucket encrypts new objects by default with aws:kms or aws:kms:dsse, set by its
+    aws_s3_bucket_server_side_encryption_configuration or its own block, and no such configuration sets anything
+    else. Amazon S3 managed keys (SSE-S3) fail. Not applicable to a bucket using only SSE-S3 that receives S3 access
+    logs, or Application or Classic Load Balancer logs: AWS requires SSE-S3 for them. So a data bucket among them is
+    not checked, unless an object, website, CORS or CloudTrail resource, even deleted, refers to it as its bucket,
+    or it receives only S3 access logs and has its own aws_s3_bucket_logging. The sender must refer directly to it
+    by the same name, or the bucket fails; a name or value not shown, or a removed or unclear configuration, can
+    leave it unknown. If no name is shown, a changed reference can pair the wrong bucket. A new bucket with no
+    setting is unknown. It does not show a configuration tied to no bucket, the key used or how objects with own
+    settings are encrypted.
   remediation: >-
-    Add an aws_s3_bucket_server_side_encryption_configuration for the bucket that uses aws:kms or aws:kms:dsse with a
-    KMS key.
+    Add an aws_s3_bucket_server_side_encryption_configuration that uses aws:kms or aws:kms:dsse. Send S3 access logs or
+    Application or Classic Load Balancer logs to a separate AES256 bucket, named there as aws_s3_bucket.<name>.bucket,
+    not by .id, text or a local value, and not in a dynamic block.
 spec:
   change_type: iac_change
   stage: plan
@@ -25,36 +29,247 @@ spec:
       - tool: terraform
         provider: aws
         resource_types: [aws_s3_bucket]
-  assert:
+  # Amazon S3 access logs and the logs of Application and Classic Load Balancers need a target bucket that uses
+  # SSE-S3. The check does not apply to such a target. Each part below keeps a bucket in the check.
+  when:
     any:
-      # An encryption configuration resource for the bucket decides when there is one.
+      # A bucket that holds objects, is served to websites or receives CloudTrail logs is not only a log target.
       - exists:
           in: resource.related
           where:
             all:
-              - path: item.relation
-                equal: configures
+              - path: item.type
+                in:
+                  - aws_cloudtrail
+                  - aws_s3_object
+                  - aws_s3_bucket_object
+                  - aws_s3_object_copy
+                  - aws_s3_bucket_website_configuration
+                  - aws_s3_bucket_cors_configuration
+              # A trail names it in s3_bucket_name, the others in bucket.
+              - any:
+                  - path: item.via
+                    contains: bucket
+                  - path: item.via
+                    contains: s3_bucket_name
+      # A bucket with a configuration that sets anything but SSE-S3 is checked, whatever it receives.
+      - exists:
+          in: resource.related
+          where:
+            all:
               - path: item.type
                 equal: aws_s3_bucket_server_side_encryption_configuration
-              - exists:
-                  in: item.resource.after.rule
-                  where:
-                    exists:
-                      in: item.apply_server_side_encryption_by_default
-                      where:
-                        path: item.sse_algorithm
-                        in: [aws:kms, aws:kms:dsse]
-      # Otherwise the bucket's own encryption setting decides.
-      - all:
-          - not:
-              exists:
+              # Also one that only depends on the bucket, unless its bucket argument is known to name another one.
+              - any:
+                  - path: item.via
+                    contains: bucket
+                  - path: item.resource.after.bucket
+                    equal: {path: resource.after.bucket}
+              - not:
+                  exists:
+                    in: item.resource.after.rule
+                    where:
+                      exists:
+                        in: item.apply_server_side_encryption_by_default
+                        where:
+                          path: item.sse_algorithm
+                          equal: AES256
+      # So is a bucket that the plan does not show using SSE-S3.
+      - not:
+          any:
+            - exists:
                 in: resource.related
                 where:
                   all:
-                    - path: item.relation
-                      equal: configures
                     - path: item.type
                       equal: aws_s3_bucket_server_side_encryption_configuration
+                    - path: item.via
+                      contains: bucket
+                    - path: item.tool_data.match
+                      in: [instance, inferred_instance]
+                    - exists:
+                        in: item.resource.after.rule
+                        where:
+                          exists:
+                            in: item.apply_server_side_encryption_by_default
+                            where:
+                              path: item.sse_algorithm
+                              equal: AES256
+            - exists:
+                in: resource.after.server_side_encryption_configuration
+                where:
+                  exists:
+                    in: item.rule
+                    where:
+                      exists:
+                        in: item.apply_server_side_encryption_by_default
+                        where:
+                          path: item.sse_algorithm
+                          equal: AES256
+      # And a bucket that receives none of those logs. The plan must show the target's name, equal to this bucket's: a
+      # reference alone can also build another bucket's name from this one's.
+      - not:
+          any:
+            # Another bucket's access logs. A bucket that sends its own access logs is not only a target, because AWS
+            # advises against logging on a target.
+            - all:
+                - exists:
+                    in: resource.related
+                    where:
+                      all:
+                        - path: item.type
+                          equal: aws_s3_bucket_logging
+                        - path: item.via
+                          contains: target_bucket
+                        - path: item.resource.after
+                          not_equal: null
+                        - path: item.resource.after.target_bucket
+                          equal: {path: resource.after.bucket}
+                - not:
+                    exists:
+                      in: resource.related
+                      where:
+                        all:
+                          - path: item.type
+                            equal: aws_s3_bucket_logging
+                          - path: item.via
+                            contains: bucket
+                          - path: item.resource.after
+                            not_equal: null
+            # The same, written in the other bucket's own logging block.
+            - all:
+                - exists:
+                    in: resource.related
+                    where:
+                      all:
+                        - path: item.type
+                          equal: aws_s3_bucket
+                        - path: item.via
+                          contains: logging
+                        - path: item.resource.after
+                          not_equal: null
+                        - exists:
+                            in: item.resource.after.logging
+                            where:
+                              path: item.target_bucket
+                              equal: {path: resource.after.bucket}
+                - not:
+                    exists:
+                      in: resource.related
+                      where:
+                        all:
+                          - path: item.type
+                            equal: aws_s3_bucket_logging
+                          - path: item.via
+                            contains: bucket
+                          - path: item.resource.after
+                            not_equal: null
+            # An Application Load Balancer's logs. A Network Load Balancer's can go to a bucket that uses KMS.
+            - exists:
+                in: resource.related
+                where:
+                  all:
+                    - path: item.type
+                      in: [aws_lb, aws_alb]
+                    - path: item.via
+                      contains: access_logs
+                    - path: item.resource.after
+                      not_equal: null
+                    - path: item.resource.after.load_balancer_type
+                      equal: application
+                    - exists:
+                        in: item.resource.after.access_logs
+                        where:
+                          all:
+                            - path: item.enabled
+                              equal: true
+                            - path: item.bucket
+                              equal: {path: resource.after.bucket}
+            - exists:
+                in: resource.related
+                where:
+                  all:
+                    - path: item.type
+                      in: [aws_lb, aws_alb]
+                    - path: item.via
+                      contains: connection_logs
+                    - path: item.resource.after
+                      not_equal: null
+                    - path: item.resource.after.load_balancer_type
+                      equal: application
+                    - exists:
+                        in: item.resource.after.connection_logs
+                        where:
+                          all:
+                            - path: item.enabled
+                              equal: true
+                            - path: item.bucket
+                              equal: {path: resource.after.bucket}
+            - exists:
+                in: resource.related
+                where:
+                  all:
+                    - path: item.type
+                      in: [aws_lb, aws_alb]
+                    - path: item.via
+                      contains: health_check_logs
+                    - path: item.resource.after
+                      not_equal: null
+                    - path: item.resource.after.load_balancer_type
+                      equal: application
+                    - exists:
+                        in: item.resource.after.health_check_logs
+                        where:
+                          all:
+                            - path: item.enabled
+                              equal: true
+                            - path: item.bucket
+                              equal: {path: resource.after.bucket}
+            # A Classic Load Balancer's logs.
+            - exists:
+                in: resource.related
+                where:
+                  all:
+                    - path: item.type
+                      equal: aws_elb
+                    - path: item.via
+                      contains: access_logs
+                    - path: item.resource.after
+                      not_equal: null
+                    - exists:
+                        in: item.resource.after.access_logs
+                        where:
+                          all:
+                            - path: item.enabled
+                              equal: true
+                            - path: item.bucket
+                              equal: {path: resource.after.bucket}
+  assert:
+    all:
+      - any:
+          # A configuration resource for the bucket turns KMS encryption on.
+          - exists:
+              in: resource.related
+              where:
+                all:
+                  - path: item.relation
+                    equal: configures
+                  - path: item.type
+                    equal: aws_s3_bucket_server_side_encryption_configuration
+                  - path: item.via
+                    contains: bucket
+                  # Unknown when the plan does not show which bucket the configuration is for.
+                  - path: item.tool_data.match
+                    in: [instance, inferred_instance]
+                  - exists:
+                      in: item.resource.after.rule
+                      where:
+                        exists:
+                          in: item.apply_server_side_encryption_by_default
+                          where:
+                            path: item.sse_algorithm
+                            in: [aws:kms, aws:kms:dsse]
+          # Or the bucket's own encryption setting does.
           - exists:
               in: resource.after.server_side_encryption_configuration
               where:
@@ -66,3 +281,32 @@ spec:
                       where:
                         path: item.sse_algorithm
                         in: [aws:kms, aws:kms:dsse]
+      # No configuration resource for the bucket sets anything else: it would replace the setting above.
+      - not:
+          exists:
+            in: resource.related
+            where:
+              all:
+                - path: item.relation
+                  equal: configures
+                - path: item.type
+                  equal: aws_s3_bucket_server_side_encryption_configuration
+                # A configuration that only depends on the bucket counts too, unless its bucket argument is known to
+                # name another one.
+                - any:
+                    - path: item.via
+                      contains: bucket
+                    - path: item.resource.after.bucket
+                      equal:
+                        path: resource.after.bucket
+                - path: item.tool_data.match
+                  in: [instance, inferred_instance]
+                - not:
+                    exists:
+                      in: item.resource.after.rule
+                      where:
+                        exists:
+                          in: item.apply_server_side_encryption_by_default
+                          where:
+                            path: item.sse_algorithm
+                            in: [aws:kms, aws:kms:dsse]

@@ -145,13 +145,6 @@
           "placeholders": []
         }
       },
-      "kind_unmapped": {
-        "group": "not_supplied",
-        "sentence": {
-          "text": "The resource's type has no kind this assertion can use.",
-          "placeholders": []
-        }
-      },
       "known_after_deploy": {
         "group": "known_later",
         "sentence": {
@@ -218,7 +211,7 @@
       "operating_system_packages_not_read": {
         "group": "scan_incomplete",
         "sentence": {
-          "text": "The scanner did not read the packages of the image's operating system: it did not recognise the operating system, or its database has no data for it. Scan with a scanner that supports this operating system as well.",
+          "text": "The scanner did not read the packages of the image's operating system: it did not recognize the operating system, or its database has no data for it. Scan with a scanner that supports this operating system as well.",
           "placeholders": []
         }
       },
@@ -260,7 +253,7 @@
       "platform_image_not_scanned": {
         "group": "not_supplied",
         "sentence": {
-          "text": "No scanner report of one of the image's platform images was read: none was given, the report was larger than a stage may send, or the scan did not succeed. Scan each platform image by its digest and give the stage its report.",
+          "text": "A scan of one of the image's platform images is missing: no report was given, the report was larger than a stage may send, or the scan did not succeed. A report from another scanner may not be enough. Scan each platform image by its digest, with at least one scanner from each required group, and give the reports to the build or scan run.",
           "placeholders": []
         }
       },
@@ -268,6 +261,13 @@
         "group": "hidden",
         "sentence": {
           "text": "A value it reads was hidden by redaction.",
+          "placeholders": []
+        }
+      },
+      "referenced_resource_not_shown": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "The plan does not show which resource a setting is for, such as which bucket an encryption configuration is for. In that setting, refer to the resource by its address or a fixed key, or give both the same for_each keys and refer to it with each.key.",
           "placeholders": []
         }
       },
@@ -282,6 +282,13 @@
         "group": "not_supplied",
         "sentence": {
           "text": "The job that applies the change did not compare a new plan with the checked plan.",
+          "placeholders": []
+        }
+      },
+      "resource_type_not_reviewed": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "This assertion reads a resource whose type nobody has reviewed, so the resource's category is unknown and the assertion cannot decide.",
           "placeholders": []
         }
       },
@@ -563,6 +570,13 @@
           "text": "The Rego policy's answer was too large.",
           "placeholders": []
         }
+      },
+      "policy_evaluation_error": {
+        "group": null,
+        "sentence": {
+          "text": "The Rego policy stopped with an error on this input, so it gave no answer.",
+          "placeholders": []
+        }
       }
     }
   },
@@ -573,7 +587,7 @@
       "tone": "positive",
       "icon": "check",
       "sentence": {
-        "text": "Every required check passed or did not apply.",
+        "text": "Every required check passed, did not apply, or was allowed to stay open: one postponed until after the deployment, one that only a scanner can decide and the run did not require a scanner result for, or a shipped check that needs a value only a server supplies, in a run no server opened.",
         "placeholders": []
       },
       "reasons": {}
@@ -638,7 +652,7 @@
       ]
     },
     "project_exception": {
-      "text": "Not met, excepted by the project's own file: {exception}; the file names {approver} as approver, which nothing checks; until {until}.",
+      "text": "Not met, excepted by the project's own file: {exception}; the file names {approver} as approver; until {until}.",
       "placeholders": [
         "approver",
         "exception",
@@ -805,7 +819,7 @@
     },
     "vulnerability_findings_not_all_listed": {
       "findings_not_read": {
-        "text": "Not every finding is listed: the findings of one or more platform images could not be read, so the findings of those platform images are not listed.",
+        "text": "Findings may be missing from this list: the scans of one or more platform images do not show that every known vulnerability was found, for example because a report could not be read or a vulnerability database was older than the age limit.",
         "placeholders": []
       },
       "too_many_to_list": {
@@ -945,11 +959,19 @@
           "placeholders": []
         },
         "integrity_failed": {
-          "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
+          "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
           "placeholders": []
         },
         "runtime_files_not_given": {
           "text": "A runtime check's file the record lists is not given, so the record is not verified, even when a run statement accepts it; a file not given may be one that would have shown a problem.",
+          "placeholders": []
+        },
+        "signing_key_not_held": {
+          "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and the record is not verified, even when a run statement accepts it. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
+          "placeholders": []
+        },
+        "run_statement_key_not_held": {
+          "text": "The run statement names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing it says is taken. The file may be another server's or an earlier issue, or the statement may be forged; this does not show which. Get the server's current file and check again. If the key is still not listed, do not rely on the record.",
           "placeholders": []
         },
         "records_of_the_unit_disagree": {
@@ -968,35 +990,33 @@
     }
   },
   "signed_by": {
-    "iltero": {
-      "text": "The run statement is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
-      "placeholders": [
-        "key_id",
-        "trust_data_digest"
-      ]
-    },
-    "operator": {
-      "text": "The run statement is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
-      "placeholders": [
-        "key_id",
-        "operator",
-        "operator_file",
-        "trust_data_digest"
-      ]
-    }
+    "text": "The run statement is signed by key {key_id}, which the signing keys file given to the verifier lists for the server {server}. That file names {operator} as the server's operator, was issued at {issued_at} and has the digest {given_signing_keys_file_digest}. Compare that digest with the file the server serves now. A key withdrawn after that time is not known here.",
+    "placeholders": [
+      "given_signing_keys_file_digest",
+      "issued_at",
+      "key_id",
+      "operator",
+      "server"
+    ]
+  },
+  "signing_keys_file_expired": {
+    "text": "The signing keys file given to the verifier expired at {expires_at}, before this verification. Its expiry alone stops no signature from verifying, but a key may have been withdrawn since. Get the current file from the server's operator.",
+    "placeholders": [
+      "expires_at"
+    ]
   },
   "assertion_origins": {
     "iltero": {
       "label": "Iltero's",
       "sentence": {
-        "text": "An assertion of Iltero's: the document this contract ships, or one in Iltero's namespace served in a bundle signed with a key of Iltero's own.",
+        "text": "An assertion of Iltero's: the document in the version of the contract the verifier used.",
         "placeholders": []
       }
     },
     "iltero_namespace_served": {
       "label": "In Iltero's namespace, served",
       "sentence": {
-        "text": "A check in Iltero's namespace, served by the server that opened the run. It is not the document this contract ships, or it did not run the module compiled from it, and no bundle signature checked here shows a key of Iltero's own.",
+        "text": "A check in Iltero's namespace, served by the server that opened the run. It is not the document in the version of the contract the verifier used, or it did not run the module compiled from that document. It may be a newer or older check of Iltero's, or one the server wrote; this does not show which.",
         "placeholders": []
       }
     },
@@ -1071,7 +1091,7 @@
   },
   "refused_record_reasons": {
     "policy_results_differ_from_the_server": {
-      "text": "The server refused this record because the policy results the server decided again differ from the record's.",
+      "text": "The server refused this record because the policy results the server decided again differ from the record's. This includes an evaluation the record states as an error because the evaluator ran out of time or memory, or crashed, where the server's answer was not met or undecided.",
       "placeholders": []
     },
     "evaluation_input_does_not_hold": {
@@ -1083,7 +1103,7 @@
       "placeholders": []
     },
     "policy_evaluation_exceeded_the_server_budget": {
-      "text": "The server refused this record because checking its policy results took more time or memory than the server allows.",
+      "text": "The server refused this record because it could not finish checking the policy results. Either the check went over the server's limit on time, memory or input size, or the server's policy evaluator failed each time it tried.",
       "placeholders": []
     },
     "no_kept_files_for_scanner_results": {
@@ -1103,7 +1123,7 @@
       "placeholders": []
     },
     "server_could_not_check_kept_files": {
-      "text": "The server refused this record because the server could not check this record's kept files, for a reason of its own.",
+      "text": "The server refused this record because the server could not check this record's kept files, for a reason of its own. This does not show a problem in the record or its files.",
       "placeholders": []
     },
     "scanner_results_differ_from_the_server": {
@@ -1135,13 +1155,13 @@
       ]
     },
     "cancelled": {
-      "text": "At {read_at}, the server read that the latest attempt of its CI run was cancelled.",
+      "text": "At {read_at}, the server read that the latest attempt of its CI run was canceled.",
       "placeholders": [
         "read_at"
       ]
     },
     "ended_otherwise": {
-      "text": "At {read_at}, the server read that the latest attempt of its CI run ended without succeeding, failing or being cancelled.",
+      "text": "At {read_at}, the server read that the latest attempt of its CI run ended without succeeding, failing or being canceled.",
       "placeholders": [
         "read_at"
       ]
@@ -1242,7 +1262,7 @@
       "tone": "positive",
       "icon": "check",
       "sentence": {
-        "text": "The record lists no gap in the evidence behind its verdict.",
+        "text": "The record lists no reason to treat the evidence behind its verdict as incomplete.",
         "placeholders": []
       }
     },
@@ -1273,7 +1293,7 @@
           "state": "failed",
           "reason": "file_digests",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
             "placeholders": []
           }
         },
@@ -1298,6 +1318,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so the record could not be verified; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and the record could not be verified. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         }
@@ -1334,7 +1362,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1343,6 +1371,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1411,7 +1447,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1420,6 +1456,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1496,7 +1540,7 @@
           "state": "verified",
           "reason": "bundle_signature_checked",
           "sentence": {
-            "text": "The served bundle each stage names, as the stage kept it, is signed by an authorized key that was not revoked. The signature shows which key served the bundle, not who wrote each assertion in it; that the stage ran it stays the record's word.",
+            "text": "The served bundle each stage names, as the stage kept it, is signed by a key the signing keys file given to the verifier lists and does not mark as revoked. The detail names each stage that says it used another signing keys file; whether that is another issue of the same server's file is not shown. The signature shows which key served the bundle, not who wrote each assertion in it; that the stage ran it stays the record's word.",
             "placeholders": []
           }
         },
@@ -1509,18 +1553,10 @@
           }
         },
         {
-          "state": "failed",
-          "reason": "trust_data_differs",
-          "sentence": {
-            "text": "A stage names another list of trusted keys than the verifier holds, so it checked its assertion bundle against other keys.",
-            "placeholders": []
-          }
-        },
-        {
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1529,6 +1565,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1565,7 +1609,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1574,6 +1618,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1635,6 +1687,14 @@
         },
         {
           "state": "failed",
+          "reason": "assertions_outside_the_activity_differ",
+          "sentence": {
+            "text": "The assertions a stage lists as ones its activity does not evaluate are not those the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
           "reason": "required_results_left_out_not_listed",
           "sentence": {
             "text": "A stage of the record holds no result of required assertions that the run statement does not list as unanswered.",
@@ -1683,7 +1743,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1692,6 +1752,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1744,7 +1812,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1753,6 +1821,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1829,7 +1905,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1838,6 +1914,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -1930,7 +2014,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -1939,6 +2023,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2007,7 +2099,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2016,6 +2108,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2164,7 +2264,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2173,6 +2273,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2281,7 +2389,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2294,10 +2402,18 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_performed",
           "reason": "runner_clock",
           "sentence": {
-            "text": "A stage took its reference time from the clock of the machine that ran it, which nothing confirms.",
+            "text": "A stage took its reference time from the clock of the machine that ran it.",
             "placeholders": []
           }
         },
@@ -2326,7 +2442,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2335,6 +2451,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2379,7 +2503,7 @@
           "state": "failed",
           "reason": "kept_file_differs_from_the_record",
           "sentence": {
-            "text": "The run statement says the server refused this record because a kept file's bytes are not the ones the record names.",
+            "text": "The run statement says the server refused this record because a kept file's bytes are not the ones the record names. The file may be a scanner's report or another file the stage kept.",
             "placeholders": []
           }
         },
@@ -2387,7 +2511,7 @@
           "state": "failed",
           "reason": "kept_file_missing_or_unreadable",
           "sentence": {
-            "text": "The run statement says the server refused this record because a kept file was not sent, was over its size limit, or could not be read as the contract requires.",
+            "text": "The run statement says the server refused this record because a kept file was not sent, was over its size limit, or could not be read as the contract requires. The file may be a scanner's report or another file the stage kept.",
             "placeholders": []
           }
         },
@@ -2395,7 +2519,7 @@
           "state": "failed",
           "reason": "server_could_not_check_kept_files",
           "sentence": {
-            "text": "The run statement says the server refused this record because the server's check of the kept files failed for a reason of its own.",
+            "text": "The run statement says the server refused this record because the server's check of the kept files failed for a reason of its own. This does not show a problem in the record or its files.",
             "placeholders": []
           }
         },
@@ -2419,7 +2543,7 @@
           "state": "failed",
           "reason": "kept_file_holds_a_hidden_value",
           "sentence": {
-            "text": "The run statement says the server refused this record because a kept file holds a value the redaction policy says must be hidden.",
+            "text": "The run statement says the server refused this record because a kept file holds a value the redaction policy says must be hidden. The file may be a scanner's report or another file the stage kept.",
             "placeholders": []
           }
         },
@@ -2499,7 +2623,7 @@
           "state": "failed",
           "reason": "scanner_pin_differs",
           "sentence": {
-            "text": "A stage's scans ran under another scanner pin than the one the run statement signs, in its settings or, for an image deploy, in the accepted build.",
+            "text": "A stage's scans ran under another scanner pin than the one the run statement signs, in its settings or, for an image deploy, in the accepted build or the scan run of the accepted external image.",
             "placeholders": []
           }
         },
@@ -2547,7 +2671,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2556,6 +2680,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2603,7 +2735,7 @@
           "state": "claimed_by_record",
           "reason": "ran_under_another_scanner_pin",
           "sentence": {
-            "text": "A stage's scanners ran under another scanner pin than the one this contract ships; its runs were not compared with the shipped pin, so only the record, or a run statement that holds the pin, says which release ran.",
+            "text": "A stage relies on scanner runs made under another scanner pin than the one this contract ships. The scanner release and how it was run were not compared with the shipped pin, so only the record, or a run statement that holds the pin, says which release ran.",
             "placeholders": []
           }
         },
@@ -2672,7 +2804,7 @@
           "state": "verified",
           "reason": "decided_again_by_the_server",
           "sentence": {
-            "text": "The server that opened the run decided each evaluation the policy engine ran over an input again from the inputs the record keeps and got the same results, as the run statement signs; which assertions and subjects were evaluated, and the inputs' own content, stay the pipeline's word.",
+            "text": "The server that opened the run decided again each evaluation the policy engine ran over an input and found no difference it refuses, as the run statement signs. Where the record states that the evaluator ran out of time or memory, or crashed, an answer of met or does not apply is accepted: the evaluation stays an error in the record, and the detail counts any. Which assertions and subjects were evaluated, and every value in the inputs that the server did not serve, stay the pipeline's word.",
             "placeholders": []
           }
         },
@@ -2696,7 +2828,7 @@
           "state": "failed",
           "reason": "policy_evaluation_exceeded_the_server_budget",
           "sentence": {
-            "text": "The run statement says the server refused this record because deciding an evaluation again took more time or memory than the server allows itself.",
+            "text": "The run statement says the server refused this record because it could not finish deciding the evaluations again. Either the check went over the server's limit on time, memory or input size, or the server's policy evaluator failed each time it tried.",
             "placeholders": []
           }
         },
@@ -2704,7 +2836,7 @@
           "state": "failed",
           "reason": "policy_results_differ_from_the_server",
           "sentence": {
-            "text": "The run statement says the server refused this record because it got other results than the record states when it decided the evaluations again.",
+            "text": "The run statement says the server refused this record because the results it got when it decided the evaluations again differ from the record's. This includes an evaluation the record states as an error because the evaluator ran out of time or memory, or crashed, where the server's answer was not met or undecided.",
             "placeholders": []
           }
         },
@@ -2712,7 +2844,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2721,6 +2853,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2797,7 +2937,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2806,6 +2946,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -2898,7 +3046,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -2907,6 +3055,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -3007,7 +3163,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -3016,6 +3172,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -3100,7 +3264,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -3109,6 +3273,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -3209,7 +3381,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -3218,6 +3390,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -3302,7 +3482,7 @@
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
-            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "text": "A file the record cites does not match the digest the record names, an assertion bundle's signature does not hold or its key was revoked, or the record breaks one of its own rules, so nothing the record says of this is taken.",
             "placeholders": []
           }
         },
@@ -3311,6 +3491,14 @@
           "reason": "runtime_files_not_given",
           "sentence": {
             "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "signing_key_not_held",
+          "sentence": {
+            "text": "A stage's assertion bundle names a signing key that the signing keys file given to the verifier does not list, or no such file was given, so its signature was not checked and nothing the record says of this is taken. The file may be another server's or an earlier issue, the bundle may not be the server's, or the record may have been changed; this does not show which.",
             "placeholders": []
           }
         },
@@ -3422,11 +3610,15 @@
         "placeholders": []
       },
       {
+        "text": "The package does not hold the signing keys file its signatures are checked with. Get that file from the server or its operator, not from whoever gave you the package, and keep it apart from the package.",
+        "placeholders": []
+      },
+      {
         "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework.",
         "placeholders": []
       },
       {
-        "text": "A package holds each unit's subject record and may hold its other accepted records. A record is policy-enforced only when every one is in the package or given beside it and no disagreement between it and another of them fails it; a disagreement between two other records, or a replaced record that differs, is listed without failing it. The files an other record cites are not checked; a package holds only files a reported record cites. Refused and conflicting uploads are not compared.",
+        "text": "A package holds each unit's subject record and may hold its other accepted records. A record is policy-enforced only when every one is in the package or given beside it and no disagreement between it and another of them fails it; a disagreement between two other records, or a replaced record that differs, is listed without failing it. The files another accepted record cites are not checked; a file in a run's folder that none cites is a problem of the run. Refused and conflicting uploads are not compared.",
         "placeholders": []
       }
     ],
@@ -3459,22 +3651,14 @@
       "placeholders": []
     },
     "signed_by": {
-      "iltero": {
-        "text": "The audit package is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
-        "placeholders": [
-          "key_id",
-          "trust_data_digest"
-        ]
-      },
-      "operator": {
-        "text": "The audit package is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
-        "placeholders": [
-          "key_id",
-          "operator",
-          "operator_file",
-          "trust_data_digest"
-        ]
-      }
+      "text": "The audit package is signed by key {key_id}, which the signing keys file given to the verifier lists for the server {server}. That file names {operator} as the server's operator, was issued at {issued_at} and has the digest {given_signing_keys_file_digest}. Compare that digest with the file the server serves now. A key withdrawn after that time is not known here.",
+      "placeholders": [
+        "given_signing_keys_file_digest",
+        "issued_at",
+        "key_id",
+        "operator",
+        "server"
+      ]
     },
     "replaced_package": {
       "rebuilt": {
@@ -3485,7 +3669,7 @@
         ]
       },
       "signing_key_revoked": {
-        "text": "The server states that this audit package replaces the package it names by its statement's digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a trusted audit package key of the same server that was revoked, but did not check that digest or compare the two packages.",
+        "text": "The server states that this audit package replaces the package it names by its statement's digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a key of the same server that was revoked, but did not check that digest or compare the two packages.",
         "placeholders": [
           "replaced_digest",
           "replaced_key_id"
@@ -3605,7 +3789,7 @@
         "placeholders": []
       },
       {
-        "text": "The list is the server's word, signed with its run list key. The evidence ledger head it names can be checked only by the server.",
+        "text": "The list is the server's word, signed with its key. The evidence ledger head it names can be checked only by the server.",
         "placeholders": []
       },
       {
@@ -3815,7 +3999,7 @@
         "placeholders": []
       },
       "no_valid_signing_key": {
-        "text": "The server held no run statement key that was trusted and valid when the run ended.",
+        "text": "The server held no signing key that was trusted and valid when the run ended.",
         "placeholders": []
       },
       "signing_failed": {
@@ -3838,26 +4022,18 @@
       ]
     },
     "signed_by": {
-      "iltero": {
-        "text": "The run list is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
-        "placeholders": [
-          "key_id",
-          "trust_data_digest"
-        ]
-      },
-      "operator": {
-        "text": "The run list is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
-        "placeholders": [
-          "key_id",
-          "operator",
-          "operator_file",
-          "trust_data_digest"
-        ]
-      }
+      "text": "The run list is signed by key {key_id}, which the signing keys file given to the verifier lists for the server {server}. That file names {operator} as the server's operator, was issued at {issued_at} and has the digest {given_signing_keys_file_digest}. Compare that digest with the file the server serves now. A key withdrawn after that time is not known here.",
+      "placeholders": [
+        "given_signing_keys_file_digest",
+        "issued_at",
+        "key_id",
+        "operator",
+        "server"
+      ]
     },
     "replaced_run_list": {
       "signing_key_revoked": {
-        "text": "The server states that this run list replaces the run list it names by its digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a trusted run list key of the same server that was revoked, but did not compare the two run lists unless both were given.",
+        "text": "The server states that this run list replaces the run list it names by its digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a key of the same server that was revoked, but did not compare the two run lists unless both were given.",
         "placeholders": [
           "replaced_digest",
           "replaced_key_id"
@@ -3928,7 +4104,7 @@
         ]
       },
       "runs_with_problems": {
-        "text": "Runs in the package whose checks found a problem or could not be finished: {count}.",
+        "text": "Runs in the package whose checks found a problem or could not be finished, or whose run statement names a signing key the signing keys file given does not list: {count}. A run listed with the reason key_not_trusted was not verified, because that file does not list its key; this does not show whether its run statement is genuine.",
         "placeholders": [
           "count"
         ]
@@ -3940,13 +4116,13 @@
         ]
       },
       "records_with_a_problem": {
-        "text": "Records in the package that failed a check or that the server could not check: {count}.",
+        "text": "Records in the package that failed a check, that the server could not check, or whose assertion bundle names a signing key the signing keys file given does not list: {count}. A record counted for its signing key was not verified, which does not mean it is wrong. A record whose assertion bundle a revoked key signed is counted as failed, which does not by itself show that the record was changed. The reason beside each record says which applies.",
         "placeholders": [
           "count"
         ]
       },
       "units_without_an_accepted_record": {
-        "text": "Units with no record that a run statement accepted: {count}.",
+        "text": "Units with no record that a run statement accepted: {count}. The run statement lists each record the server refused, and why.",
         "placeholders": [
           "count"
         ]
@@ -4005,7 +4181,7 @@
       }
     ],
     "nothing_signed": {
-      "text": "Nothing in this package is signed by the server: no run statement in it verified and no run list verified, so this report rests only on the word of whoever holds the package.",
+      "text": "No signature in this package was verified: no run statement in it verified and no run list verified, so this report rests only on the word of whoever holds the package. A run listed with the reason key_not_trusted had its signature not checked, because the signing keys file given does not list its key, or no such file was given.",
       "placeholders": []
     },
     "unsigned_heading": {

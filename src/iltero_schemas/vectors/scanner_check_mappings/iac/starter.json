@@ -9,7 +9,7 @@
     "assertion_mappings": [
       {
         "assertion": {
-          "digest": "sha256:3a8ac401c1ab08100d2afc6b7313585d175d6513c53c1166ec08df3a12c3513d",
+          "digest": "sha256:1ff5e4654267b5c6fb75ece74601c13e16681fc91ac358980e9d2f6f8d03bb9c",
           "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
           "version": "1.0.0"
         },
@@ -44,7 +44,7 @@
       },
       {
         "assertion": {
-          "digest": "sha256:fe5301183b1cb682e618f281b9ff662d1f6ee427f35807d2b6e9f58f3da11afd",
+          "digest": "sha256:6e79fec67f17454052f78cddb086929bf0b62ec7f9499ed354eeef7cf3713620",
           "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
           "version": "1.0.0"
         },
@@ -79,7 +79,7 @@
       },
       {
         "assertion": {
-          "digest": "sha256:296faa2bb54997ff4ef41819903a9acb9c739f48ad4034749c29e5bb73fc958b",
+          "digest": "sha256:74d4882addeeaa22bb51e866664886d127bd3e7bba11af00d059c43a034e4486",
           "id": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
           "version": "1.0.0"
         },
@@ -101,7 +101,7 @@
       },
       {
         "assertion": {
-          "digest": "sha256:357f6ea568fe327891061d446a8a7664e9b9daa3e868cb250ef4ef80d98dc694",
+          "digest": "sha256:74ab1b889e99e280bdb11921abe89bfcffeb54a70ae9a91d725aa825aed39b01",
           "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
           "version": "1.0.0"
         },
@@ -116,7 +116,7 @@
               "CKV2_AWS_45"
             ],
             "stage": "plan",
-            "subject_match": "exact_address",
+            "subject_match": "plan_configures",
             "tool": "checkov",
             "tool_version_constraint": ">=3,<4"
           }
@@ -124,7 +124,7 @@
       },
       {
         "assertion": {
-          "digest": "sha256:29bd136de3c80cc37bf182cf3c910b74e2f7a41fe4cdc4c429568731449ee8e1",
+          "digest": "sha256:d87aa0088368a09227118d6d78469960b29ffa5c22fa6dd5c88882c84390a80c",
           "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
           "version": "1.0.0"
         },
@@ -178,6 +178,26 @@
       },
       {
         "assertion": {
+          "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a",
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
+          "version": "1.0.0"
+        },
+        "scanner_checks": [
+          {
+            "input_kind": "deployed_resources",
+            "paths_read": [],
+            "rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "stage": "runtime",
+            "subject_match": "cloud_identity",
+            "tool": "prowler",
+            "tool_version_constraint": ">=5.53,<5.54"
+          }
+        ]
+      },
+      {
+        "assertion": {
           "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2",
           "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
           "version": "1.0.0"
@@ -213,7 +233,7 @@
       },
       {
         "assertion": {
-          "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+          "digest": "sha256:b09dab08fc3f4202e94ab1ff293e12ff29c7f95c71189d44c230f371cae94b61",
           "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
           "version": "1.0.0"
         },
@@ -243,23 +263,12 @@
             "subject_match": "exact_address",
             "tool": "trivy",
             "tool_version_constraint": ">=0.72,<1"
-          },
-          {
-            "input_kind": "deployed_resources",
-            "paths_read": [],
-            "rule_ids": [
-              "rds_instance_storage_encrypted"
-            ],
-            "stage": "runtime",
-            "subject_match": "cloud_identity",
-            "tool": "prowler",
-            "tool_version_constraint": ">=5.53,<5.54"
           }
         ]
       },
       {
         "assertion": {
-          "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
+          "digest": "sha256:5675d086ba4e101a5dc7f08bee2c69d285378000e6462725f171f5f194aeadaf",
           "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
           "version": "1.0.0"
         },

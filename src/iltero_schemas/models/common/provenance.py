@@ -35,6 +35,7 @@ from iltero_schemas.opa.limits import (
     EVALUATOR_MEMORY_BYTES,
     EVALUATOR_MEMORY_MIN_BYTES,
     EVALUATOR_TIMEOUT_SECONDS,
+    INPUT_BYTES_PER_PROCESS,
     NO_MEMORY_LIMIT_KIND,
 )
 from iltero_schemas.opa.output import FailureReason
@@ -75,16 +76,22 @@ SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM = (
 
 def _check_evaluation_limits(car: CAR) -> None:
     """Raise ``ValueError`` unless every OPA evaluation names the contract's limits (``opa.limits``): its timeout, its
-    answer budget and its inputs for each process exactly. Its memory limit is of kind ``none`` exactly when it is not
-    enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names a kind and at most that, since a host may
-    cap memory lower, but never less than ``EVALUATOR_MEMORY_MIN_BYTES``, the least a program may ask for."""
+    answer budget, and its inputs and input bytes for each process, exactly. Its memory limit is of kind ``none``
+    exactly when it is not enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names a kind and at most
+    that, since a host may cap memory lower, but never less than ``EVALUATOR_MEMORY_MIN_BYTES``, the least a program may
+    ask for."""
     for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, OpaEvaluator):
             continue
         limits, memory = evaluator.limits, evaluator.limits.memory_limit
-        named = (limits.timeout_seconds, limits.max_output_bytes, limits.evaluations_per_process)
-        held = (EVALUATOR_TIMEOUT_SECONDS, ANSWER_BUDGET_BYTES, EVALUATIONS_PER_PROCESS)
+        named = (
+            limits.timeout_seconds,
+            limits.max_output_bytes,
+            limits.evaluations_per_process,
+            limits.input_bytes_per_process,
+        )
+        held = (EVALUATOR_TIMEOUT_SECONDS, ANSWER_BUDGET_BYTES, EVALUATIONS_PER_PROCESS, INPUT_BYTES_PER_PROCESS)
         bytes_named = memory.bytes
         if memory.enforced:
             memory_holds = memory.kind != NO_MEMORY_LIMIT_KIND and bytes_named is not None

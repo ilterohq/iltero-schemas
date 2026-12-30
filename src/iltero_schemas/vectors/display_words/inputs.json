@@ -115,21 +115,14 @@
       "values": {}
     },
     {
-      "name": "signed_by_iltero",
-      "entry": "/signed_by/iltero",
+      "name": "signed_by",
+      "entry": "/signed_by",
       "values": {
-        "key_id": "iltero-run-statements-2026",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
-      }
-    },
-    {
-      "name": "signed_by_an_operator",
-      "entry": "/signed_by/operator",
-      "values": {
-        "operator": "Example Corp",
         "key_id": "example-run-statements-1",
-        "operator_file": "ops/trust.json",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+        "server": "iltero.example.com",
+        "operator": "Example Corp",
+        "issued_at": "2026-12-01T00:00:00Z",
+        "given_signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
       }
     },
     {
@@ -442,21 +435,14 @@
       }
     },
     {
-      "name": "audit_package_signed_by_iltero",
-      "entry": "/audit_package/signed_by/iltero",
+      "name": "audit_package_signed_by",
+      "entry": "/audit_package/signed_by",
       "values": {
-        "key_id": "iltero-audit-packages-2026",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
-      }
-    },
-    {
-      "name": "audit_package_signed_by_an_operator",
-      "entry": "/audit_package/signed_by/operator",
-      "values": {
-        "operator": "Example Corp",
         "key_id": "example-audit-packages-1",
-        "operator_file": "ops/trust.json",
-        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+        "server": "iltero.example.com",
+        "operator": "Example Corp",
+        "issued_at": "2026-12-01T00:00:00Z",
+        "given_signing_keys_file_digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
       }
     },
     {

@@ -56,6 +56,10 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
         f"{ROWS}: the counts of evaluations by scanner and by no evaluator are the rows' outcomes",
         ("test_the_evaluation_counts_of_a_runtime_check_are_those_of_its_rows",),
     ),
+    "models/common/checks_only_a_server_decides.py": (
+        "none needed: only a plan stage counts a check only a server decides, and a runtime check has no plan stage",
+        (),
+    ),
     "models/common/event_order.py": (
         "replaced by the order of the files: strictly increasing keys, across files, and sorted rows",
         ("test_a_runtime_stage_holds_one_evaluation_for_each_assertion_and_subject",),
@@ -105,9 +109,11 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
         "none needed: a runtime check has no plan stage, so no check is postponed",
         ("test_a_runtime_check_is_the_second_activity_of_the_iac_change_type",),
     ),
+    "models/iac/plan_stage_recount.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/iac/report_results.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/iac/scanner_reports_results.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/iac/scanner_result_problems.py": (NOT_A_RUNTIME_CHECK, ()),
+    "models/iac/scanner_results_not_required.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/iac/scanner_results.py": (
         f"{ROWS}: each row a scanner decided names a scanner check mapping its stage may use",
         ("test_a_row_a_scanner_decided_names_the_mapping_its_assertion_may_come_from",),
@@ -126,6 +132,10 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
         ("test_the_register_names_each_file_the_body_lists_at_its_path",),
     ),
     "vectors/kept_assertion_applicability_cases.py": (
+        "none needed: builds sample cases from records that list events",
+        (),
+    ),
+    "vectors/plan_stage_recount_cases.py": (
         "none needed: builds sample cases from records that list events",
         (),
     ),

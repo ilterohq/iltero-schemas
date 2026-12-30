@@ -29,6 +29,7 @@ from wheel_checks_kept import (  # noqa: E402
     check_kept_inputs,
     check_kept_plans,
     check_kept_sent_documents,
+    check_plan_stage_recounts,
     check_replan_recounts,
     check_runtime_scanner_evidence,
     check_scanner_evidence,
@@ -37,6 +38,8 @@ from wheel_checks_kept import (  # noqa: E402
 from wheel_checks_numbered_files import check_runtime_evaluation_files, check_runtime_resolution_files  # noqa: E402
 from wheel_checks_readers import (  # noqa: E402
     check_apply_job_timing,
+    check_arguments_left_out,
+    check_arguments_that_refer_to_a_resource,
     check_assertion_applicability,
     check_assertion_origins,
     check_attestations_and_build_metadata,
@@ -44,10 +47,12 @@ from wheel_checks_readers import (  # noqa: E402
     check_identity_resolution,
     check_policy_results,
     check_scan_documents_invalid,
+    check_scanner_results_not_required,
     check_scanner_verdicts,
     check_sent_document_splits,
     check_sent_documents,
     check_subject_keys,
+    check_values_only_a_server_supplies,
 )
 from wheel_checks_records import (  # noqa: E402
     check_attached_build_records,
@@ -104,6 +109,9 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("kept_identities",), check_kept_identities),
     (("kept_inputs",), check_kept_inputs),
     (("kept_plans",), check_kept_plans),
+    (("arguments_left_out",), check_arguments_left_out),
+    (("arguments_that_refer_to_a_resource",), check_arguments_that_refer_to_a_resource),
+    (("plan_stage_recounts",), check_plan_stage_recounts),
     (("replan_recounts",), check_replan_recounts),
     (("kept_sent_documents",), check_kept_sent_documents),
     (("scan_documents_invalid",), check_scan_documents_invalid),
@@ -118,7 +126,7 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("scanner_evidence",), check_runtime_scanner_evidence),
     (("canonical",), check_canonical),
     (("assertions_invalid",), check_assertions_invalid),
-    (("redaction_problems",), check_redaction_problems),
+    (("redaction_problems", "evaluation_input_redaction"), check_redaction_problems),
     (("vulnerability_findings", "vulnerability_exceptions"), check_vulnerability_scans),
     (("attached_build_records", "attached_build_records_invalid"), check_attached_build_records),
     (
@@ -152,6 +160,8 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("apply_job_timing",), check_apply_job_timing),
     (("assertion_origins",), check_assertion_origins),
     (("assertion_applicability",), check_assertion_applicability),
+    (("scanner_results_not_required",), check_scanner_results_not_required),
+    (("values_only_a_server_supplies",), check_values_only_a_server_supplies),
     (("scanner_verdicts",), check_scanner_verdicts),
     (
         ("runtime_evaluation_files", "runtime_evaluation_files_invalid", "numbered_files"),

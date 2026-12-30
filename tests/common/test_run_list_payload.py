@@ -38,7 +38,7 @@ def test_a_payload_that_is_not_a_run_list_is_refused() -> None:
 
 def test_content_digest_ignores_issue_and_replacement() -> None:
     first = statement(document("2026-10"))
-    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-run-lists", "reason": "signing_key_revoked"}
+    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-server-signing-key", "reason": "signing_key_revoked"}
     again = statement(changed("2026-10", predicate(issued_at="2027-01-12T00:00:00Z", replaces=replaces)))
     assert run_list_content_digest(first) == run_list_content_digest(again)
     assert statement_payload(first) != statement_payload(again)

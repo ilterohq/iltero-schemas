@@ -7,8 +7,11 @@ import importlib
 
 import pytest
 
+from iltero_schemas.categories.common.shipped import RESOURCE_CATEGORIES_DIGEST
+from tests import shipped_vocabularies
 from tests.shipped_vocabularies import (
     CAPS_KEY,
+    CATEGORY_TABLES_KEY,
     FREE_TEXT,
     NAMED,
     NOT_PINNED,
@@ -50,7 +53,10 @@ def test_every_shipped_value_is_still_declared() -> None:
         for key, values in PINNED.items()
         if set(map(str, values)) - set(map(str, CURRENT.get(key, [])))
     }
-    assert gone == {}, f"a released value is no longer declared: {gone}"
+    assert gone == {}, (
+        f"a released value is no longer declared: {gone}. For the digest of a table of resource categories, add the "
+        "whole table that was replaced to EARLIER_CATEGORIES.json"
+    )
 
 
 def test_every_value_is_in_the_shipped_list() -> None:
@@ -87,6 +93,18 @@ def test_the_named_vocabularies_are_pinned(module: str, name: str) -> None:
 
 def test_the_names_of_the_audit_package_caps_are_pinned() -> None:
     assert "MAX_AUDIT_PACKAGE_FILES" in PINNED[CAPS_KEY]
+
+
+def test_the_table_of_resource_categories_and_each_earlier_one_are_pinned(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A release that replaces the table and does not keep the replaced one loses its digest here, which the release
+    check refuses."""
+    assert RESOURCE_CATEGORIES_DIGEST in PINNED[CATEGORY_TABLES_KEY]
+    replacing = "sha256:" + "1" * 64
+    monkeypatch.setattr(shipped_vocabularies, "RESOURCE_CATEGORIES_DIGEST", replacing)
+    monkeypatch.setattr(shipped_vocabularies, "EARLIER_CATEGORY_TABLES", {})
+    assert collect()[CATEGORY_TABLES_KEY] == [replacing]
+    monkeypatch.setattr(shipped_vocabularies, "EARLIER_CATEGORY_TABLES", {RESOURCE_CATEGORIES_DIGEST: None})
+    assert collect()[CATEGORY_TABLES_KEY] == sorted([replacing, RESOURCE_CATEGORIES_DIGEST])
 
 
 def test_the_values_a_server_stores_are_pinned() -> None:

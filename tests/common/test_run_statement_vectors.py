@@ -172,17 +172,8 @@ def test_the_cases_name_known_trust_sets_and_codes() -> None:
 
 
 def test_every_trust_set_the_vectors_define_for_run_statements_is_named_by_a_case() -> None:
-    assert {case["trust_set"] for _, case in CASES} == set(TRUST_SETS)
-
-
-def test_the_statement_signed_with_the_development_audit_package_key_is_refused_as_of_another_purpose() -> None:
-    (case,) = [case for _, case in CASES if case["name"] == "statement_signed_with_an_audit_package_key"]
-    trust = TRUST_SETS[case["trust_set"]]
-    assert trust[case["envelope"]["signatures"][0]["keyid"]].purpose == "audit_package"
-    with pytest.raises(RunStatementError) as refused:
-        verify_run_statement(_envelope(case), trust, verify_es256)
-    assert refused.value.reason == case["refused"] == "key_of_another_purpose"
-    assert str(refused.value) == "the run statement's key is trusted for another purpose than run statements"
+    admission = json.loads((VECTORS / "admission" / "image" / "cases.json").read_text(encoding="utf-8"))
+    assert {case["trust_set"] for case in [*admission, *(case for _, case in CASES)]} == set(TRUST_SETS)
 
 
 def test_the_reissued_statements_verify_only_with_the_key_they_replace_revoked() -> None:

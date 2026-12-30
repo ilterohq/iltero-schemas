@@ -90,7 +90,7 @@ def test_too_many_runs_month_not_checked() -> None:
 def test_a_refused_run_list_file_is_a_problem_and_its_month_is_not_checked() -> None:
     population = population_of(BY_NAME["package_with_a_refused_run_list_file"])
     assert [problem.reason for problem in population.problems] == ["run_list_file_refused"]
-    assert "key_of_another_purpose" not in population.problems[0].problem
+    assert "payload_not_a_run_list" not in population.problems[0].problem
     assert population.months_not_checked == [MonthNotChecked(OCTOBER, "no_run_list_held")]
 
 
@@ -191,13 +191,17 @@ def test_a_package_period_ending_at_a_month_start_however_it_is_spelled_does_not
 def test_the_run_lists_compared_with_their_re_issues_are_given_to_the_chain_check() -> None:
     package, runs = verified_package(BY_NAME["package_of_one_month_with_its_run_list"])
     original = changed("2026-10")
-    replaces = {"digest": verified(original).digest, "key_id": "dev-run-lists", "reason": "signing_key_revoked"}
+    replaces = {
+        "digest": verified(original).digest,
+        "key_id": "dev-server-signing-key",
+        "reason": "signing_key_revoked",
+    }
     reissue = changed("2026-10", predicate(replaces=replaces, issued_at="2027-01-12T00:00:00Z"), head(3500))
     population = package_population(
         package,
         runs,
         {},
-        {"run-lists/2026-10.json": verified(reissue, "dev-run-lists-successor")},
+        {"run-lists/2026-10.json": verified(reissue, "dev-server-signing-key-successor")},
         compared_lists=[compared(original)],
     )
     assert "reissued_run_list_differs" in [problem.reason for problem in population.problems]

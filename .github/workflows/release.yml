@@ -42,11 +42,17 @@ jobs:
       # --no-isolation: the project's own editable install uses the hash-pinned hatchling and editables too.
       - run: pdm install -G dev --no-isolation
       # The tag is on main, is the declared and dated version, is higher than
-      # every earlier release, and the trusted keys only moved forward.
+      # every earlier release, and keeps every value the earlier release shipped.
       - name: Release rules
         env:
           TAG: ${{ github.ref_name }}
         run: pdm run python scripts/check_release.py "$TAG" origin/main
+      # The waiting period before a release is pinned counts from the publication
+      # time the pin gives, so that time must be the one GitHub gives.
+      - name: Publication time of the pinned Open Policy Agent release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pdm run python scripts/check_pinned_releases.py --opa-published-at
       - name: Fetch the pinned evaluator
         run: |
           opa_path=$(pdm run python scripts/fetch_opa.py "$RUNNER_TEMP/opa" | tr -d '\r')

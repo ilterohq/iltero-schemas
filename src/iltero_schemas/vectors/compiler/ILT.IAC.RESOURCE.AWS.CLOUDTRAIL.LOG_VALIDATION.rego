@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:77821873e2cf5c3cb378d07f04f6d16004d5f480448aac5e865590a04394c46b"
+assertion_source_digest := "sha256:7c0c586240e2e44beeb7338dde5badf4b55f208e83cc90ade98f405dcd2c1cde"
 
 _has_when := false
 
 _guard := _true
 
-_check := {"status": "unknown", "unknown": {"path": "assert", "reason": "observed_by_scanners"}, "predicates": []}
+_check := predicate("equal", lookup("resource.after.enable_log_file_validation"), literal(true))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

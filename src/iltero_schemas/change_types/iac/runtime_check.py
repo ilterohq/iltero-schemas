@@ -31,11 +31,13 @@ from typing import TYPE_CHECKING, Annotated, Final, Literal
 
 from pydantic import Field
 
+from iltero_schemas.categories.common.shipped import ResourceCategoriesDigest
 from iltero_schemas.change_types.common.activity import (
     Activity,
     event_decided_at_its_own_stage,
     no_project_exception_results,
     no_requirement_places,
+    scanner_pins_of_the_stages_scanners,
 )
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
@@ -128,6 +130,10 @@ class IacRuntimeCheck(StrictModel):
     applied_identities: AppliedIdentitiesList
     """The entry of each applied identities document the run was served, as the run statement signs it; empty in a local
     run."""
+    resource_categories_digest: ResourceCategoriesDigest
+    """The digest of the resource categories of the contract release the reading was resolved with. They decide whether
+    a resource that no applied identities document binds could be one whose identifier was not read, and which
+    identifiers of the reading a check that selects by the tool's own resource type is about."""
     resolutions: RuntimeCheckResolutions
     """The count of the reading's resources that resolve to the record's unit, with the files that hold them, sorted
     by identity."""
@@ -366,6 +372,7 @@ IAC_RUNTIME_CHECK = Activity(
     scanner_tools=frozenset({"prowler"}),
     scanner_runs=MappingProxyType({}),
     recorded_scanner_runs=_recorded_scanner_runs,
+    scanner_pins_by_stage=scanner_pins_of_the_stages_scanners,
     stages_that_keep_scanner_reports=frozenset({Stage.RUNTIME}),
     kept_scanner_report_problems=_kept_report_problems,
     scanner_reports_results=_scanner_reports_results,

@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
 
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
+from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.models.common.assertion import Target, ToolSelector
 from iltero_schemas.models.common.coverage_gaps import (
     NOT_IN_THE_READING,

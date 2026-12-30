@@ -11,9 +11,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.run_digest_key import KEYED_DIGEST_PREFIX
-from iltero_schemas.canonical.iac.plan import redacted_plan_digest_of_kept
 from iltero_schemas.models.common.checked_content import CheckedPlan
-from iltero_schemas.models.iac.scanner_report_evidence import digest_or_none
+from iltero_schemas.models.iac.scanner_report_evidence import digest_or_none, redacted_plan_digest_or_none
 from iltero_schemas.models.iac.tool_names import PLAN_COLLECTORS, IacTool
 
 if TYPE_CHECKING:
@@ -50,12 +49,12 @@ def check_plan_digest_form(car: CAR, change: IacChange) -> None:
         raise ValueError("a record of a run the tool opened names every plan by the digest of its redacted plan")
 
 
-def _kept_plan_digests(car: CAR, tool: IacTool, files: KeptFiles) -> set[str]:
+def _kept_plan_digests(car: CAR, tool: IacTool, files: KeptFiles) -> set[str | None]:
     """The plan digest of each redacted plan the record keeps that ``files.plans`` holds: an entry of the register the
     plan's collector wrote, naming the redaction policy, whose given copy has the entry's digest. A copy that is not
     the entry's file, or that cannot be read, gives none; one that is can be canonicalized, so its digest is made."""
     return {
-        redacted_plan_digest_of_kept(tool, plan)
+        redacted_plan_digest_or_none(tool, plan)
         for ref in car.evidence_refs
         if ref.collector.tool == PLAN_COLLECTORS[tool]
         and ref.redaction_policy is not None

@@ -27,6 +27,7 @@ from run_statement_vector_refusal_cases import IMAGE_BUILD, iac_refusal_cases, i
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.image.vulnerability_scans import REGISTRY_REFUSAL
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import days_after
@@ -341,7 +342,12 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
         "/settings/vulnerability_database_age_limit": DEFAULT_LIMIT,
         "/settings/scanner_pin_digest": OTHER_DIGEST,
     }
-    databases = {**served, "/settings/vulnerability_databases": [GRYPE_DATABASE, TRIVY_DATABASE]}
+
+    def naming(*databases: dict[str, Any]) -> dict[str, Any]:
+        """The settings of a run that names ``databases``."""
+        return {**served, "/settings/vulnerability_databases": list(databases)}
+
+    databases = naming(GRYPE_DATABASE, TRIVY_DATABASE)
     invalid: list[Case] = [
         not_a_statement(
             "statement_of_a_build_allowing_pipeline_definitions",
@@ -362,61 +368,50 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
         ),
         not_a_statement(
             "statement_naming_vulnerability_databases_without_a_scanner_pin",
-            sets(
-                {**served, "/settings/vulnerability_databases": [GRYPE_DATABASE], "/settings/scanner_pin_digest": None}
-            ),
+            sets({**naming(GRYPE_DATABASE), "/settings/scanner_pin_digest": None}),
             f"{building} that name vulnerability databases name the scanner pin too",
         ),
         not_a_statement(
             "statement_naming_a_java_database_of_grype",
-            sets({**served, "/settings/vulnerability_databases": [{**GRYPE_DATABASE, "database": "java_database"}]}),
+            sets(naming({**GRYPE_DATABASE, "database": "java_database"})),
             "a served database is one its scanner matches against: Grype has no Java database",
         ),
         not_a_statement(
             "statement_naming_a_manifest_digest_for_a_grype_database",
-            sets(
-                {**served, "/settings/vulnerability_databases": [{**GRYPE_DATABASE, "manifest_digest": OTHER_DIGEST}]}
-            ),
+            sets(naming({**GRYPE_DATABASE, "manifest_digest": OTHER_DIGEST})),
             "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a "
             "database by its manifest, Grype an archive by its address",
         ),
         not_a_statement(
             "statement_naming_no_manifest_digest_for_a_trivy_database",
-            sets({**served, "/settings/vulnerability_databases": [{**TRIVY_DATABASE, "manifest_digest": None}]}),
+            sets(naming({**TRIVY_DATABASE, "manifest_digest": None})),
             "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a "
             "database by its manifest, Grype an archive by its address",
         ),
         not_a_statement(
             "statement_naming_vulnerability_databases_out_of_order",
-            sets({**served, "/settings/vulnerability_databases": [TRIVY_DATABASE, GRYPE_DATABASE]}),
+            sets(naming(TRIVY_DATABASE, GRYPE_DATABASE)),
             "a run's settings name each scanner's database of each role once, sorted by scanner and role",
         ),
         not_a_statement(
             "statement_naming_a_database_registry_with_a_query_string",
-            sets(
-                {
-                    **served,
-                    "/settings/vulnerability_databases": [{**GRYPE_DATABASE, "registry": f"{GRYPE_LISTING}?token=1"}],
-                }
-            ),
-            "a database's registry address names no user information, query string or fragment: it holds no @, ? or #",
+            sets(naming({**GRYPE_DATABASE, "registry": f"{GRYPE_LISTING}?token=1"})),
+            REGISTRY_REFUSAL,
+        ),
+        not_a_statement(
+            "statement_naming_two_registries_in_one_database_address",
+            sets(naming({**TRIVY_DATABASE, "registry": f"{TRIVY_DATABASE['registry']},mirror.example/trivy-db"})),
+            REGISTRY_REFUSAL,
         ),
         not_a_statement(
             "statement_naming_a_database_published_outside_the_publisher_locations",
-            sets(
-                {
-                    **served,
-                    "/settings/vulnerability_databases": [
-                        {**GRYPE_DATABASE, "published_at": "https://mirror.example/db"}
-                    ],
-                }
-            ),
+            sets(naming({**GRYPE_DATABASE, "published_at": "https://mirror.example/db"})),
             "a served database names where the server saw its publisher publish it: one of the publisher locations "
             "this contract lists for its scanner and role, as written",
         ),
         not_a_statement(
             "statement_naming_a_mirror_declared_by_iltero",
-            sets({**served, "/settings/vulnerability_databases": [{**TRIVY_DATABASE, "declared_by": "iltero"}]}),
+            sets(naming({**TRIVY_DATABASE, "declared_by": "iltero"})),
             "a served database downloaded from anywhere but its publisher's download location is from a mirror the "
             "organization declared: declared_by is organization",
         ),
@@ -456,7 +451,7 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
         ),
         not_a_statement(
             "statement_naming_vulnerability_databases_for_an_image_deploy",
-            sets({**served, "/settings/vulnerability_databases": [GRYPE_DATABASE]}),
+            sets(naming(GRYPE_DATABASE)),
             "the settings of a run statement of an image_deploy run name no vulnerability database: the run downloads "
             "none",
             deploy,

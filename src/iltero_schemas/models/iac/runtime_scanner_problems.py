@@ -14,7 +14,7 @@ from it and the scanner check mappings it applied. ``runtime_scanner_problems`` 
   record names.
 
 A run the tool opened resolves no resource to a unit, so it decides no assertion about a resource. Each resource the
-reading names of a kind a required assertion selects is then listed not evaluated for want of a subject
+reading names in a category a required assertion selects is then listed not evaluated for want of a subject
 (``subject_unresolved``), about its cloud identity alone, and the stage is incomplete, rather than the assertion
 applying to nothing.
 

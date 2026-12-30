@@ -6,38 +6,44 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import asdict, fields
+from dataclasses import asdict
 from functools import partial
 from typing import Any
 
 from pydantic import TypeAdapter
-from wheel_check_support import NotReproducedError, cases, read_vector, refused_with, require, verify_es256
-from wheel_checks_kept import bundle_case_inputs
+from wheel_check_support import NotReproducedError, cases, read_vector, refused_with, require
 
 from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
 from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE
 from iltero_schemas.change_types import ACTIVITIES, evaluates_assertion, evaluates_assertion_at
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assertion_origin import assertion_origin
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.checks_only_a_server_decides import value_only_a_server_supplies
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches, decided_again_order
+from iltero_schemas.models.common.evaluation_batches import (
+    all_evaluation_batches,
+    decided_again_order,
+    evaluation_batches,
+)
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.evidence_status import value_only_a_server_supplies_detail
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.input_event_ties import input_event_problem
-from iltero_schemas.models.common.kept_bundles import stages_with_bundles_signed_by_iltero
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
-from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
+from iltero_schemas.models.common.policy_result_differences import group_result_differences, policy_result_differences
 from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
 from iltero_schemas.models.common.server_held_parts import Approval
 from iltero_schemas.models.common.stage_sent_limits import StageSentLimits, split_by_limits
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.common.verdicts import Evaluated
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails, apply_job_timing
 from iltero_schemas.models.iac.identity_resolution import (
@@ -48,7 +54,13 @@ from iltero_schemas.models.iac.identity_resolution import (
 from iltero_schemas.models.iac.resource_identities import KIND, ResourceIdentities
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
+from iltero_schemas.models.iac.scanner_results_not_required import scanner_result_not_required
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdicts, scanner_verdicts
+from iltero_schemas.models.iac.tools.terraform_argument_references import (
+    ConfiguredReferences,
+    arguments_that_refer_to_a_resource,
+)
+from iltero_schemas.models.iac.tools.terraform_arguments import arguments_left_out, configured_arguments
 from iltero_schemas.models.image.attestation import attestation_statement_of
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.cited_scans import PlatformImageScans
@@ -58,8 +70,6 @@ from iltero_schemas.models.image.external_scan_facts import external_image_scan_
 from iltero_schemas.models.image.scan_completeness import read_every_platform_image_decided
 from iltero_schemas.models.providers.aws import AwsReadIdentity
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, answers_from_output
-from iltero_schemas.trust import SigningKey
-from iltero_schemas.trust.operator import ListedIn, TrustedKey
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
@@ -140,15 +150,25 @@ def check_policy_results() -> None:
         require(shown == case["fields"], path)
     for path, case in _policy_cases("policy_result_differences"):
         car = _record_of(case)
-        require(decided_again_order(car) == case["decided_again"], path)
-        require(all_evaluation_batches(car) == case["groups"], path)
-        outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
-        if "refused" in case:
-            refused_with(path, case["refused"], partial(policy_result_differences, car), outcomes, exact=False)
+        stage = Stage(case["stage"]) if "stage" in case else None
+        if "group" in case:
+            require(case["groups"] == [case["group"]], path)
+        elif stage is None:
+            require(decided_again_order(car) == case["decided_again"], path)
+            require(all_evaluation_batches(car, case["input_sizes"]) == case["groups"], path)
+        else:
+            require(evaluation_batches(car, stage, case["input_sizes"]) == case["groups"], path)
+            require([index for group in case["groups"] for index in group] == case["decided_again"], path)
+        outcomes = [_read(each) for each in case["outcomes"]]
+        compare = (
+            partial(group_result_differences, car, case["group"])
+            if "group" in case
+            else partial(policy_result_differences, car, stage=stage)
+        )
+        if "message" in case:
+            refused_with(path, case["message"], compare, outcomes)
             continue
-        found_differences = [
-            {"event_index": each.event_index, "field": each.field} for each in policy_result_differences(car, outcomes)
-        ]
+        found_differences = [{"event_index": each.event_index, "field": each.field} for each in compare(outcomes)]
         require(found_differences == case["differences"], path)
     for path, case in _policy_cases("input_event_ties"):
         context, _ = _input_and_event(case["input_of"])
@@ -239,7 +259,9 @@ def check_identity_resolution() -> None:
         identity = AwsReadIdentity.model_validate(
             {"provider": "aws", "scheme": "aws_arn", "value": _arn_of(case["identity_parts"])}
         )
-        found = resolve_cloud_identity(identity, _applied_documents(case["applied"]), case["read_at"])
+        found = resolve_cloud_identity(
+            identity, _applied_documents(case["applied"]), case["read_at"], SHIPPED_CATEGORY_TABLE
+        )
         require(found.model_dump(mode="json") == case["expected"], path)
 
 
@@ -336,6 +358,23 @@ def check_subject_keys() -> None:
         require(subject_key(case["kind"], identities) == case["key"], path)
 
 
+def check_arguments_left_out() -> None:
+    """The arguments each real plan's code leaves out."""
+    for path, case in cases("arguments_left_out", change_types=("iac",)):
+        configured = configured_arguments(case["plan"])
+        found = {entry["address"]: arguments_left_out(entry, configured) for entry in case["plan"]["resource_changes"]}
+        require(found == case["arguments_left_out"], path)
+
+
+def check_arguments_that_refer_to_a_resource() -> None:
+    """The arguments of each real plan that refer to one other resource."""
+    for path, case in cases("arguments_that_refer_to_a_resource", change_types=("iac",)):
+        references = ConfiguredReferences(case["plan"])
+        entries = case["plan"]["resource_changes"]
+        found = {entry["address"]: arguments_that_refer_to_a_resource(entry, references) for entry in entries}
+        require(found == case["arguments_that_refer_to_a_resource"], path)
+
+
 def check_apply_job_timing() -> None:
     approvals = TypeAdapter(list[Approval])
     vectors = read_vector("apply_job_timing", "cases.json")
@@ -366,31 +405,14 @@ def _event_document(case: dict[str, Any]) -> dict[str, Any]:
     return document
 
 
-def _trusted(keys: dict[str, SigningKey], listed_in: ListedIn, *, revoked_by_operator: bool) -> dict[str, TrustedKey]:
-    return {
-        key_id: TrustedKey(
-            **{field.name: getattr(key, field.name) for field in fields(SigningKey)},
-            listed_in=listed_in,
-            revoked_by_operator=revoked_by_operator,
-        )
-        for key_id, key in keys.items()
-    }
-
-
 def check_assertion_origins() -> None:
     for path, case in cases("assertion_origins", key="cases"):
         if "origin" in case:
             event = AssuranceEvent.model_validate(_event_document(case))
-            origin = assertion_origin(event, frozenset(case["stages_with_bundles_signed_by_iltero"]))
+            origin = assertion_origin(event)
             require(origin == case["origin"], path)
         else:
             refused_with(path, case["refused"], AssuranceEvent.model_validate, _event_document(case), exact=False)
-    for path, case in cases("assertion_origins", "bundle_signers.json", key="cases"):
-        record, bundles, keys = bundle_case_inputs(case)
-        car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
-        trusted = _trusted(dict(keys), case["listed_in"], revoked_by_operator=case["revoked_by_operator"])
-        signed = sorted(stages_with_bundles_signed_by_iltero(car, bundles, trusted, verify_es256))
-        require(signed == case["stages_with_bundles_signed_by_iltero"], path)
 
 
 def check_scanner_verdicts() -> None:
@@ -415,6 +437,41 @@ def check_scanner_verdicts() -> None:
             ScannerChecks.model_validate(case["scanner_checks"]), ScannerObservations.model_validate(raw), [identity]
         )[identity_key(identity)]
         require((found.status, found.status_reason) == (case["status"], case["status_reason"]), path)
+
+
+def check_scanner_results_not_required() -> None:
+    """Whether the run needed a scanner to decide each check no scanner decided."""
+    for case in read_vector("scanner_results_not_required", "cases.json")["cases"]:
+        found = scanner_result_not_required(
+            [Evaluated(**each) for each in case["evaluations"]],
+            only_scanners_decide=case["only_scanners_decide"],
+            scanner_requirements=tuple(frozenset(each["any_of"]) for each in case["scanner_requirements"]),
+            mapped_scanners=case["mapped_scanners"],
+            scanners_that_reported=case["scanners_that_reported"],
+            scanners_with_a_usable_report=case["scanners_with_a_usable_report"],
+        )
+        where = f"scanner_results_not_required/cases.json ({case['name']})"
+        require(found == case["scanner_result_not_required"], where)
+
+
+def check_values_only_a_server_supplies() -> None:
+    """Whether each check stayed unknown because it needs a value only a server supplies."""
+    held = read_vector("values_only_a_server_supplies", "cases.json")
+    for each in held["details"]:
+        where = "values_only_a_server_supplies/cases.json (details)"
+        require(value_only_a_server_supplies_detail(each["count"]) == each["detail"], where)
+    for case in held["checks"]:
+        found = value_only_a_server_supplies(
+            [Evaluated(**each) for each in case["evaluations"]],
+            opened_by=case["opened_by"],
+            stage=Stage(case["stage"]),
+            assertion_id=case["assertion_id"],
+            policy_observations=case["policy_observations"],
+            assertion_source=case["assertion_source"],
+            scanner_requirements=tuple(frozenset(each["any_of"]) for each in case["scanner_requirements"]),
+        )
+        where = f"values_only_a_server_supplies/cases.json ({case['name']})"
+        require(found == case["value_only_a_server_supplies"], where)
 
 
 def check_assertion_applicability() -> None:

@@ -182,8 +182,13 @@ class EvaluationLimits(StrictModel):
     """The most bytes one answer of the evaluator may take; a process given several inputs may print that much for
     each, plus a fixed allowance."""
     evaluations_per_process: Annotated[int, Field(ge=1)]
-    """The most inputs one evaluator process is given: the inputs of one assertion are split into groups of this
-    size, one process for each group. At least 1."""
+    """The most inputs one evaluator process is given: the inputs of one assertion are split into groups of at most this
+    many, one process for each group. When one input can have made a whole group fail, each of its inputs is run again
+    in a process of its own. At least 1."""
+    input_bytes_per_process: Annotated[int, Field(ge=1)]
+    """The most bytes the inputs of one evaluator process may take together, counting each input as its canonical JSON.
+    Inputs are added to a group in order; an input that would take the group past this size, or past
+    ``evaluations_per_process`` inputs, starts the next group. At least 1."""
     capabilities_digest: Digest
     """The digest of the capabilities file: the list of built-in functions the evaluator lets policies use."""
     platform: Identifier

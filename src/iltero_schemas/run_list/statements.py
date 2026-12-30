@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TypeVar
 
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import nanoseconds_between
@@ -42,14 +41,11 @@ from iltero_schemas.run_list.reasons import (
     STATEMENT_NAMES_ANOTHER_RUN_LIST,
     RunListProblem,
 )
-from iltero_schemas.run_list.verify import Key, VerifiedRunList
+from iltero_schemas.run_list.verify import VerifiedRunList
 from iltero_schemas.statement.payload import statement_content_digest
 from iltero_schemas.statement.verify import VerifiedRunStatement
-from iltero_schemas.trust import SigningKey
 
-__all__ = ["StatementFindings", "StatementKey", "listed_record_problems", "listed_statement_problems"]
-
-StatementKey = TypeVar("StatementKey", bound=SigningKey)
+__all__ = ["StatementFindings", "listed_record_problems", "listed_statement_problems"]
 
 
 @dataclass
@@ -86,7 +82,7 @@ def _differing_fields(entry: ListedRun, end: ListedRunEnd, run: StatementRun) ->
 
 
 def _statement_problems(
-    verified: VerifiedRunStatement[StatementKey],
+    verified: VerifiedRunStatement,
     entry: ListedRun,
     end: ListedRunEnd,
     month: str,
@@ -145,8 +141,8 @@ def _older_than_the_cut(
 
 
 def listed_statement_problems(
-    lists: Sequence[VerifiedRunList[Key]],
-    statements: Sequence[VerifiedRunStatement[StatementKey]],
+    lists: Sequence[VerifiedRunList],
+    statements: Sequence[VerifiedRunStatement],
     *,
     organization_id: str,
     server: str,
@@ -229,7 +225,7 @@ def listed_statement_problems(
 
 
 def listed_record_problems(
-    lists: Sequence[VerifiedRunList[Key]], records: Sequence[CAR], *, organization_id: str, server: str
+    lists: Sequence[VerifiedRunList], records: Sequence[CAR], *, organization_id: str, server: str
 ) -> list[RunListProblem]:
     """Every way a record of ``records`` does not agree with the run lists ``lists`` of the organization
     ``organization_id`` and the server ``server``, a run list of another one being a problem that is never used: for a

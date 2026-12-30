@@ -40,6 +40,7 @@ from iltero_schemas.change_types.image.vulnerability_scan_checks import (
     check_vulnerability_scans,
     named_scan_documents,
     recorded_image_scanner_runs,
+    scanner_pin_of_the_scans,
 )
 from iltero_schemas.change_types.image.vulnerability_scan_problems import image_scan_problems
 from iltero_schemas.models.common.assertion import Stage
@@ -206,6 +207,7 @@ EXTERNAL_IMAGE_SCAN = Activity(
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
     recorded_scanner_runs=_recorded_scanner_runs,
+    scanner_pins_by_stage=lambda car: scanner_pin_of_the_scans(_body(car)),
     stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,

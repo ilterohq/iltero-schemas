@@ -1,0 +1,5762 @@
+[
+  {
+    "name": "new_groups_whose_code_gives_no_ingress_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.counted[0]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.counted[1]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.each[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "each",
+          "index": "a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.each[\"b\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "each",
+          "index": "b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.none",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted[0]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted[1]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.each[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "each",
+          "index": "a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.each[\"b\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "each",
+          "index": "b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.counted",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "counted",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.each",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "each",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.counted",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "counted",
+              "expressions": {
+                "name": {
+                  "constant_value": "counted"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.each",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "each",
+              "expressions": {
+                "name": {
+                  "constant_value": "each"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none",
+              "expressions": {
+                "name": {
+                  "constant_value": "none"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.counted[0]": [
+        "ingress"
+      ],
+      "aws_default_security_group.counted[1]": [
+        "ingress"
+      ],
+      "aws_default_security_group.each[\"a\"]": [
+        "ingress"
+      ],
+      "aws_default_security_group.each[\"b\"]": [
+        "ingress"
+      ],
+      "aws_default_security_group.none": [
+        "ingress"
+      ],
+      "aws_security_group.counted[0]": [
+        "ingress"
+      ],
+      "aws_security_group.counted[1]": [
+        "ingress"
+      ],
+      "aws_security_group.each[\"a\"]": [
+        "ingress"
+      ],
+      "aws_security_group.each[\"b\"]": [
+        "ingress"
+      ],
+      "aws_security_group.none": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "new_groups_whose_code_gives_no_ingress_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.counted[0]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.counted[1]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.each[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "each",
+          "index": "a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.each[\"b\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "each",
+          "index": "b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.none",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted[0]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted[1]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.each[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "each",
+          "index": "a",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.each[\"b\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "each",
+          "index": "b",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.counted",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "counted",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.each",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "each",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.counted",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "counted",
+              "expressions": {
+                "name": {
+                  "constant_value": "counted"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.each",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "each",
+              "expressions": {
+                "name": {
+                  "constant_value": "each"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none",
+              "expressions": {
+                "name": {
+                  "constant_value": "none"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.counted[0]": [
+        "ingress"
+      ],
+      "aws_default_security_group.counted[1]": [
+        "ingress"
+      ],
+      "aws_default_security_group.each[\"a\"]": [
+        "ingress"
+      ],
+      "aws_default_security_group.each[\"b\"]": [
+        "ingress"
+      ],
+      "aws_default_security_group.none": [
+        "ingress"
+      ],
+      "aws_security_group.counted[0]": [
+        "ingress"
+      ],
+      "aws_security_group.counted[1]": [
+        "ingress"
+      ],
+      "aws_security_group.each[\"a\"]": [
+        "ingress"
+      ],
+      "aws_security_group.each[\"b\"]": [
+        "ingress"
+      ],
+      "aws_security_group.none": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "new_groups_in_a_module_whose_code_gives_no_ingress_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.dynamic_from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.none",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.dynamic_from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.none",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "module_calls": {
+            "many": {
+              "module": {
+                "resources": [
+                  {
+                    "address": "aws_default_security_group.dynamic_from_caller",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "dynamic_from_caller",
+                    "expressions": {
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_default_security_group.from_caller",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "from_caller",
+                    "expressions": {
+                      "ingress": {
+                        "references": [
+                          "var.rules"
+                        ]
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_default_security_group.none",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "none",
+                    "expressions": {
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.dynamic_from_caller",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "dynamic_from_caller",
+                    "expressions": {
+                      "name": {
+                        "constant_value": "dynamic-from-caller"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.from_caller",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "from_caller",
+                    "expressions": {
+                      "ingress": {
+                        "references": [
+                          "var.rules"
+                        ]
+                      },
+                      "name": {
+                        "constant_value": "from-caller"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.none",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "none",
+                    "expressions": {
+                      "name": {
+                        "constant_value": "none"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "arguments_left_out": {
+      "module.many[\"a\"].aws_default_security_group.dynamic_from_caller": [],
+      "module.many[\"a\"].aws_default_security_group.from_caller": [],
+      "module.many[\"a\"].aws_default_security_group.none": [
+        "ingress"
+      ],
+      "module.many[\"a\"].aws_security_group.dynamic_from_caller": [],
+      "module.many[\"a\"].aws_security_group.from_caller": [],
+      "module.many[\"a\"].aws_security_group.none": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "new_groups_in_a_module_whose_code_gives_no_ingress_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.dynamic_from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_default_security_group.none",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.dynamic_from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.from_caller",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "from_caller",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "module.many[\"a\"].aws_security_group.none",
+          "module_address": "module.many[\"a\"]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "module_calls": {
+            "many": {
+              "module": {
+                "resources": [
+                  {
+                    "address": "aws_default_security_group.dynamic_from_caller",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "dynamic_from_caller",
+                    "expressions": {
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_default_security_group.from_caller",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "from_caller",
+                    "expressions": {
+                      "ingress": {
+                        "references": [
+                          "var.rules"
+                        ]
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_default_security_group.none",
+                    "mode": "managed",
+                    "type": "aws_default_security_group",
+                    "name": "none",
+                    "expressions": {
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.dynamic_from_caller",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "dynamic_from_caller",
+                    "expressions": {
+                      "name": {
+                        "constant_value": "dynamic-from-caller"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.from_caller",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "from_caller",
+                    "expressions": {
+                      "ingress": {
+                        "references": [
+                          "var.rules"
+                        ]
+                      },
+                      "name": {
+                        "constant_value": "from-caller"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  },
+                  {
+                    "address": "aws_security_group.none",
+                    "mode": "managed",
+                    "type": "aws_security_group",
+                    "name": "none",
+                    "expressions": {
+                      "name": {
+                        "constant_value": "none"
+                      },
+                      "vpc_id": {
+                        "constant_value": "vpc-00000000000000001"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "arguments_left_out": {
+      "module.many[\"a\"].aws_default_security_group.dynamic_from_caller": [],
+      "module.many[\"a\"].aws_default_security_group.from_caller": [],
+      "module.many[\"a\"].aws_default_security_group.none": [
+        "ingress"
+      ],
+      "module.many[\"a\"].aws_security_group.dynamic_from_caller": [],
+      "module.many[\"a\"].aws_security_group.from_caller": [],
+      "module.many[\"a\"].aws_security_group.none": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "new_groups_whose_ingress_is_a_dynamic_block_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.counted_dynamic_unknown[0]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.counted_dynamic_unknown[1]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_empty",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_empty",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_known",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_known",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown_list",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted_dynamic_unknown[0]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted_dynamic_unknown[1]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_empty",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_empty",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_known",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_known",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown_list",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.counted_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "counted_dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_empty",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_empty",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_known",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_known",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown_list",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown_list",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.counted_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "counted_dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "counted-dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_empty",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_empty",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-empty"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_known",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_known",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-known"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown_list",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown_list",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown-list"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.counted_dynamic_unknown[0]": [],
+      "aws_default_security_group.counted_dynamic_unknown[1]": [],
+      "aws_default_security_group.dynamic_empty": [
+        "ingress"
+      ],
+      "aws_default_security_group.dynamic_known": [],
+      "aws_default_security_group.dynamic_unknown": [],
+      "aws_default_security_group.dynamic_unknown_list": [],
+      "aws_security_group.counted_dynamic_unknown[0]": [],
+      "aws_security_group.counted_dynamic_unknown[1]": [],
+      "aws_security_group.dynamic_empty": [
+        "ingress"
+      ],
+      "aws_security_group.dynamic_known": [],
+      "aws_security_group.dynamic_unknown": [],
+      "aws_security_group.dynamic_unknown_list": []
+    }
+  },
+  {
+    "name": "new_groups_whose_ingress_is_a_dynamic_block_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.counted_dynamic_unknown[0]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.counted_dynamic_unknown[1]",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_empty",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_empty",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_known",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_known",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown_list",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted_dynamic_unknown[0]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 0,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.counted_dynamic_unknown[1]",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "counted_dynamic_unknown",
+          "index": 1,
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_empty",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_empty",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_known",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_known",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown_list",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.counted_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "counted_dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_empty",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_empty",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_known",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_known",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown_list",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown_list",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.counted_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "counted_dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "counted-dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_empty",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_empty",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-empty"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_known",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_known",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-known"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown_list",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown_list",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown-list"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.counted_dynamic_unknown[0]": [],
+      "aws_default_security_group.counted_dynamic_unknown[1]": [],
+      "aws_default_security_group.dynamic_empty": [
+        "ingress"
+      ],
+      "aws_default_security_group.dynamic_known": [],
+      "aws_default_security_group.dynamic_unknown": [],
+      "aws_default_security_group.dynamic_unknown_list": [],
+      "aws_security_group.counted_dynamic_unknown[0]": [],
+      "aws_security_group.counted_dynamic_unknown[1]": [],
+      "aws_security_group.dynamic_empty": [
+        "ingress"
+      ],
+      "aws_security_group.dynamic_known": [],
+      "aws_security_group.dynamic_unknown": [],
+      "aws_security_group.dynamic_unknown_list": []
+    }
+  },
+  {
+    "name": "new_groups_whose_every_ingress_value_is_not_known_yet_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.dynamic_conditional_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_conditional_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_every_value_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_every_value_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {}
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "description": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": true,
+                  "prefix_list_ids": true,
+                  "protocol": true,
+                  "security_groups": true,
+                  "self": true,
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown_map",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown_map",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_conditional_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_conditional_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_every_value_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_every_value_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {}
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "description": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": true,
+                  "prefix_list_ids": true,
+                  "protocol": true,
+                  "security_groups": true,
+                  "self": true,
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown_map",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown_map",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.dynamic_conditional_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_conditional_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_every_value_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_every_value_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown_map",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown_map",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_conditional_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_conditional_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-conditional-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_every_value_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_every_value_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-every-value-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown_map",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown_map",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown-map"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.dynamic_conditional_unknown": [],
+      "aws_default_security_group.dynamic_every_value_unknown": [],
+      "aws_default_security_group.dynamic_unknown_map": [],
+      "aws_security_group.dynamic_conditional_unknown": [],
+      "aws_security_group.dynamic_every_value_unknown": [],
+      "aws_security_group.dynamic_unknown_map": []
+    }
+  },
+  {
+    "name": "new_groups_whose_every_ingress_value_is_not_known_yet_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.dynamic_conditional_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_conditional_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_every_value_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_every_value_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {}
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "description": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": true,
+                  "prefix_list_ids": true,
+                  "protocol": true,
+                  "security_groups": true,
+                  "self": true,
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.dynamic_unknown_map",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown_map",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_conditional_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_conditional_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_every_value_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_every_value_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {}
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "description": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": true,
+                  "prefix_list_ids": true,
+                  "protocol": true,
+                  "security_groups": true,
+                  "self": true,
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown_map",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown_map",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.dynamic_conditional_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_conditional_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_every_value_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_every_value_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.dynamic_unknown_map",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown_map",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_conditional_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_conditional_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-conditional-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_every_value_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_every_value_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-every-value-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown_map",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown_map",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown-map"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.dynamic_conditional_unknown": [],
+      "aws_default_security_group.dynamic_every_value_unknown": [],
+      "aws_default_security_group.dynamic_unknown_map": [],
+      "aws_security_group.dynamic_conditional_unknown": [],
+      "aws_security_group.dynamic_every_value_unknown": [],
+      "aws_security_group.dynamic_unknown_map": []
+    }
+  },
+  {
+    "name": "new_groups_given_an_ingress_that_is_null_or_not_known_yet_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.conditional_null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "conditional_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.data_read_at_apply",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "data_read_at_apply",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.unknown_attribute",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "unknown_attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.var_null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "var_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.conditional_null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "conditional_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.data_read_at_apply",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "data_read_at_apply",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.unknown_attribute",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "unknown_attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.var_null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "var_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.conditional_null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "conditional_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.open",
+                    "local.rules"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.data_read_at_apply",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "data_read_at_apply",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "data.terraform_remote_state.later.outputs.rules",
+                    "data.terraform_remote_state.later.outputs",
+                    "data.terraform_remote_state.later"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.unknown_attribute",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "unknown_attribute",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "terraform_data.later.output",
+                    "terraform_data.later"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.var_null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "var_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.no_rules"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.conditional_null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "conditional_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.open",
+                    "local.rules"
+                  ]
+                },
+                "name": {
+                  "constant_value": "conditional-null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.data_read_at_apply",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "data_read_at_apply",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "data.terraform_remote_state.later.outputs.rules",
+                    "data.terraform_remote_state.later.outputs",
+                    "data.terraform_remote_state.later"
+                  ]
+                },
+                "name": {
+                  "constant_value": "data-read-at-apply"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "name": {
+                  "constant_value": "null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.unknown_attribute",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "unknown_attribute",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "terraform_data.later.output",
+                    "terraform_data.later"
+                  ]
+                },
+                "name": {
+                  "constant_value": "unknown-attribute"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.var_null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "var_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.no_rules"
+                  ]
+                },
+                "name": {
+                  "constant_value": "var-null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.conditional_null": [],
+      "aws_default_security_group.data_read_at_apply": [],
+      "aws_default_security_group.null": [],
+      "aws_default_security_group.unknown_attribute": [],
+      "aws_default_security_group.var_null": [],
+      "aws_security_group.conditional_null": [],
+      "aws_security_group.data_read_at_apply": [],
+      "aws_security_group.null": [],
+      "aws_security_group.unknown_attribute": [],
+      "aws_security_group.var_null": []
+    }
+  },
+  {
+    "name": "new_groups_given_an_ingress_that_is_null_or_not_known_yet_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.conditional_null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "conditional_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.data_read_at_apply",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "data_read_at_apply",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.unknown_attribute",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "unknown_attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.var_null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "var_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.conditional_null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "conditional_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.data_read_at_apply",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "data_read_at_apply",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.unknown_attribute",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "unknown_attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.var_null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "var_null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.conditional_null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "conditional_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.open",
+                    "local.rules"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.data_read_at_apply",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "data_read_at_apply",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "data.terraform_remote_state.later.outputs.rules",
+                    "data.terraform_remote_state.later.outputs",
+                    "data.terraform_remote_state.later"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.unknown_attribute",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "unknown_attribute",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "terraform_data.later.output",
+                    "terraform_data.later"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.var_null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "var_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.no_rules"
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.conditional_null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "conditional_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.open",
+                    "local.rules"
+                  ]
+                },
+                "name": {
+                  "constant_value": "conditional-null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.data_read_at_apply",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "data_read_at_apply",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "data.terraform_remote_state.later.outputs.rules",
+                    "data.terraform_remote_state.later.outputs",
+                    "data.terraform_remote_state.later"
+                  ]
+                },
+                "name": {
+                  "constant_value": "data-read-at-apply"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "name": {
+                  "constant_value": "null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.unknown_attribute",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "unknown_attribute",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "terraform_data.later.output",
+                    "terraform_data.later"
+                  ]
+                },
+                "name": {
+                  "constant_value": "unknown-attribute"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.var_null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "var_null",
+              "expressions": {
+                "ingress": {
+                  "references": [
+                    "var.no_rules"
+                  ]
+                },
+                "name": {
+                  "constant_value": "var-null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.conditional_null": [],
+      "aws_default_security_group.data_read_at_apply": [],
+      "aws_default_security_group.null": [],
+      "aws_default_security_group.unknown_attribute": [],
+      "aws_default_security_group.var_null": [],
+      "aws_security_group.conditional_null": [],
+      "aws_security_group.data_read_at_apply": [],
+      "aws_security_group.null": [],
+      "aws_security_group.unknown_attribute": [],
+      "aws_security_group.var_null": []
+    }
+  },
+  {
+    "name": "new_groups_whose_code_gives_ingress_rules_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.attribute",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.block",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "block",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.block_and_dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "block_and_dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                },
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                },
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.empty_list",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "empty_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": []
+            },
+            "after_unknown": {
+              "ingress": []
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.attribute",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.block",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "block",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.block_and_dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "block_and_dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                },
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                },
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.empty_list",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "empty_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": []
+            },
+            "after_unknown": {
+              "ingress": []
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.attribute",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "attribute",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": "",
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": [],
+                      "prefix_list_ids": [],
+                      "protocol": "tcp",
+                      "security_groups": [],
+                      "self": false,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.block",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "block",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.block_and_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "block_and_dynamic_unknown",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.empty_list",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "empty_list",
+              "expressions": {
+                "ingress": {
+                  "constant_value": []
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.attribute",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "attribute",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": "",
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": [],
+                      "prefix_list_ids": [],
+                      "protocol": "tcp",
+                      "security_groups": [],
+                      "self": false,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "attribute"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.block",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "block",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "block"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.block_and_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "block_and_dynamic_unknown",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "block-and-dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.empty_list",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "empty_list",
+              "expressions": {
+                "ingress": {
+                  "constant_value": []
+                },
+                "name": {
+                  "constant_value": "empty-list"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.attribute": [],
+      "aws_default_security_group.block": [],
+      "aws_default_security_group.block_and_dynamic_unknown": [],
+      "aws_default_security_group.empty_list": [],
+      "aws_security_group.attribute": [],
+      "aws_security_group.block": [],
+      "aws_security_group.block_and_dynamic_unknown": [],
+      "aws_security_group.empty_list": []
+    }
+  },
+  {
+    "name": "new_groups_whose_code_gives_ingress_rules_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.attribute",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.block",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "block",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.block_and_dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "block_and_dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                },
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                },
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.empty_list",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "empty_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": []
+            },
+            "after_unknown": {
+              "ingress": []
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.attribute",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "attribute",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.block",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "block",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.block_and_dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "block_and_dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                },
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                },
+                {
+                  "cidr_blocks": [
+                    false
+                  ],
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.empty_list",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "empty_list",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": []
+            },
+            "after_unknown": {
+              "ingress": []
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.attribute",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "attribute",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": "",
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": [],
+                      "prefix_list_ids": [],
+                      "protocol": "tcp",
+                      "security_groups": [],
+                      "self": false,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.block",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "block",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.block_and_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "block_and_dynamic_unknown",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.empty_list",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "empty_list",
+              "expressions": {
+                "ingress": {
+                  "constant_value": []
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.attribute",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "attribute",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": "",
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": [],
+                      "prefix_list_ids": [],
+                      "protocol": "tcp",
+                      "security_groups": [],
+                      "self": false,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "attribute"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.block",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "block",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "block"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.block_and_dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "block_and_dynamic_unknown",
+              "expressions": {
+                "ingress": {
+                  "constant_value": [
+                    {
+                      "cidr_blocks": [
+                        "0.0.0.0/0"
+                      ],
+                      "description": null,
+                      "from_port": 22,
+                      "ipv6_cidr_blocks": null,
+                      "prefix_list_ids": null,
+                      "protocol": "tcp",
+                      "security_groups": null,
+                      "self": null,
+                      "to_port": 22
+                    }
+                  ]
+                },
+                "name": {
+                  "constant_value": "block-and-dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.empty_list",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "empty_list",
+              "expressions": {
+                "ingress": {
+                  "constant_value": []
+                },
+                "name": {
+                  "constant_value": "empty-list"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.attribute": [],
+      "aws_default_security_group.block": [],
+      "aws_default_security_group.block_and_dynamic_unknown": [],
+      "aws_default_security_group.empty_list": [],
+      "aws_security_group.attribute": [],
+      "aws_security_group.block": [],
+      "aws_security_group.block_and_dynamic_unknown": [],
+      "aws_security_group.empty_list": []
+    }
+  },
+  {
+    "name": "existing_groups_whose_code_gives_no_ingress_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.none_changed",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none_changed",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {}
+          }
+        },
+        {
+          "address": "aws_default_security_group.none_replaced",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none_replaced",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "delete",
+              "create"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none_changed",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none_changed",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {}
+          }
+        },
+        {
+          "address": "aws_security_group.none_replaced",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none_replaced",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "delete",
+              "create"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.none_changed",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none_changed",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none_replaced",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none_replaced",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000002"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none_changed",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none_changed",
+              "expressions": {
+                "name": {
+                  "constant_value": "none-changed"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none_replaced",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none_replaced",
+              "expressions": {
+                "name": {
+                  "constant_value": "none-replaced"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000002"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.none_changed": [],
+      "aws_default_security_group.none_replaced": [
+        "ingress"
+      ],
+      "aws_security_group.none_changed": [],
+      "aws_security_group.none_replaced": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "existing_groups_whose_code_gives_no_ingress_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.none_changed",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none_changed",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {}
+          }
+        },
+        {
+          "address": "aws_default_security_group.none_replaced",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none_replaced",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "delete",
+              "create"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none_changed",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none_changed",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "update"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after_unknown": {}
+          }
+        },
+        {
+          "address": "aws_security_group.none_replaced",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none_replaced",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "delete",
+              "create"
+            ],
+            "before": {
+              "ingress": [
+                {
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "description": "",
+                  "from_port": 22,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": "tcp",
+                  "security_groups": [],
+                  "self": false,
+                  "to_port": 22
+                }
+              ]
+            },
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.none_changed",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none_changed",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none_replaced",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none_replaced",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000002"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none_changed",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none_changed",
+              "expressions": {
+                "name": {
+                  "constant_value": "none-changed"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none_replaced",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none_replaced",
+              "expressions": {
+                "name": {
+                  "constant_value": "none-replaced"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000002"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.none_changed": [],
+      "aws_default_security_group.none_replaced": [
+        "ingress"
+      ],
+      "aws_security_group.none_changed": [],
+      "aws_security_group.none_replaced": [
+        "ingress"
+      ]
+    }
+  },
+  {
+    "name": "new_groups_written_in_json_with_aws_provider_5_100_0",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.none",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none",
+              "expressions": {
+                "name": {
+                  "constant_value": "none"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "name": {
+                  "constant_value": "null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.dynamic_unknown": [],
+      "aws_default_security_group.none": [
+        "ingress"
+      ],
+      "aws_default_security_group.null": [],
+      "aws_security_group.dynamic_unknown": [],
+      "aws_security_group.none": [
+        "ingress"
+      ],
+      "aws_security_group.null": []
+    }
+  },
+  {
+    "name": "new_groups_written_in_json_with_aws_provider_6_69_1",
+    "tool": "terraform",
+    "plan": {
+      "format_version": "1.2",
+      "terraform_version": "1.14.0",
+      "resource_changes": [
+        {
+          "address": "aws_default_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.none",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_default_security_group.null",
+          "mode": "managed",
+          "type": "aws_default_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.dynamic_unknown",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "dynamic_unknown",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {
+              "ingress": [
+                {
+                  "description": "",
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "security_groups": [],
+                  "self": false
+                }
+              ]
+            },
+            "after_unknown": {
+              "ingress": [
+                {
+                  "cidr_blocks": true,
+                  "from_port": true,
+                  "ipv6_cidr_blocks": [],
+                  "prefix_list_ids": [],
+                  "protocol": true,
+                  "security_groups": [],
+                  "to_port": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.none",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "none",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        },
+        {
+          "address": "aws_security_group.null",
+          "mode": "managed",
+          "type": "aws_security_group",
+          "name": "null",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "change": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": {},
+            "after_unknown": {
+              "ingress": true
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "root_module": {
+          "resources": [
+            {
+              "address": "aws_default_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.none",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "none",
+              "expressions": {
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_default_security_group.null",
+              "mode": "managed",
+              "type": "aws_default_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.dynamic_unknown",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "dynamic_unknown",
+              "expressions": {
+                "name": {
+                  "constant_value": "dynamic-unknown"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.none",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "none",
+              "expressions": {
+                "name": {
+                  "constant_value": "none"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            },
+            {
+              "address": "aws_security_group.null",
+              "mode": "managed",
+              "type": "aws_security_group",
+              "name": "null",
+              "expressions": {
+                "ingress": {
+                  "constant_value": null
+                },
+                "name": {
+                  "constant_value": "null"
+                },
+                "vpc_id": {
+                  "constant_value": "vpc-00000000000000001"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "arguments_left_out": {
+      "aws_default_security_group.dynamic_unknown": [],
+      "aws_default_security_group.none": [
+        "ingress"
+      ],
+      "aws_default_security_group.null": [],
+      "aws_security_group.dynamic_unknown": [],
+      "aws_security_group.none": [
+        "ingress"
+      ],
+      "aws_security_group.null": []
+    }
+  }
+]

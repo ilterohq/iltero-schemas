@@ -82,6 +82,8 @@
     "container_image": {
       "arguments": [
         "image",
+        "--timeout",
+        "60m",
         "--input",
         "layout",
         "--format",
@@ -129,6 +131,8 @@
     "java_database_download": {
       "arguments": [
         "image",
+        "--timeout",
+        "60m",
         "--download-java-db-only",
         "--java-db-repository",
         "{java_database_repository}",
@@ -171,6 +175,8 @@
     "vulnerability_database_download": {
       "arguments": [
         "image",
+        "--timeout",
+        "60m",
         "--download-db-only",
         "--db-repository",
         "{database_repository}",

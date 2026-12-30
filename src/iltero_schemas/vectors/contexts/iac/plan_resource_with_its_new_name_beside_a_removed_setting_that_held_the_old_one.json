@@ -1,0 +1,188 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "AssuranceContext",
+  "evaluation": {
+    "id": "eval_001",
+    "activity": "iac_change",
+    "stage": "plan",
+    "timestamp": "2026-09-16T18:05:00Z",
+    "assertion": {
+      "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "version": "1.0.0"
+    }
+  },
+  "organization_scope": {
+    "organization": {
+      "id": "acme"
+    },
+    "workspace": {
+      "id": "production"
+    },
+    "environment": {
+      "name": "production",
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
+    }
+  },
+  "reference_time": {
+    "value": "2026-09-16T18:05:00Z",
+    "source": "runner_clock"
+  },
+  "source": {
+    "vcs": "git",
+    "repository": {
+      "name": "acme/platform-infra"
+    },
+    "commit": {
+      "sha": "c84e7a1000000000000000000000000000000000"
+    },
+    "ref": {
+      "type": "branch",
+      "name": "main"
+    },
+    "pull_request": {
+      "id": "842"
+    }
+  },
+  "subject": {
+    "kind": "resource",
+    "key": "sha256:89db1f4b475ef7364ab2f2d9516182be0e0b46692d511e11e7cbad5c64a50297",
+    "identities": [
+      {
+        "scheme": "terraform_address",
+        "value": "aws_s3_bucket.logs[\"eu\"]",
+        "scope": {
+          "unit": "root"
+        }
+      }
+    ]
+  },
+  "change": {
+    "resources": [
+      {
+        "id": "aws_s3_bucket.logs[\"eu\"]",
+        "provider": "aws",
+        "type": "aws_s3_bucket",
+        "action": "replace",
+        "module": null,
+        "category": "s3_bucket"
+      },
+      {
+        "id": "aws_s3_bucket_public_access_block.logs[\"eu\"]",
+        "provider": "aws",
+        "type": "aws_s3_bucket_public_access_block",
+        "action": "delete",
+        "module": null,
+        "category": "public_access_setting"
+      }
+    ],
+    "digest": "sha256:c09994e81a4b32e5adf9d6ca054bdf5481aff1e1c2b36344154f04736e4b0d7b"
+  },
+  "plan": {
+    "tool": "terraform",
+    "format_version": "1.2",
+    "tool_version": "1.14.0",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "digest_version": "redacted-1",
+    "artifact_digest": null,
+    "artifact_digest_source": "not_provided",
+    "source_commit": "c84e7a1000000000000000000000000000000000",
+    "complete": true,
+    "applyable": true,
+    "resources": [
+      {
+        "id": "aws_s3_bucket.logs[\"eu\"]",
+        "provider": "aws",
+        "type": "aws_s3_bucket",
+        "action": "replace",
+        "module": null,
+        "category": "s3_bucket"
+      },
+      {
+        "id": "aws_s3_bucket_public_access_block.logs[\"eu\"]",
+        "provider": "aws",
+        "type": "aws_s3_bucket_public_access_block",
+        "action": "delete",
+        "module": null,
+        "category": "public_access_setting"
+      }
+    ],
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
+  },
+  "resource": {
+    "id": "aws_s3_bucket.logs[\"eu\"]",
+    "provider": "aws",
+    "type": "aws_s3_bucket",
+    "category": "s3_bucket",
+    "name": "logs",
+    "module": null,
+    "action": "replace",
+    "before": {
+      "force_destroy": false,
+      "bucket": "logs-old"
+    },
+    "after": {
+      "force_destroy": false,
+      "bucket": "logs-new"
+    },
+    "related": [
+      {
+        "address": "aws_s3_bucket_public_access_block.logs[\"eu\"]",
+        "type": "aws_s3_bucket_public_access_block",
+        "relation": "configures",
+        "via": [
+          "bucket"
+        ],
+        "resource": {
+          "address": "aws_s3_bucket_public_access_block.logs[\"eu\"]",
+          "type": "aws_s3_bucket_public_access_block",
+          "action": "delete",
+          "before": {
+            "bucket": "logs-old",
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          },
+          "after": null
+        },
+        "tool_data": {
+          "tool": "terraform",
+          "match": "instance"
+        }
+      }
+    ],
+    "tool_data": {
+      "tool": "terraform",
+      "provider_source": "registry.terraform.io/hashicorp/aws",
+      "action_reason": null,
+      "arguments_left_out": [],
+      "arguments_that_refer_to_a_resource": [],
+      "previous_address": null,
+      "importing": null,
+      "replace_paths": null
+    }
+  },
+  "deployment": null,
+  "evaluations": null,
+  "approvals": null,
+  "run": null,
+  "drift_check": null,
+  "assurance": null,
+  "artifact": null,
+  "tests": null,
+  "vulnerability_findings": null,
+  "verified_source": null,
+  "attestation_outcome": null,
+  "commit_review": null,
+  "apply_job_details": null,
+  "apply_job_timing": null,
+  "replan_check": null
+}

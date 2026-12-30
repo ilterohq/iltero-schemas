@@ -24,3 +24,7 @@ def test_every_evaluator_fault_reason_is_a_reason_of_its_status() -> None:
 
 def test_a_reason_only_one_check_gives_is_a_reason_of_the_unknown_status() -> None:
     assert set(REASONS_OF_ONE_CHECK) <= STATUS_REASONS["unknown"]
+
+
+def test_every_error_but_a_report_that_cannot_be_read_is_a_fault_of_the_evaluator_or_its_policy() -> None:
+    assert STATUS_REASONS["error"] - EVALUATOR_FAULT_REASONS["error"] == {"adapter_parse_failure"}

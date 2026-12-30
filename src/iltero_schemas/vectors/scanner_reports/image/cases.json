@@ -184,6 +184,85 @@
     "refused": null
   },
   {
+    "name": "exploit_data_naming_other_cve_ids_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/wolfi_base_grype.json",
+    "report": null,
+    "set": {
+      "/matches/0/vulnerability/epss": [
+        {
+          "cve": "CVE-2026-121758",
+          "epss": 0.00455,
+          "percentile": 0.5,
+          "date": "2026-12-01"
+        },
+        {
+          "cve": "CVE-2025-49795",
+          "epss": 0.001,
+          "percentile": 0.5,
+          "date": "2026-12-01"
+        },
+        {
+          "cve": "CVE-2025-49794",
+          "epss": 0.002,
+          "percentile": 0.5,
+          "date": "2026-12-01"
+        },
+        {
+          "cve": "CVE-2025-49793",
+          "epss": 0.002,
+          "percentile": 0.5,
+          "date": "2026-12-01"
+        }
+      ],
+      "/matches/0/vulnerability/knownExploited": [
+        {
+          "cve": "CVE-2025-49796",
+          "vendorProject": "Example",
+          "product": "Example",
+          "dateAdded": "2026-01-02",
+          "requiredAction": "Apply updates.",
+          "dueDate": "2026-01-23",
+          "knownRansomwareCampaignUse": "unknown"
+        },
+        {
+          "cve": "CVE-2025-49795",
+          "vendorProject": "Example",
+          "product": "Example",
+          "dateAdded": "2026-01-02",
+          "requiredAction": "Apply updates.",
+          "dueDate": "2026-01-23",
+          "knownRansomwareCampaignUse": "unknown"
+        }
+      ],
+      "/matches/0/relatedVulnerabilities": [
+        {
+          "id": "CVE-2025-49793",
+          "epss": [
+            {
+              "cve": "CVE-2025-49793",
+              "epss": 0.002,
+              "percentile": 0.5,
+              "date": "2026-12-01"
+            },
+            {
+              "cve": "CVE-2025-49792",
+              "epss": 0.002,
+              "percentile": 0.5,
+              "date": "2026-12-01"
+            }
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/exploit_data_naming_other_cve_ids_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
     "name": "unknown_settings_grype",
     "document": "scanner_report",
     "tool": "grype",

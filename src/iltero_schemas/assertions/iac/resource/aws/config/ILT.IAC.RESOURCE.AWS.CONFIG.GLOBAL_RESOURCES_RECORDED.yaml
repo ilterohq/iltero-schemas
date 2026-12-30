@@ -3,23 +3,35 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED
   version: "1.0.0"
-  title: An AWS Config recorder records global resources, such as IAM users and roles
+  title: An AWS Config recorder is set to record IAM users, groups, roles and customer managed policies
   description: >-
-    An AWS Config recorder the change defines passes this assertion when its recording group includes global resource
-    types, such as IAM users, roles and policies. Iltero does not check this itself; a scanner check mapped to it
-    decides it. It does not show that the recorder is turned on: ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED checks
-    that.
-  remediation: Set include_global_resource_types to true in the recorder's recording_group.
+    An AWS Config recorder the change defines passes this assertion when all_supported and
+    include_global_resource_types are both true in its recording group. That records IAM users, groups, roles and
+    customer managed policies. A recorder that lists the types to record or leave out fails, even when it records IAM
+    resources. Each recorder is checked on its own, so one that leaves them to a recorder in another region fails. The
+    check is unknown for a new recorder with no recording group. A scanner check mapped to it can also fail it or
+    leave it undecided. It does not show that the recorder is turned on, which
+    ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED checks, or that AWS Config can record IAM resources in the recorder's
+    region: some newer regions cannot.
+  remediation: >-
+    In the recorder's recording_group, set all_supported and include_global_resource_types to true, and remove any
+    list of types to record or leave out. One region is enough: give recorders in other regions an exception.
 spec:
   change_type: iac_change
-  evidence:
-    stages: [plan]
+  stage: plan
   target:
     kind: resource
     resources:
       - tool: terraform
         provider: aws
         resource_types: [aws_config_configuration_recorder]
-  # Iltero does not check this itself. A scanner such as Checkov does, and the
-  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
-  assert: null
+  assert:
+    exists:
+      in: resource.after.recording_group
+      where:
+        all:
+          # AWS Config reads include_global_resource_types only for a recorder of all supported types.
+          - path: item.all_supported
+            equal: true
+          - path: item.include_global_resource_types
+            equal: true

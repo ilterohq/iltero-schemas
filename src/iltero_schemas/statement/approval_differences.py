@@ -10,7 +10,7 @@ is bound to (``ci_job.attempt_started_by`` of a stage of that attempt of the sta
 as given: each CI system names its accounts in one namespace (``models.common.accounts``).
 
 The comparison is of accounts, not of people, and whether the approver is otherwise independent stays the server's word.
-A review made in Iltero names the approver by their Iltero user id in the organization, which no CI system names as a
+A review made in Iltero names the approver by their user id in the organization, which no CI system names as a
 starter, so it is not compared. An approval whose independence the server could not tell, or whose self-approval the
 policy permits, is not compared. A starter the statement does not name is compared with nothing. A stage whose
 approvals are a marker in place of a list is not compared.

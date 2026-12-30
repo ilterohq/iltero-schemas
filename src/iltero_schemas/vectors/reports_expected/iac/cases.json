@@ -157,7 +157,7 @@
     "property": "bundle_signature",
     "state": "verified",
     "reason": "bundle_signature_checked",
-    "why": "Every stage that names the server's bundle kept its tarball, which read back under a key of the trust set, its signature verified, and names the trust data the reader holds."
+    "why": "Every stage that names the server's bundle kept its tarball, which read back under a key of the reader's signing keys file, its signature verified."
   },
   {
     "name": "exceptions_of_a_server_opened_run_relying_on_an_exception_its_run_starter_approved_with_pre_deploy_pending",
@@ -979,15 +979,15 @@
     "why": "The pre-deploy stage's copy of its approvals is not the one the run statement signs."
   },
   {
-    "name": "bundle_signature_of_a_stage_that_checked_other_trust_data",
+    "name": "bundle_signature_of_stages_that_used_an_earlier_signing_keys_file",
     "record": {
       "vector": "iac/tracked_run_deployed.json"
     },
-    "operator_trust_file": true,
+    "signing_keys_file_issued_later": true,
     "property": "bundle_signature",
-    "state": "failed",
-    "reason": "trust_data_differs",
-    "why": "The reader also holds an operator's trust file, so the trust data it holds is not the trust data the stages checked their bundle against."
+    "state": "verified",
+    "reason": "bundle_signature_checked",
+    "why": "The reader holds a later issue of the server's signing keys file than the one the stages used. The key that signed the bundle is still listed and its signature verifies, so the difference is only named in the detail."
   },
   {
     "name": "bundle_signature_of_a_bundle_another_server_signed",
@@ -997,7 +997,39 @@
     "property": "bundle_signature",
     "state": "failed",
     "reason": "bundle_of_another_server",
-    "why": "The run statement names another server than the one whose key signed the stages' bundle."
+    "why": "The run statement names another server than the one whose key signed the stages' bundle. The reader's trust set lists the keys of both servers, as no server's own file does; with only the other server's file the bundle key is not held (signing_key_not_held)."
+  },
+  {
+    "name": "integrity_of_a_record_read_with_no_signing_keys_file",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "no_signing_keys_file": true,
+    "property": "integrity",
+    "state": "could_not_decide",
+    "reason": "signing_key_not_held",
+    "why": "The reader was given no signing keys file, so the signature of the bundle each stage kept could not be checked. No check that needs no key found a problem, so the record is undecided, not failed."
+  },
+  {
+    "name": "integrity_of_a_record_whose_run_statement_names_a_key_not_held",
+    "record": {
+      "run_statement_case": "iac/statement_signed_with_a_key_not_trusted"
+    },
+    "property": "integrity",
+    "state": "claimed_by_record",
+    "reason": "file_digests",
+    "why": "The signing keys file lists the key of the bundle but not the one the run statement names, so the statement's signature was not checked and nothing it says is taken. The record's own files hold together."
+  },
+  {
+    "name": "bundle_signature_of_a_record_read_with_no_signing_keys_file",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "no_signing_keys_file": true,
+    "property": "bundle_signature",
+    "state": "could_not_decide",
+    "reason": "signing_key_not_held",
+    "why": "No signing keys file was given, so no signature could be checked and no property is decided."
   },
   {
     "name": "bundle_used_of_a_record_its_run_statement_holds_for",

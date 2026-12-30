@@ -8,12 +8,20 @@
     "holds": "Apply job details and approvals, and the plan age and approval counts a program works out."
   },
   {
+    "folder": "arguments_left_out",
+    "holds": "Real Terraform plans, and the arguments a program must read as left out of their code."
+  },
+  {
+    "folder": "arguments_that_refer_to_a_resource",
+    "holds": "Real Terraform plans, and the arguments that refer to one other resource."
+  },
+  {
     "folder": "assertion_applicability",
     "holds": "Assertions and activities, and whether each activity evaluates each assertion."
   },
   {
     "folder": "assertion_origins",
-    "holds": "Records with kept assertion bundles, and the stages whose bundle a key Iltero ships signed."
+    "holds": "Changes to an event, and whose assertion it evaluated, whichever key signed its bundle."
   },
   {
     "folder": "assertions",
@@ -116,6 +124,10 @@
     "holds": "Policy answers, and the evaluation fields a program must write for each."
   },
   {
+    "folder": "evaluation_input_redaction",
+    "holds": "Evaluation inputs, a redaction policy for each, and the values it would still hide."
+  },
+  {
     "folder": "evaluation_inputs",
     "holds": "The inputs of an image stage worked out from its record, or the reason they cannot be."
   },
@@ -198,6 +210,10 @@
   {
     "folder": "opa_output",
     "holds": "Printed Open Policy Agent output, and the answers a program must read from it."
+  },
+  {
+    "folder": "plan_stage_recounts",
+    "holds": "Records with their kept plan and what the stage read from it, and the problems to report."
   },
   {
     "folder": "policy_result_differences",
@@ -352,6 +368,10 @@
     "holds": "Scanner reports, and the kept copy and observations each gives, or why it is refused."
   },
   {
+    "folder": "scanner_results_not_required",
+    "holds": "Plan checks, and whether each lacks a scanner result the run did not require."
+  },
+  {
     "folder": "scanner_run_fills",
     "holds": "Scanner runs filled with their values: the arguments, environment, files and folder."
   },
@@ -389,7 +409,7 @@
   },
   {
     "folder": "signing_keys",
-    "holds": "Public development keys that the signed vectors verify under, and a sample operator trust file."
+    "holds": "Signing keys files: the public test keys the signed vectors verify under, and sample files."
   },
   {
     "folder": "subjects",
@@ -406,6 +426,10 @@
   {
     "folder": "unsigned_audit_package_statements",
     "holds": "Unsigned audit package statements, read or refused with a reason."
+  },
+  {
+    "folder": "values_only_a_server_supplies",
+    "holds": "Checks, and whether each is unknown for want of a value from a server."
   },
   {
     "folder": "vulnerability_exceptions",

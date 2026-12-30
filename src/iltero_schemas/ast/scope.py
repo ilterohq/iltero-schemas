@@ -2,9 +2,9 @@
 
 A process target that names ``resources`` is in scope only when the change
 touches a resource one of its selectors picks. The compiler writes that guard
-from the selectors, so no assertion writes resource kinds into its own logic: a
-resource of the selector's provider whose ``kind`` is one of its kinds. A
-resource of that provider whose kind is the unknown marker makes the guard
+from the selectors, so no assertion writes resource categories into its own logic: a
+resource of the selector's provider whose ``category`` is one of its categories. A
+resource of that provider whose category is the unknown marker makes the guard
 unknown rather than false, so a type a tool's adapter could not name never takes
 a change out of scope.
 """
@@ -29,8 +29,8 @@ def _among(path: str, values: tuple[str, ...]) -> Predicate:
 
 
 def _picks(selector: Selector) -> Expr:
-    kind = All((_equal("item.provider", selector.provider), _among("item.kind", selector.kinds)))
-    return Exists(_RESOURCES, kind)
+    picked = All((_equal("item.provider", selector.provider), _among("item.category", selector.categories)))
+    return Exists(_RESOURCES, picked)
 
 
 def scope_guard(target: Target) -> Expr | None:

@@ -12,7 +12,7 @@ import pytest
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.redaction import MAX_REPORTED_PATH_DEPTH
 from iltero_schemas.redaction.common import apply
-from iltero_schemas.redaction.common.apply import RedactionError, redact, redaction_findings
+from iltero_schemas.redaction.common.apply import NO_SHOWN_SETTINGS, RedactionError, redact, redaction_findings
 from iltero_schemas.redaction.common.marks import Mark
 from iltero_schemas.redaction.common.paths import parse_path
 from iltero_schemas.redaction.common.policy import RedactionPolicy
@@ -147,7 +147,9 @@ def test_the_copy_of_a_sensitive_tag_not_known_until_the_deployment_is_unknown(u
 def test_a_check_finds_a_tag_hidden_in_one_place_and_readable_in_the_other() -> None:
     tree = {"r": {"after": {"tags": {"pin": _redacted("declared_sensitive")}, "tags_all": {"pin": "4711"}}}}
     marks = [Mark(("r", "after", "tags", "pin"), "declared_sensitive", declared_sensitive=True)]
-    found, count = redaction_findings(tree, marks, PLAIN, anchors=[("r", "after")], limit=10, names=())
+    found, count = redaction_findings(
+        tree, marks, PLAIN, anchors=[("r", "after")], limit=10, names=(), git_names=(), shown_settings=NO_SHOWN_SETTINGS
+    )
     assert (count, [(each.path, each.rule) for each in found]) == (
         1,
         [(("r", "after", "tags_all", "pin"), "sensitive_value_reuse")],

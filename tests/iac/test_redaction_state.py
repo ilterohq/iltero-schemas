@@ -60,7 +60,7 @@ def test_every_iac_tool_has_a_state_mark_reader() -> None:
 @pytest.mark.parametrize("case", KEPT, ids=lambda case: case["name"])
 def test_a_state_is_redacted_and_digested_as_each_case_gives(case: dict[str, Any]) -> None:
     state, policy = _state(case), _policy(case)
-    marks, anchors, _names = state_reading(state)
+    marks, anchors, _names, _settings = state_reading(state)
     assert [[list(mark.path), mark.reason, mark.declared_sensitive] for mark in marks] == [
         [mark["path"], mark["reason"], mark["declared_sensitive"]] for mark in case["marks"]
     ]
@@ -126,14 +126,14 @@ def test_a_state_written_by_another_tool_version_has_the_same_digest() -> None:
 
 
 def test_an_empty_state_is_read_as_holding_nothing() -> None:
-    assert state_reading({"format_version": "1.0"}) == ([], [], [])
+    assert state_reading({"format_version": "1.0"}) == ([], [], [], {})
     assert _case("terraform_state_that_is_empty")["kept_state"] == {"format_version": "1.0"}
 
 
 def test_a_state_and_a_plans_prior_state_are_marked_alike() -> None:
     state = _state(_case("terraform_state_with_a_sensitive_string_output"))
-    marks, anchors, _names = state_reading(state)
-    plan_marks, plan_anchors, _plan_names = plan_reading({"prior_state": state})
+    marks, anchors, _names, _settings = state_reading(state)
+    plan_marks, plan_anchors, _plan_names, _plan_settings = plan_reading({"prior_state": state})
     assert [("prior_state", *mark.path) for mark in marks] == [mark.path for mark in plan_marks]
     assert [("prior_state", *anchor) for anchor in anchors] == plan_anchors
 

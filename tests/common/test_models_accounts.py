@@ -74,7 +74,7 @@ def test_an_iltero_user_is_named_by_an_iltero_user_id_that_is_a_uuid() -> None:
 
 @pytest.mark.parametrize("identifier", ["4410001", "reviewer_1", "3F2A1B4C-5D6E-4F70-8A9B-1C2D3E4F5A6B"])
 def test_an_iltero_user_account_with_an_id_that_is_not_a_uuid_is_refused(identifier: str) -> None:
-    with pytest.raises(ValidationError, match="named by their Iltero user id in the organization"):
+    with pytest.raises(ValidationError, match="named by their user id in the organization"):
         Account.model_validate({**ACCOUNT, "provider": "iltero_user_id", "id": identifier})
 
 

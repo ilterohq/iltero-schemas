@@ -22,7 +22,7 @@
       "type": "string"
     },
     "key_id": {
-      "description": "The id of the key that signed the mapping: a key of the trust set held for signing check definitions.",
+      "description": "The id of the key that signed the mapping: a key of the trust set.",
       "maxLength": 256,
       "minLength": 1,
       "title": "Key Id",

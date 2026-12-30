@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import pytest
 from pydantic import BaseModel, Field, ValidationError
@@ -26,7 +26,10 @@ from iltero_schemas.models.image.scanner_reports.common import (
     utc_time,
     without_qualifiers,
 )
-from iltero_schemas.models.image.scanner_reports.grype import read_grype_image_report
+from iltero_schemas.models.image.scanner_reports.grype import (
+    MAX_OTHER_CVE_IDS,
+    read_grype_image_report,
+)
 from iltero_schemas.models.image.scanner_reports.grype_configuration import check_kept_configuration, kept_configuration
 from iltero_schemas.models.image.scanner_reports.grype_embedded import MAX_EMBEDDED_MANIFEST_LENGTH
 from iltero_schemas.models.image.scanner_reports.readers import (
@@ -47,7 +50,7 @@ from tests.conftest import VECTORS
 MEASURED_TRIVY_BYTES, MEASURED_TRIVY_VALUES = 18_380_223, 294_101
 MEASURED_GRYPE_BYTES, MEASURED_GRYPE_VALUES = 11_900_318, 407_716
 MEASURED_FINDINGS = 3_035
-MEASURED_KEPT_BYTES, MEASURED_KEPT_VALUES = 1_265_903, 49_078
+MEASURED_KEPT_BYTES, MEASURED_KEPT_VALUES = 1_648_669, 65_587
 
 
 FOLDER = VECTORS / "scanner_reports" / "image"
@@ -332,6 +335,84 @@ def test_every_place_grype_found_a_package_at_is_kept_sorted_each_once() -> None
     assert ["/a", "/b"] in [finding["locations"] for finding in findings]
 
 
+def _with_exploit_data(related: dict[str, Any] | None = None, /, **lists: Any) -> dict[str, Any]:
+    """The first match of the Wolfi sample as Grype wrote it, its exploit data replaced by ``lists`` and that of its one
+    related vulnerability by ``related``, kept as the one finding of its report."""
+    report = _given("wolfi_base_grype.json")
+    match = report["matches"][0]
+    match["vulnerability"] = {
+        key: value for key, value in match["vulnerability"].items() if key not in ("epss", "knownExploited")
+    } | lists
+    match["relatedVulnerabilities"] = [{"id": "CVE-2026-0002"} | (related or {})]
+    report["matches"] = [match]
+    (finding,) = grype.kept_grype_image_report(_bytes(report))["findings"]
+    return cast(dict[str, Any], finding)
+
+
+def _entries(*ids: str) -> list[dict[str, str]]:
+    return [{"cve": cve} for cve in ids]
+
+
+def test_a_cve_id_only_grypes_exploit_data_names_is_kept_sorted_each_once() -> None:
+    finding = _with_exploit_data(
+        epss=_entries("CVE-2026-0004", "CVE-2026-0003"), knownExploited=_entries("CVE-2026-0004", "CVE-2026-0005")
+    )
+    assert finding["other_cve_ids"] == ["CVE-2026-0003", "CVE-2026-0004", "CVE-2026-0005"]
+
+
+def test_a_cve_id_the_match_names_itself_or_as_related_is_not_kept_twice() -> None:
+    own = _given("wolfi_base_grype.json")["matches"][0]["vulnerability"]["id"]
+    finding = _with_exploit_data(epss=_entries(own, "CVE-2026-0002", "CVE-2026-0003"))
+    assert finding["vulnerability_id"] == own and finding["related_ids"] == ["CVE-2026-0002"]
+    assert finding["other_cve_ids"] == ["CVE-2026-0003"]
+
+
+@pytest.mark.parametrize("field", ["epss", "knownExploited"])
+def test_a_cve_id_only_the_exploit_data_of_a_related_vulnerability_names_is_kept(field: str) -> None:
+    related: dict[str, Any] = {field: _entries("CVE-2026-0002", "CVE-2026-0006")}
+    finding = _with_exploit_data(related)
+    assert finding["related_ids"] == ["CVE-2026-0002"] and finding["other_cve_ids"] == ["CVE-2026-0006"]
+
+
+@pytest.mark.parametrize("lists", [{}, {"epss": None, "knownExploited": None}, {"epss": [], "knownExploited": []}])
+def test_a_match_with_no_exploit_data_keeps_no_other_cve_id(lists: dict[str, Any]) -> None:
+    assert _with_exploit_data(**lists)["other_cve_ids"] == []
+
+
+@pytest.mark.parametrize("field", ["epss", "knownExploited"])
+def test_an_exploit_data_entry_that_names_no_cve_refuses_the_report(field: str) -> None:
+    with pytest.raises(ReportError, match=f"match 0 exploit data entry in {field} has no cve"):
+        _with_exploit_data(**{field: [{"date": "2026-11-24"}]})
+
+
+def test_a_finding_naming_more_other_cve_ids_than_a_report_holds_is_over_its_limits() -> None:
+    ids = [f"CVE-2026-{number:05}" for number in range(10_000, 10_000 + MAX_OTHER_CVE_IDS + 1)]
+    assert len(_with_exploit_data(epss=_entries(*ids[1:]))["other_cve_ids"]) == MAX_OTHER_CVE_IDS
+    with pytest.raises(ReportError, match="other_cve_ids lists more items") as refused:
+        _with_exploit_data(epss=_entries(*ids))
+    assert refused.value.reason == "over_its_limits"
+
+
+@pytest.mark.parametrize(
+    ("other", "message"),
+    [
+        (["CVE-2026-0004", "CVE-2026-0003"], "lists its other CVE ids sorted, each once"),
+        (["CVE-2026-0003", "CVE-2026-0003"], "lists its other CVE ids sorted, each once"),
+        (["own id"], "are neither its own id nor its related ids"),
+        (["related id"], "are neither its own id nor its related ids"),
+    ],
+    ids=["not sorted", "twice", "its own id", "a related id"],
+)
+def test_a_kept_grype_finding_whose_other_cve_ids_break_their_rule_is_refused(other: list[str], message: str) -> None:
+    kept = _kept("whoami_scratch_grype.json")
+    finding = kept["findings"][0]
+    finding["related_ids"] = ["GHSA-related"]
+    named = {"own id": finding["vulnerability_id"], "related id": "GHSA-related"}
+    finding["other_cve_ids"] = [named.get(cve, cve) for cve in other]
+    with pytest.raises(ReportError, match=message):
+        read_grype_image_report(kept)
+
+
 def test_each_grype_database_provider_keeps_the_time_its_data_was_captured_in_utc() -> None:
     providers = _kept("alpine310_grype.json")["database"]["providers"]
     assert {"name": "alpine", "captured": "2026-11-25T00:22:07Z"} in providers
@@ -480,9 +561,13 @@ def test_a_kept_finding_whose_package_url_starts_with_pkg_goes_into_the_contract
     assert finding_in_contract_words(report.findings[0], report.tool).package_url
 
 
-@pytest.mark.parametrize("model", [trivy.TrivyReport, grype.GrypeReport])
-def test_the_json_schema_of_a_kept_report_says_a_package_url_starts_with_pkg(model: type[BaseModel]) -> None:
-    package_url = model.model_json_schema()["$defs"]["KeptFinding"]["properties"]["package_url"]
+@pytest.mark.parametrize(
+    ("model", "finding"), [(trivy.TrivyReport, "KeptFinding"), (grype.GrypeReport, "GrypeFinding")]
+)
+def test_the_json_schema_of_a_kept_report_says_a_package_url_starts_with_pkg(
+    model: type[BaseModel], finding: str
+) -> None:
+    package_url = model.model_json_schema()["$defs"][finding]["properties"]["package_url"]
     assert [form["pattern"] for form in package_url["anyOf"] if form["type"] == "string"] == [r"^pkg:[\s\S]*$"]
 
 

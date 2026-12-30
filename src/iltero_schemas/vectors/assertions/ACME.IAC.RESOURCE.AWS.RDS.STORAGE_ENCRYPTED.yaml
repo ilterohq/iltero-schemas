@@ -4,7 +4,9 @@ metadata:
   id: ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED
   version: "1.0.0"
   title: An RDS instance has storage encryption turned on
-  remediation: Set storage_encrypted to true.
+  remediation: >-
+    Set storage_encrypted to true. Do not change storage_encrypted on an existing instance: Terraform would delete the
+    database and create an empty one.
 spec:
   change_type: iac_change
   stage: plan

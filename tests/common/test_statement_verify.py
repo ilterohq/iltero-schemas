@@ -1,4 +1,4 @@
-"""A run statement is relied on only when a trusted key of the run statement purpose signed exactly its canonical
+"""A run statement is relied on only when a trusted key signed exactly its canonical
 payload."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from iltero_schemas.statement import (
     read_run_statement,
     verify_run_statement,
 )
-from iltero_schemas.trust import SIGNING_KEYS, OperatorSigningKeys, SigningKey, TrustedKey, trusted_keys
+from iltero_schemas.trust import SigningKey
 from tests.server_runs import verify_es256
 from tests.statements import KEY_ID, Signer, payload_of, statement_document, statement_parts
 
@@ -76,24 +76,6 @@ def test_a_payload_with_a_lone_surrogate_is_not_a_run_statement() -> None:
 
 def test_a_statement_signed_by_a_key_the_trust_set_does_not_hold_is_refused() -> None:
     assert _reason(SIGNER.envelope(PAYLOAD, key_id="dev-other"), KEYS) == "key_not_trusted"
-
-
-def test_a_statement_signed_by_a_key_of_another_purpose_is_refused() -> None:
-    keys = {KEY_ID: SIGNER.key(purpose="check_definitions")}
-    assert _reason(SIGNER.envelope(PAYLOAD), keys) == "key_of_another_purpose"
-
-
-def test_a_statement_signed_by_an_audit_package_key_is_refused_as_of_another_purpose() -> None:
-    keys = {KEY_ID: SIGNER.key(purpose="audit_package")}
-    with pytest.raises(RunStatementError) as refused:
-        verify_run_statement(SIGNER.envelope(PAYLOAD), keys, verify_es256)
-    assert refused.value.reason == "key_of_another_purpose"
-    assert str(refused.value) == "the run statement's key is trusted for another purpose than run statements"
-
-
-def test_a_statement_signed_by_a_run_list_key_is_refused_as_of_another_purpose() -> None:
-    keys = {KEY_ID: SIGNER.key(purpose="run_list")}
-    assert _reason(SIGNER.envelope(PAYLOAD), keys) == "key_of_another_purpose"
 
 
 def test_a_statement_signed_by_a_revoked_key_is_refused() -> None:
@@ -155,15 +137,11 @@ def test_the_payload_is_read_strictly_so_a_key_named_twice_is_refused() -> None:
     assert _reason(SIGNER.envelope(doubled), KEYS) == "payload_not_a_run_statement"
 
 
-def test_a_statement_signed_by_an_operators_key_returns_the_key_with_the_file_that_lists_it() -> None:
-    key_id, server = "operator-run-statements", "iltero.operator.example"
-    key = dataclasses.replace(SIGNER.key(key_id=key_id), server=server)
-    operator = OperatorSigningKeys("Example Operator", server, {key_id: key}, "sha256:" + "0" * 64)
-    payload = _payload_of_server(server)
-    verified = verify_run_statement(
-        SIGNER.envelope(payload, key_id=key_id), trusted_keys(SIGNING_KEYS, operator), verify_es256
-    )
-    assert isinstance(verified.key, TrustedKey) and verified.key.listed_in == "operator"
+def test_a_statement_of_another_server_verifies_with_a_key_listed_for_that_server() -> None:
+    key_id, server = "operator-signing-key", "iltero.operator.example"
+    keys = {key_id: dataclasses.replace(SIGNER.key(key_id=key_id), server=server)}
+    verified = verify_run_statement(SIGNER.envelope(_payload_of_server(server), key_id=key_id), keys, verify_es256)
+    assert verified.key == keys[key_id]
 
 
 # A re-issue: the key that signed the run's statement is retired when its successor's status begins, then revoked, and
@@ -265,12 +243,6 @@ def test_a_chain_of_reissues_verifies_when_each_replaces_a_revoked_key() -> None
         ),
         (
             _reissue(),
-            {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, purpose="check_definitions")},
-            "replaced_key_of_another_purpose",
-            "the key of the run statement it replaces is trusted for another purpose than run statements",
-        ),
-        (
-            _reissue(),
             {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, server="iltero.operator.example")},
             "replaced_key_of_another_server",
             "the key of the run statement it replaces belongs to another server",
@@ -325,7 +297,6 @@ def test_a_chain_of_reissues_verifies_when_each_replaces_a_revoked_key() -> None
         "re-issued before its key's status began",
         "re-issued by the key it replaces",
         "replacing a key the trust set does not hold",
-        "replacing a key of another purpose",
         "replacing a key of another server",
         "replacing a key not revoked",
         "re-issued after its key was retired",

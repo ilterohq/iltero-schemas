@@ -1,73 +1,65 @@
 {
   "assert": {
-    "any": [
+    "all": [
       {
-        "exists": {
-          "in": "resource.related",
-          "where": {
-            "all": [
-              {
-                "predicate": {
-                  "literal": "configures",
-                  "op": "equal",
-                  "path": "item.relation"
-                }
-              },
-              {
-                "predicate": {
-                  "literal": "aws_s3_bucket_server_side_encryption_configuration",
-                  "op": "equal",
-                  "path": "item.type"
-                }
-              },
-              {
-                "exists": {
-                  "in": "item.resource.after.rule",
-                  "where": {
+        "any": [
+          {
+            "exists": {
+              "in": "resource.related",
+              "where": {
+                "all": [
+                  {
+                    "predicate": {
+                      "literal": "configures",
+                      "op": "equal",
+                      "path": "item.relation"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "literal": "aws_s3_bucket_server_side_encryption_configuration",
+                      "op": "equal",
+                      "path": "item.type"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "literal": "bucket",
+                      "op": "contains",
+                      "path": "item.via"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "literal": [
+                        "instance",
+                        "inferred_instance"
+                      ],
+                      "op": "in",
+                      "path": "item.tool_data.match"
+                    }
+                  },
+                  {
                     "exists": {
-                      "in": "item.apply_server_side_encryption_by_default",
+                      "in": "item.resource.after.rule",
                       "where": {
-                        "predicate": {
-                          "literal": [
-                            "aws:kms",
-                            "aws:kms:dsse"
-                          ],
-                          "op": "in",
-                          "path": "item.sse_algorithm"
+                        "exists": {
+                          "in": "item.apply_server_side_encryption_by_default",
+                          "where": {
+                            "predicate": {
+                              "literal": [
+                                "aws:kms",
+                                "aws:kms:dsse"
+                              ],
+                              "op": "in",
+                              "path": "item.sse_algorithm"
+                            }
+                          }
                         }
                       }
                     }
                   }
-                }
-              }
-            ]
-          }
-        }
-      },
-      {
-        "all": [
-          {
-            "not": {
-              "exists": {
-                "in": "resource.related",
-                "where": {
-                  "all": [
-                    {
-                      "predicate": {
-                        "literal": "configures",
-                        "op": "equal",
-                        "path": "item.relation"
-                      }
-                    },
-                    {
-                      "predicate": {
-                        "literal": "aws_s3_bucket_server_side_encryption_configuration",
-                        "op": "equal",
-                        "path": "item.type"
-                      }
-                    }
-                  ]
-                }
+                ]
               }
             }
           },
@@ -97,6 +89,81 @@
             }
           }
         ]
+      },
+      {
+        "not": {
+          "exists": {
+            "in": "resource.related",
+            "where": {
+              "all": [
+                {
+                  "predicate": {
+                    "literal": "configures",
+                    "op": "equal",
+                    "path": "item.relation"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": "aws_s3_bucket_server_side_encryption_configuration",
+                    "op": "equal",
+                    "path": "item.type"
+                  }
+                },
+                {
+                  "any": [
+                    {
+                      "predicate": {
+                        "literal": "bucket",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "op": "equal",
+                        "path": "item.resource.after.bucket",
+                        "ref": "resource.after.bucket"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "predicate": {
+                    "literal": [
+                      "instance",
+                      "inferred_instance"
+                    ],
+                    "op": "in",
+                    "path": "item.tool_data.match"
+                  }
+                },
+                {
+                  "not": {
+                    "exists": {
+                      "in": "item.resource.after.rule",
+                      "where": {
+                        "exists": {
+                          "in": "item.apply_server_side_encryption_by_default",
+                          "where": {
+                            "predicate": {
+                              "literal": [
+                                "aws:kms",
+                                "aws:kms:dsse"
+                              ],
+                              "op": "in",
+                              "path": "item.sse_algorithm"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
       }
     ]
   },
@@ -118,5 +185,579 @@
   },
   "type": "state",
   "version": "1.0.0",
-  "when": null
+  "when": {
+    "any": [
+      {
+        "exists": {
+          "in": "resource.related",
+          "where": {
+            "all": [
+              {
+                "predicate": {
+                  "literal": [
+                    "aws_cloudtrail",
+                    "aws_s3_object",
+                    "aws_s3_bucket_object",
+                    "aws_s3_object_copy",
+                    "aws_s3_bucket_website_configuration",
+                    "aws_s3_bucket_cors_configuration"
+                  ],
+                  "op": "in",
+                  "path": "item.type"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "predicate": {
+                      "literal": "bucket",
+                      "op": "contains",
+                      "path": "item.via"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "literal": "s3_bucket_name",
+                      "op": "contains",
+                      "path": "item.via"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "exists": {
+          "in": "resource.related",
+          "where": {
+            "all": [
+              {
+                "predicate": {
+                  "literal": "aws_s3_bucket_server_side_encryption_configuration",
+                  "op": "equal",
+                  "path": "item.type"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "predicate": {
+                      "literal": "bucket",
+                      "op": "contains",
+                      "path": "item.via"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "op": "equal",
+                      "path": "item.resource.after.bucket",
+                      "ref": "resource.after.bucket"
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "exists": {
+                    "in": "item.resource.after.rule",
+                    "where": {
+                      "exists": {
+                        "in": "item.apply_server_side_encryption_by_default",
+                        "where": {
+                          "predicate": {
+                            "literal": "AES256",
+                            "op": "equal",
+                            "path": "item.sse_algorithm"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "not": {
+          "any": [
+            {
+              "exists": {
+                "in": "resource.related",
+                "where": {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": "aws_s3_bucket_server_side_encryption_configuration",
+                        "op": "equal",
+                        "path": "item.type"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "bucket",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": [
+                          "instance",
+                          "inferred_instance"
+                        ],
+                        "op": "in",
+                        "path": "item.tool_data.match"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "in": "item.resource.after.rule",
+                        "where": {
+                          "exists": {
+                            "in": "item.apply_server_side_encryption_by_default",
+                            "where": {
+                              "predicate": {
+                                "literal": "AES256",
+                                "op": "equal",
+                                "path": "item.sse_algorithm"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "exists": {
+                "in": "resource.after.server_side_encryption_configuration",
+                "where": {
+                  "exists": {
+                    "in": "item.rule",
+                    "where": {
+                      "exists": {
+                        "in": "item.apply_server_side_encryption_by_default",
+                        "where": {
+                          "predicate": {
+                            "literal": "AES256",
+                            "op": "equal",
+                            "path": "item.sse_algorithm"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "not": {
+          "any": [
+            {
+              "all": [
+                {
+                  "exists": {
+                    "in": "resource.related",
+                    "where": {
+                      "all": [
+                        {
+                          "predicate": {
+                            "literal": "aws_s3_bucket_logging",
+                            "op": "equal",
+                            "path": "item.type"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "literal": "target_bucket",
+                            "op": "contains",
+                            "path": "item.via"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "literal": null,
+                            "op": "not_equal",
+                            "path": "item.resource.after"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "op": "equal",
+                            "path": "item.resource.after.target_bucket",
+                            "ref": "resource.after.bucket"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "exists": {
+                      "in": "resource.related",
+                      "where": {
+                        "all": [
+                          {
+                            "predicate": {
+                              "literal": "aws_s3_bucket_logging",
+                              "op": "equal",
+                              "path": "item.type"
+                            }
+                          },
+                          {
+                            "predicate": {
+                              "literal": "bucket",
+                              "op": "contains",
+                              "path": "item.via"
+                            }
+                          },
+                          {
+                            "predicate": {
+                              "literal": null,
+                              "op": "not_equal",
+                              "path": "item.resource.after"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "exists": {
+                    "in": "resource.related",
+                    "where": {
+                      "all": [
+                        {
+                          "predicate": {
+                            "literal": "aws_s3_bucket",
+                            "op": "equal",
+                            "path": "item.type"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "literal": "logging",
+                            "op": "contains",
+                            "path": "item.via"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "literal": null,
+                            "op": "not_equal",
+                            "path": "item.resource.after"
+                          }
+                        },
+                        {
+                          "exists": {
+                            "in": "item.resource.after.logging",
+                            "where": {
+                              "predicate": {
+                                "op": "equal",
+                                "path": "item.target_bucket",
+                                "ref": "resource.after.bucket"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "not": {
+                    "exists": {
+                      "in": "resource.related",
+                      "where": {
+                        "all": [
+                          {
+                            "predicate": {
+                              "literal": "aws_s3_bucket_logging",
+                              "op": "equal",
+                              "path": "item.type"
+                            }
+                          },
+                          {
+                            "predicate": {
+                              "literal": "bucket",
+                              "op": "contains",
+                              "path": "item.via"
+                            }
+                          },
+                          {
+                            "predicate": {
+                              "literal": null,
+                              "op": "not_equal",
+                              "path": "item.resource.after"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "exists": {
+                "in": "resource.related",
+                "where": {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "aws_lb",
+                          "aws_alb"
+                        ],
+                        "op": "in",
+                        "path": "item.type"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "access_logs",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "not_equal",
+                        "path": "item.resource.after"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "application",
+                        "op": "equal",
+                        "path": "item.resource.after.load_balancer_type"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "in": "item.resource.after.access_logs",
+                        "where": {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": true,
+                                "op": "equal",
+                                "path": "item.enabled"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "op": "equal",
+                                "path": "item.bucket",
+                                "ref": "resource.after.bucket"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "exists": {
+                "in": "resource.related",
+                "where": {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "aws_lb",
+                          "aws_alb"
+                        ],
+                        "op": "in",
+                        "path": "item.type"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "connection_logs",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "not_equal",
+                        "path": "item.resource.after"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "application",
+                        "op": "equal",
+                        "path": "item.resource.after.load_balancer_type"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "in": "item.resource.after.connection_logs",
+                        "where": {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": true,
+                                "op": "equal",
+                                "path": "item.enabled"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "op": "equal",
+                                "path": "item.bucket",
+                                "ref": "resource.after.bucket"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "exists": {
+                "in": "resource.related",
+                "where": {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "aws_lb",
+                          "aws_alb"
+                        ],
+                        "op": "in",
+                        "path": "item.type"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "health_check_logs",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "not_equal",
+                        "path": "item.resource.after"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "application",
+                        "op": "equal",
+                        "path": "item.resource.after.load_balancer_type"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "in": "item.resource.after.health_check_logs",
+                        "where": {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": true,
+                                "op": "equal",
+                                "path": "item.enabled"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "op": "equal",
+                                "path": "item.bucket",
+                                "ref": "resource.after.bucket"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "exists": {
+                "in": "resource.related",
+                "where": {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": "aws_elb",
+                        "op": "equal",
+                        "path": "item.type"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": "access_logs",
+                        "op": "contains",
+                        "path": "item.via"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "not_equal",
+                        "path": "item.resource.after"
+                      }
+                    },
+                    {
+                      "exists": {
+                        "in": "item.resource.after.access_logs",
+                        "where": {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": true,
+                                "op": "equal",
+                                "path": "item.enabled"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "op": "equal",
+                                "path": "item.bucket",
+                                "ref": "resource.after.bucket"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
 }

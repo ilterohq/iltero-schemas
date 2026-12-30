@@ -475,7 +475,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_db_instance",
-              "kind": "rds_instance"
+              "category": "rds_instance"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1644,7 +1644,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_iam_user_login_profile",
-              "kind": "iam_user_console_password"
+              "category": "iam_user_console_password"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1672,7 +1672,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_identitystore_group_membership",
-              "kind": "identity_center_group_membership"
+              "category": "identity_center_group_membership"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1700,7 +1700,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_ssoadmin_permission_set",
-              "kind": "identity_center_permission_set"
+              "category": "identity_center_permission_set"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1728,7 +1728,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_ssoadmin_account_assignment",
-              "kind": "identity_center_account_assignment"
+              "category": "identity_center_account_assignment"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1756,7 +1756,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_ssoadmin_managed_policy_attachment",
-              "kind": "identity_center_policy_attachment"
+              "category": "identity_center_policy_attachment"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1784,7 +1784,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_ssoadmin_permission_set_inline_policy",
-              "kind": "identity_center_inline_policy"
+              "category": "identity_center_inline_policy"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1812,7 +1812,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_ssoadmin_permissions_boundary_attachment",
-              "kind": "identity_center_permissions_boundary"
+              "category": "identity_center_permissions_boundary"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1840,7 +1840,7 @@
               "module": null,
               "provider": "aws",
               "type": "aws_rds_cluster",
-              "kind": "rds_cluster"
+              "category": "rds_cluster"
             }
           ],
           "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
@@ -1868,9 +1868,9 @@
               "module": null,
               "provider": "aws",
               "type": "aws_lambda_function",
-              "kind": {
+              "category": {
                 "__unknown": true,
-                "reason": "kind_unmapped"
+                "reason": "resource_type_not_reviewed"
               }
             }
           ],
@@ -1879,7 +1879,7 @@
       },
       "expected": {
         "status": "unknown",
-        "reason": "item.kind: kind_unmapped",
+        "reason": "item.category: resource_type_not_reviewed",
         "branches": [
           "false",
           "false"

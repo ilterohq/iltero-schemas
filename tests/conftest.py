@@ -28,6 +28,8 @@ from iltero_schemas.opa import CAPABILITIES, OPA_RELEASE_PIN, platform_key
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
+# The files of ``evaluation/`` that are a list of cases, each with its whole input.
+EVALUATION_CASE_FILES = ("cases.json", "s3_log_bucket_encryption.json")
 # The change types a vector folder splits its documents or cases by, one subfolder each.
 CHANGE_TYPES = ("iac", "image")
 # Each folder of cases split by change type, by the folder of the documents its cases name.

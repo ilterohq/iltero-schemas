@@ -52,6 +52,16 @@
     "digest": "sha256:5dbb96074f62a3a585e970413e15b4a46a26c8d83c1d4b5ee4980c656e5abefc"
   },
   {
+    "name": "largest_float_written_as_an_integer_and_first_with_an_exponent",
+    "value": {
+      "integer": 9007199254740991.0,
+      "exponent": 1e+21,
+      "negative_exponent": -1e+21
+    },
+    "canonical": "{\"exponent\":1e+21,\"integer\":9007199254740991,\"negative_exponent\":-1e+21}",
+    "digest": "sha256:e7eba11f4c914ea17a84866addced1cb67f603e929fde3499645232c56f03d5a"
+  },
+  {
     "name": "integers",
     "value": {
       "max": 9007199254740991,

@@ -10,7 +10,6 @@ never a quiet fall back to a lower level.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, model_validator
@@ -19,7 +18,7 @@ from iltero_schemas.models.common.accepted_record import ScannerResultsCounted
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import RUN_STAGES, Digest, ReasonCode, RunStage, Timestamp, plain_text
 from iltero_schemas.models.common.kept_file_storage import KeptFileStorage, KeptFileStorageSetting
-from iltero_schemas.models.common.replacement import KeyId
+from iltero_schemas.models.common.replacement import KeyId, ServerName
 from iltero_schemas.models.common.run_end import (
     LatestAttemptAsRead,
     RunEnding,
@@ -29,7 +28,6 @@ from iltero_schemas.models.common.run_end import (
 from iltero_schemas.models.common.run_settings import RunSettings
 from iltero_schemas.models.common.run_settings_values import ExceptionsApprovedByTheRunStarter
 from iltero_schemas.models.common.run_statement import (
-    ACCEPTED_LISTINGS,
     CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
     RunStatementReissueReason,
@@ -37,23 +35,16 @@ from iltero_schemas.models.common.run_statement import (
 from iltero_schemas.models.common.run_statement_gaps import UploadBudgetExceeded
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.models.common.verification_states import (
-    BUNDLE_SIGNATURE_CHECKED,
-    INTEGRITY_FAILED,
-    REFUSED_BY_SERVER,
-    RUN_STATEMENT,
-    RUNTIME_FILES_NOT_GIVEN,
-    Result,
+    NOT_GIVEN_RESULTS,
 )
 from iltero_schemas.statement.reasons import (
     ANOTHER_RUN,
-    POLICY_RESULTS_REFUSALS,
     RECORD_DIFFERENCES,
     RECORD_NOTES,
     RECORD_REFUSED_BY_THE_SERVER,
     RUN_STATEMENT_DOES_NOT_HOLD,
-    SCANNER_RESULTS_REFUSALS,
 )
-from iltero_schemas.trust.operator import MAX_OPERATOR_NAME_LENGTH, ListedIn
+from iltero_schemas.trust.keys import MAX_OPERATOR_NAME_LENGTH, operator_name
 
 __all__ = [
     "AssignedTrustLevel",
@@ -65,8 +56,10 @@ __all__ = [
     "OperatorName",
     "PartNotCompared",
     "RECORDS_OF_THE_UNIT_DISAGREE",
+    "RUN_STATEMENT_KEY_NOT_HELD",
     "ReportedReplacement",
     "ReportedRunEnd",
+    "ReportedSigningKeysFile",
     "RunStatementFindings",
     "STATEMENT_PROBLEMS",
     "STATEMENT_PROBLEM_MAX_LENGTH",
@@ -76,13 +69,13 @@ __all__ = [
     "TRUST_LEVEL_RESULTS",
     "TrustLevel",
     "WITH_A_PROBLEM_REASONS",
-    "trust_level_problem",
 ]
 
 TrustLevel = Literal["policy_enforced", "self_attested"]
 RECORDS_OF_THE_UNIT_DISAGREE = "records_of_the_unit_disagree"
 OTHER_RECORD_WRONG_FILE = "other_record_wrong_file"
 OTHER_RECORDS_NOT_GIVEN = "other_records_not_given"
+RUN_STATEMENT_KEY_NOT_HELD = "run_statement_key_not_held"
 # The trust level a verifier assigns a record, each with its reason. run_statement: a run statement that verified lists
 # the record as one the server accepted (the record that counts, or an earlier copy, for the stages it holds), and the
 # record differs from it in nothing. run_opened_locally: the tool opened the run, so no server signs for it.
@@ -90,30 +83,37 @@ OTHER_RECORDS_NOT_GIVEN = "other_records_not_given"
 # run statement lists the record as one the server refused. not_checked_by_the_server: the run statement lists the
 # record as one the server received and could not check. When it lists the same bytes both ways, the entry at the
 # record's own unit and latest stage decides, and a refusal when neither is there (``record_listing.gap_listing``).
-# run_statement_does_not_hold: the statement given does not verify, or does not hold for this record; the report lists
-# why. integrity_failed: the record and the files it cites do not hold together, so whatever a statement says of it,
-# nothing it says of itself is taken.
+# run_statement_does_not_hold: the statement given does not verify for another reason than a key the reader does not
+# hold, or does not hold for this record; the report lists why. integrity_failed: the record and the files it cites do
+# not hold together, so whatever a statement says of it, nothing it says of itself is taken.
 # runtime_files_not_given: a file of a runtime check the record lists is not given and the run statement, if one is
 # given, accepts the record, so the record is not verified. When the files not given are the only problem and the
 # statement does not accept the record, the reason is the statement's own (refused_by_server,
-# not_checked_by_the_server or run_statement_does_not_hold).
+# not_checked_by_the_server, run_statement_does_not_hold or run_statement_key_not_held).
+# signing_key_not_held: a stage's served bundle names a signing key the reader's signing keys file does not list, or the
+# reader was given no such file, and no check that needs no key found a problem. It gives way to the same reasons as
+# runtime_files_not_given, and comes before it.
 # records_of_the_unit_disagree: the record disagrees with another record of its unit and run the verifier was given
 # (``unit_records`` lists where; ``UnitRecordsFinding.fails_the_record`` decides). When a run statement verified, only a
 # disagreement between two records that each count at a stage of the unit fails the record, and so does a fixed part
 # that differs between two records the statement accepted; with none, any disagreement the record is part of fails it.
-# Any other disagreement stays a finding of the report. A reason that already
-# says the record itself does not hold wins: integrity_failed, then the run statement's own refused_by_server,
-# not_checked_by_the_server and run_statement_does_not_hold. Otherwise this reason replaces run_statement,
-# run_opened_locally, no_statement_given and runtime_files_not_given: a disagreement that was found is a problem the
-# report states, which a file not given only leaves undecided.
+# Any other disagreement stays a finding of the report. A reason that already says the record itself does not hold wins:
+# integrity_failed, then the run statement's own refused_by_server, not_checked_by_the_server and
+# run_statement_does_not_hold. Otherwise this reason replaces run_statement, run_statement_key_not_held,
+# run_opened_locally, no_statement_given, runtime_files_not_given and signing_key_not_held: a disagreement that was
+# found is a problem the report states, which a file or key not given only leaves undecided.
 # other_record_wrong_file: the verifier was required to compare every record the run statement lists as accepted
 # for the unit, and for one of them it was given a file that is not that record (``unit_records`` names the records).
 # It is a problem like a disagreement and wins over the same reasons, but not over a reason that already says the
 # record itself does not hold or a disagreement.
 # other_records_not_given: the verifier was required to compare every accepted record, the run statement accepts the
 # record, nothing fails it, and some accepted record of the unit was not given or was left unread (``unit_records``
-# names them), so the record is not policy_enforced. It comes after runtime_files_not_given; the lists of records not
-# given and not read are filled whatever reason comes first.
+# names them), so the record is not policy_enforced. It comes after signing_key_not_held and runtime_files_not_given;
+# the lists of records not given and not read are filled whatever reason comes first.
+# run_statement_key_not_held: the run statement names a signing key the reader's signing keys file does not list, or the
+# reader was given no such file, so its signature was not checked and nothing it says is taken. The reason counts as a
+# problem. It gives way to integrity_failed and records_of_the_unit_disagree, and comes before signing_key_not_held and
+# runtime_files_not_given.
 TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
     {
         ("policy_enforced", "run_statement"),
@@ -123,10 +123,11 @@ TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
         ("self_attested", "not_checked_by_the_server"),
         ("self_attested", "run_statement_does_not_hold"),
         ("self_attested", "integrity_failed"),
-        ("self_attested", "runtime_files_not_given"),
+        *(("self_attested", reason) for reason in NOT_GIVEN_RESULTS),
         ("self_attested", RECORDS_OF_THE_UNIT_DISAGREE),
         ("self_attested", OTHER_RECORD_WRONG_FILE),
         ("self_attested", OTHER_RECORDS_NOT_GIVEN),
+        ("self_attested", RUN_STATEMENT_KEY_NOT_HELD),
     }
 )
 # Long enough for a sentence about what a comparison found.
@@ -135,7 +136,7 @@ STATEMENT_PROBLEM_MAX_LENGTH = 1024
 # level report instead.
 STATEMENT_PROBLEMS = RUN_STATEMENT_DOES_NOT_HOLD | (RECORD_DIFFERENCES - {RECORD_REFUSED_BY_THE_SERVER})
 Sentence = Annotated[str, Field(min_length=1, max_length=STATEMENT_PROBLEM_MAX_LENGTH), AfterValidator(plain_text)]
-OperatorName = Annotated[str, Field(min_length=1, max_length=MAX_OPERATOR_NAME_LENGTH), AfterValidator(plain_text)]
+OperatorName = Annotated[str, Field(min_length=1, max_length=MAX_OPERATOR_NAME_LENGTH), AfterValidator(operator_name)]
 
 
 class AssignedTrustLevel(StrictModel):
@@ -156,27 +157,29 @@ class AssignedTrustLevel(StrictModel):
         return self
 
 
+class ReportedSigningKeysFile(StrictModel):
+    """The signing keys file the reader checked signatures with, as the file describes itself, and its digest. The
+    reader was given the file: the report shows which one, not that it is the server's own. A key withdrawn after
+    ``issued_at`` is not known from it."""
+
+    operator: OperatorName
+    """Who operates the server, as the file names them."""
+    server: ServerName
+    """The server the file's keys belong to."""
+    issued_at: Timestamp
+    """When the file was issued."""
+    expires_at: Timestamp | None
+    """When the file expires, to compare with when the report was written: an expired file may not know of a key
+    withdrawn since. Null when the file has no such date. Its expiry alone stops no signature from verifying."""
+    digest: Digest
+    """The digest of the file's exact bytes, to compare with the file the server serves."""
+
+
 class StatementTrustRoot(StrictModel):
-    """The key that signed the run statement, the file of the trust set that lists it (``iltero``, the file the contract
-    package ships, or ``operator``, an operator's trust file the reader gave), the operator's name when an operator's
-    file lists it (null otherwise), and the digest of the trust data the reader checked against: the digest of Iltero's
-    file alone, or, with an operator's file too, the digest of the sorted list of the two files' digests."""
+    """The key that signed the run statement, one the report's ``signing_keys_file`` lists."""
 
     key_id: KeyId
     """The id of the key that signed the run statement."""
-    listed_in: ListedIn
-    """The trust file that lists the key: ``iltero``, the file the contract package ships; ``operator``, an
-    operator's trust file the reader gave."""
-    operator: OperatorName | None
-    """The operator's name when an operator's trust file lists the key; null otherwise."""
-    trust_data_digest: Digest
-    """The digest of the trust data the reader checked the key against."""
-
-    @model_validator(mode="after")
-    def _operator_named(self) -> StatementTrustRoot:
-        if (self.operator is not None) != (self.listed_in == "operator"):
-            raise ValueError("a trust root names an operator exactly when an operator's trust file lists its key")
-        return self
 
 
 class StatementFinding(StrictModel):
@@ -374,104 +377,6 @@ WITH_A_PROBLEM_REASONS = frozenset(
         "integrity_failed",
         RECORDS_OF_THE_UNIT_DISAGREE,
         OTHER_RECORD_WRONG_FILE,
+        RUN_STATEMENT_KEY_NOT_HELD,
     }
 )
-
-
-def trust_level_problem(
-    level: AssignedTrustLevel,
-    root: StatementTrustRoot | None,
-    found: RunStatementFindings | None,
-    results: Mapping[str, Result],
-) -> str | None:
-    """Why the trust level, the trust root, the run statement's findings and the property ``results`` of one report
-    conflict, or None when they agree. What the report says of the other records of the unit is checked apart
-    (``report_trust_unit_records``)."""
-    integrity = results["integrity"]
-    reason = level.reason
-    verified = found is not None and found.digest is not None
-    problems = found is not None and bool(found.problems)
-    policy_enforced = level.level == "policy_enforced"
-    accepted_without_problem = verified and found is not None and found.listed_as in ACCEPTED_LISTINGS and not problems
-    signed = [
-        name for name, result in results.items() if result[0] == "verified" and result != BUNDLE_SIGNATURE_CHECKED
-    ]
-    rules = (
-        ((root is not None) == verified, "a report names a trust root exactly when a run statement verified"),
-        (
-            reason not in NO_STATEMENT_REASONS or found is None,
-            f"a record whose trust level reason is {reason} was given no run statement",
-        ),
-        (
-            not problems or reason in WITH_A_PROBLEM_REASONS - {RECORDS_OF_THE_UNIT_DISAGREE, OTHER_RECORD_WRONG_FILE},
-            "a run statement with a problem gives a trust level whose reason says so",
-        ),
-        (
-            reason != "run_statement_does_not_hold" or problems,
-            "a run statement that does not hold has a problem the report lists",
-        ),
-        (
-            reason != "refused_by_server" or (found is not None and found.listed_as == "refused"),
-            "a record whose trust level reason is refused_by_server is one the run statement lists as refused",
-        ),
-        (
-            reason != "not_checked_by_the_server" or (found is not None and found.listed_as == "not_checked"),
-            "a record whose trust level reason is not_checked_by_the_server is one the run statement lists as not "
-            "checked",
-        ),
-        (
-            integrity == RUNTIME_FILES_NOT_GIVEN or (reason == "refused_by_server") == (integrity == REFUSED_BY_SERVER),
-            "a record's integrity failed as refused_by_server exactly when its trust level reason is refused_by_server",
-        ),
-        (
-            (reason == "integrity_failed") == (integrity == INTEGRITY_FAILED),
-            "a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
-        ),
-        (
-            reason != "runtime_files_not_given" or found is None or accepted_without_problem,
-            "a record whose trust level reason is runtime_files_not_given was given no run statement, or one that "
-            "verified, lists the record as accepted and has no problem",
-        ),
-        (
-            (reason == "runtime_files_not_given")
-            or integrity != RUNTIME_FILES_NOT_GIVEN
-            or reason
-            in (
-                "refused_by_server",
-                "not_checked_by_the_server",
-                "run_statement_does_not_hold",
-                RECORDS_OF_THE_UNIT_DISAGREE,
-                OTHER_RECORD_WRONG_FILE,
-            ),
-            "a record's integrity could not be decided for want of its files only when its trust level reason is "
-            "runtime_files_not_given, records_of_the_unit_disagree, other_record_wrong_file, or the run "
-            "statement's own: refused_by_server, not_checked_by_the_server or run_statement_does_not_hold",
-        ),
-        (
-            reason != "runtime_files_not_given" or integrity == RUNTIME_FILES_NOT_GIVEN,
-            "a record whose trust level reason is runtime_files_not_given has its integrity not decided for want of "
-            "its files",
-        ),
-        (
-            not policy_enforced or (found is not None and found.listed_as in ACCEPTED_LISTINGS),
-            "a policy_enforced record is one a run statement that verified lists as accepted",
-        ),
-        (
-            (integrity == RUN_STATEMENT) == policy_enforced,
-            "a record's integrity is verified by a run statement exactly when its trust level is policy_enforced",
-        ),
-        (
-            (found is not None and found.settings is not None) == policy_enforced,
-            "a report shows a run statement's settings exactly when its trust level is policy_enforced",
-        ),
-        (not signed or policy_enforced, "a property is verified by a run statement only for a policy_enforced record"),
-        (
-            results["policy_results"][1] not in POLICY_RESULTS_REFUSALS or reason == "refused_by_server",
-            "a record's policy results failed with a refusal only when its trust level reason is refused_by_server",
-        ),
-        (
-            results["scanner_reports"][1] not in SCANNER_RESULTS_REFUSALS or reason == "refused_by_server",
-            "a record's scanner reports failed with a refusal only when its trust level reason is refused_by_server",
-        ),
-    )
-    return next((message for holds, message in rules if not holds), None)

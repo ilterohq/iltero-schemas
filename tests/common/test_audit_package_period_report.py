@@ -419,3 +419,17 @@ def test_a_rolled_out_deploy_is_counted_as_policy_enforced_only_when_every_recor
 def test_a_rolled_out_deploy_given_a_wrong_other_record_is_not_counted_and_is_a_record_with_a_problem() -> None:
     facts = _facts("a_rolled_out_deploy_run_given_an_other_record_that_is_not_that_record")
     assert facts.counts == () and len(facts.gaps["records_with_a_problem"]) == 1
+
+
+def test_a_run_whose_statement_key_is_not_listed_is_named_with_its_reason_and_not_counted() -> None:
+    facts = _facts("a_run_whose_statement_names_a_key_the_signing_keys_file_does_not_list")
+    assert facts.counts == ()
+    (gap,) = facts.gaps["runs_with_problems"]
+    assert (gap["run_id"], gap["reasons"]) == (FIRST_RUN, ["key_not_trusted"])
+
+
+def test_a_record_whose_signing_key_is_not_listed_is_named_with_its_reason_and_not_counted() -> None:
+    facts = _facts("a_record_whose_bundle_names_a_key_the_signing_keys_file_does_not_list")
+    assert facts.counts == ()
+    (gap,) = facts.gaps["records_with_a_problem"]
+    assert (gap["run_id"], gap["unit"], gap["reason"]) == (FIRST_RUN, "root", "signing_key_not_held")

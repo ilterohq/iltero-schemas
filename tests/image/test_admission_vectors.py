@@ -43,8 +43,7 @@ def test_each_case_gives_the_decision_it_records(case: dict[str, Any]) -> None:
         record,
         statement,
         expectations_of(case["expectations"]),
-        iltero=TRUST_SETS[case["trust_set"]],
-        operator=None,
+        keys=TRUST_SETS[case["trust_set"]],
         signature_check=verify_es256,
     )
     assert {field: getattr(decision, field) for field in FIELDS} == case["expected"]

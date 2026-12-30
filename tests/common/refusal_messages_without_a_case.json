@@ -1,10 +1,10 @@
 [
  {
-  "message": "admission/image/attached_layers.py: the run statement does not verify: it is larger than a run statement may be",
+  "message": "admission/image/attached_layers.py: the run statement could not be verified: it is larger than a run statement may be",
   "folder": "admission/image"
  },
  {
-  "message": "admission/image/attached_layers.py: the run statement does not verify: it is not the layer it names",
+  "message": "admission/image/attached_layers.py: the run statement could not be verified: it is not the layer it names",
   "folder": "admission/image"
  },
  {
@@ -101,10 +101,6 @@
  },
  {
   "message": "ast/parse.py: each path segment is a name: a letter or _, then letters, digits, _ or -",
-  "folder": "assertions_invalid"
- },
- {
-  "message": "ast/parse.py: integer outside […, …]",
   "folder": "assertions_invalid"
  },
  {
@@ -284,10 +280,6 @@
   "folder": "new: bundles_invalid"
  },
  {
-  "message": "bundle/check.py: the descriptor's key_id names a key that is not for signing assertion bundles",
-  "folder": "new: bundles_invalid"
- },
- {
   "message": "bundle/check.py: the digests the descriptor gives are not those of its sources",
   "folder": "new: bundles_invalid"
  },
@@ -352,10 +344,6 @@
   "folder": "new: bundles_invalid"
  },
  {
-  "message": "bundle/read_back.py: the pinned key_id names a key that is not for signing assertion bundles",
-  "folder": "new: bundles_invalid"
- },
- {
   "message": "bundle/read_back.py: the pinned key_id names a key the trust set never held",
   "folder": "new: bundles_invalid"
  },
@@ -381,10 +369,6 @@
  },
  {
   "message": "canonical/common/encoding.py: a string holds a character with no canonical form",
-  "folder": "canonical"
- },
- {
-  "message": "canonical/common/encoding.py: an integer is outside the range JSON numbers hold exactly",
   "folder": "canonical"
  },
  {
@@ -968,15 +952,15 @@
   "folder": "assertions_invalid"
  },
  {
+  "message": "models/common/assertion.py: categories must be … resource categories: …",
+  "folder": "assertions_invalid"
+ },
+ {
+  "message": "models/common/assertion.py: categories must not repeat a category",
+  "folder": "assertions_invalid"
+ },
+ {
   "message": "models/common/assertion.py: change_type is missing: give iac_change or image_release, or null for an assertion about any change",
-  "folder": "assertions_invalid"
- },
- {
-  "message": "models/common/assertion.py: kinds must be … resource kinds: …",
-  "folder": "assertions_invalid"
- },
- {
-  "message": "models/common/assertion.py: kinds must not repeat a kind",
   "folder": "assertions_invalid"
  },
  {
@@ -988,7 +972,7 @@
   "folder": "assertions_invalid"
  },
  {
-  "message": "models/common/assertion.py: provider must be one whose resource kinds a selector can name: …",
+  "message": "models/common/assertion.py: provider must be one whose resource categories a selector can name: …",
   "folder": "assertions_invalid"
  },
  {
@@ -1200,10 +1184,6 @@
   "folder": "contexts_invalid/iac"
  },
  {
-  "message": "models/common/context.py: every entry names the kind the … table gives its type",
-  "folder": "contexts_invalid/iac"
- },
- {
   "message": "models/common/context.py: plan.source_commit must be the source commit",
   "folder": "contexts_invalid/iac"
  },
@@ -1220,12 +1200,12 @@
   "folder": "contexts_invalid/iac"
  },
  {
-  "message": "models/common/context_parts.py: every entry names the kind the … table gives its type",
+  "message": "models/common/context_parts.py: related.tool_data is keyed by the tool …",
   "folder": "contexts_invalid/iac"
  },
  {
-  "message": "models/common/context_parts.py: related.tool_data is keyed by the tool …",
-  "folder": "contexts_invalid/iac"
+  "message": "models/common/coverage.py: 1 check's own condition was not evaluated, so its result comes only from a scanner",
+  "folder": "records_invalid/iac"
  },
  {
   "message": "models/common/coverage.py: a stage's substituted inputs are sorted by source",
@@ -1237,6 +1217,10 @@
  },
  {
   "message": "models/common/coverage.py: evaluator errors outweighed by another evaluator's verdict on the same assertion: …",
+  "folder": "records_invalid/iac"
+ },
+ {
+  "message": "models/common/coverage.py: no scanner decided … … that only a scanner can decide, and the run did not require a scanner result for …",
   "folder": "records_invalid/iac"
  },
  {
@@ -1260,11 +1244,11 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/coverage.py: the server accepted a later deployment record of the unit but no applied identities document from that run, so a resource that run added or replaced could not be matched to the unit",
+  "message": "models/common/coverage_gaps.py: the server accepted a later deployment record of the unit but no applied identities document from that run, so a resource that run added or replaced could not be matched to the unit",
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/coverage.py: the server served no applied identities document for the unit, so no resource could be matched to the unit",
+  "message": "models/common/coverage_gaps.py: the server served no applied identities document for the unit, so no resource could be matched to the unit",
   "folder": "records_invalid/iac"
  },
  {
@@ -1273,6 +1257,10 @@
  },
  {
   "message": "models/common/coverage.py: upstream inputs replaced with placeholders: …",
+  "folder": "records_invalid/iac"
+ },
+ {
+  "message": "models/common/coverage.py: … checks' own conditions were not evaluated, so their results come only from scanners",
   "folder": "records_invalid/iac"
  },
  {
@@ -1468,11 +1456,11 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/evidence_status.py: {count} plan {resources} in scope from {sources} provider {source_word} no reviewed kind table describes",
+  "message": "models/common/evidence_status.py: {count} plan {resources} in scope from {sources} provider {source_word} no reviewed category table describes",
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/evidence_status.py: {count} plan {resources} in scope from {sources} provider {source_word} with no resource kinds a check can name",
+  "message": "models/common/evidence_status.py: {count} plan {resources} in scope from {sources} provider {source_word} with no resource categories a check can name",
   "folder": "records_invalid/iac"
  },
  {
@@ -1748,10 +1736,6 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/policy_result_differences.py: the server gives one outcome for each evaluation it decides again",
-  "folder": "policy_result_differences"
- },
- {
   "message": "models/common/policy_source.py: a hand-written policy is never for the runtime stage: a runtime check runs no policy engine",
   "folder": "contexts_invalid/iac"
  },
@@ -1936,23 +1920,23 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/report_results.py: the … stage's scanners ran under the scanner pin …, not the one Iltero ships, so their runs were not compared with it…",
+  "message": "models/common/report_results.py: the … stage relies on scanner runs made under the scanner pin …, not the one Iltero ships, so the scanner release and how it was run were not compared with it…",
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/report_trust.py: a record whose trust level reason is not_checked_by_the_server is one the run statement lists as not checked",
+  "message": "models/common/report_trust_agreement.py: a record whose trust level reason is not_checked_by_the_server is one the run statement lists as not checked",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "models/common/report_trust.py: a record whose trust level reason is refused_by_server is one the run statement lists as refused",
+  "message": "models/common/report_trust_agreement.py: a record whose trust level reason is refused_by_server is one the run statement lists as refused",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "models/common/report_trust.py: a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
+  "message": "models/common/report_trust_agreement.py: a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "models/common/report_trust.py: a record's policy results failed with a refusal only when its trust level reason is refused_by_server",
+  "message": "models/common/report_trust_agreement.py: a record's policy results failed with a refusal only when its trust level reason is refused_by_server",
   "folder": "reports_invalid/iac"
  },
  {
@@ -2016,15 +2000,15 @@
   "folder": "run_statements_invalid/iac"
  },
  {
+  "message": "models/common/run_settings.py: a run's settings name each expected stage once, in the order of the lifecycle",
+  "folder": "run_statements_invalid/iac"
+ },
+ {
   "message": "models/common/run_statement.py: a run statement names each subject once, sorted by unit",
   "folder": "run_statements_invalid/iac"
  },
  {
   "message": "models/common/run_statement.py: a run statement names every unit of the run once, in the order of run.units",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_settings.py: a run's settings name each expected stage once, in the order of the lifecycle",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -2368,10 +2352,6 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/apply_job_results.py: the check's evaluation ended in error, which decides nothing; this result is read from the details kept",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/iac/apply_job_results.py: the plan the apply job reports it rendered is not the evaluated plan",
   "folder": "records_invalid/iac"
  },
@@ -2381,10 +2361,6 @@
  },
  {
   "message": "models/iac/apply_job_results.py: … resources differ",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/iac/apply_job_results.py: …; the check's evaluation ended in error, which decides nothing; this result is read from the details kept",
   "folder": "records_invalid/iac"
  },
  {
@@ -2520,19 +2496,11 @@
   "folder": "local_exceptions_invalid"
  },
  {
-  "message": "models/iac/plan_coverage.py: a source its provider's kind table was not reviewed against",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/iac/plan_coverage.py: does not list the provider source gaps the plan it counted gives",
+  "message": "models/iac/plan_coverage.py: a source its provider's category table was not reviewed against",
   "folder": "records_invalid/iac"
  },
  {
   "message": "models/iac/plan_coverage.py: every entry of the plan's resource list is an object",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/iac/plan_coverage.py: is not what the plan it counted leaves out",
   "folder": "records_invalid/iac"
  },
  {
@@ -2680,7 +2648,7 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/runtime_drift_check.py: names as drifted only resources the readings read",
+  "message": "models/iac/runtime_drift_check.py: names as different only resources the readings read",
   "folder": "records_invalid/iac"
  },
  {
@@ -3452,7 +3420,7 @@
   "folder": "scanner_evidence/iac"
  },
  {
-  "message": "models/iac/scanner_requirements.py: can never be met for … at the … stage: every member mapped to it names resources only when they fail",
+  "message": "models/iac/scanner_requirements.py: can never give … a pass at the … stage: every scanner of the group that is mapped to it names resources only when they fail",
   "folder": "scanner_evidence/iac"
  },
  {
@@ -5452,10 +5420,6 @@
   "folder": "run_lists_invalid"
  },
  {
-  "message": "run_list/payload.py: the envelope's payload is not a run list this contract reads",
-  "folder": "run_lists_invalid"
- },
- {
   "message": "run_list/payload.py: the envelope's payload is not the canonical JSON (RFC 8785) of its run list",
   "folder": "run_lists_invalid"
  },
@@ -5521,10 +5485,6 @@
  },
  {
   "message": "run_list/verify.py: the key of the run list it replaces is not revoked, so that run list still stands",
-  "folder": "run_lists_invalid"
- },
- {
-  "message": "run_list/verify.py: the key of the run list it replaces is trusted for another purpose than run lists",
   "folder": "run_lists_invalid"
  },
  {
@@ -5748,6 +5708,10 @@
   "folder": "reports_invalid/iac"
  },
  {
+  "message": "statement/differences.py: the {} stage loaded a bundle signed by a key the signing keys file does not list",
+  "folder": "reports_invalid/iac"
+ },
+ {
   "message": "statement/differences.py: the {} stage loaded another bundle than the one the run's settings name",
   "folder": "reports_invalid/iac"
  },
@@ -5777,6 +5741,10 @@
  },
  {
   "message": "statement/differences.py: the … stage loaded a bundle signed by a key that is not one of the server that opened the run",
+  "folder": "reports_invalid/iac"
+ },
+ {
+  "message": "statement/differences.py: the … stage loaded a bundle signed by a key the signing keys file does not list",
   "folder": "reports_invalid/iac"
  },
  {
@@ -5956,10 +5924,6 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "statement/verify.py: the envelope's payload is not a run statement this contract reads",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "statement/verify.py: the key of the run statement it replaces belongs to another server",
   "folder": "run_statements_invalid/iac"
  },
@@ -5969,10 +5933,6 @@
  },
  {
   "message": "statement/verify.py: the key of the run statement it replaces is not revoked, so that statement still stands",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "statement/verify.py: the key of the run statement it replaces is trusted for another purpose than run statements",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -6004,31 +5964,43 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "statement/verify.py: the run statement's key is not one the trust set holds",
+  "message": "statement/verify.py: the run statement's signature does not verify with its key",
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "statement/verify.py: the run statement's signature does not verify with its key",
-  "folder": "run_statements_invalid/iac"
+  "message": "trust/file_history.py: issued_at … is not later than …, the earlier file's",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/file_history.py: key … was removed",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/file_history.py: the file is for the server …, and the earlier file is for …",
+  "folder": "signing_keys"
  },
  {
   "message": "trust/keys.py: a development key (dev-…) is not trusted here",
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: a trust file holds no …: it is plain JSON",
+  "message": "trust/keys.py: a signing keys file holds no …: it is plain JSON",
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: a trust file is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "message": "trust/keys.py: a signing keys file is a JSON document in UTF-8, nested no deeper than a reader can follow",
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: a trust file is a JSON document in UTF-8, with no byte order mark",
+  "message": "trust/keys.py: a signing keys file is a JSON document in UTF-8, with no byte order mark",
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: a trust file names each key once",
+  "message": "trust/keys.py: a signing keys file is at most … bytes",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: a signing keys file names each key once",
   "folder": "signing_keys"
  },
  {
@@ -6036,7 +6008,23 @@
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: keys: must be a list",
+  "message": "trust/keys.py: expires_at: must be later than issued_at",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: issued_at: must be a real date and time",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: issued_at: must be an RFC 3339 UTC timestamp ending in Z",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: key ….…: must not be later than the file's issued_at",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: keys: must be a list of at least one key",
   "folder": "signing_keys"
  },
  {
@@ -6060,10 +6048,6 @@
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: keys[…].purpose: must be one of …",
-  "folder": "signing_keys"
- },
- {
   "message": "trust/keys.py: keys[…].status: must be one of …",
   "folder": "signing_keys"
  },
@@ -6076,7 +6060,7 @@
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: kind: must be …",
+  "message": "trust/keys.py: must be 1 to … printable characters, with no space at either end",
   "folder": "signing_keys"
  },
  {
@@ -6085,6 +6069,14 @@
  },
  {
   "message": "trust/keys.py: only a development key",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: operator: …",
+  "folder": "signing_keys"
+ },
+ {
+  "message": "trust/keys.py: server: must be a lower-case host name of at most … characters: labels of letters, digits and '-', not starting or ending with '-', joined by '.'",
   "folder": "signing_keys"
  },
  {
@@ -6112,15 +6104,7 @@
   "folder": "signing_keys"
  },
  {
-  "message": "trust/keys.py: ….purpose: must be one of …",
-  "folder": "signing_keys"
- },
- {
   "message": "trust/keys.py: ….revocation_reason: must be a short lower-case token",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/keys.py: ….server: must be a lower-case host name of at most … characters: labels of letters, digits and '-', not starting or ending with '-', joined by '.'",
   "folder": "signing_keys"
  },
  {
@@ -6176,67 +6160,19 @@
   "folder": "signing_keys"
  },
  {
-  "message": "trust/operator.py: a trust file's digest is sha256: and 64 lowercase hex digits",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: an operator trust file is at most … bytes",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: key …: Iltero's keys hold its id or its public key under another",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: key …: an id starting iltero- is kept for Iltero's own keys",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: key …: an operator trust file may only revoke one of Iltero's keys",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: key …: names another server than the operator trust file",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: kind: must be OperatorSigningKeys",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: operator: must be 1 to … printable characters, with no space at either end",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: server: must be a lower-case host name of at most … characters: labels of letters, digits and '-', not starting or ending with '-', joined by '.'",
-  "folder": "signing_keys"
- },
- {
-  "message": "trust/operator.py: server: names a server that Iltero's own keys belong to",
-  "folder": "signing_keys"
- },
- {
   "message": "verifier/record_results.py: no exceptions result holds for this record, which the record model never allows",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/report.py: Iltero's trust file",
+  "message": "verifier/report.py: no signing keys file was given",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/report.py: the operator trust file of …",
+  "message": "verifier/report.py: the file given does not list it",
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/report.py: the … and … stages' bundles are",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/report.py: the … stage checked its bundle against the trust data …, and the reader holds …",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/report.py: the … stage's bundle is",
+  "message": "verifier/report.py: the … stage says it checked its bundle with another signing keys file, …",
   "folder": "reports_invalid/iac"
  },
  {

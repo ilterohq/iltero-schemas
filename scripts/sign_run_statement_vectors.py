@@ -1,14 +1,12 @@
 """Sign the run statement vectors again, each with the same development key as before.
 
-``refresh_vectors.py`` checks and digests the signed vectors but signs nothing; this script signs them. A key is
-worked out from its key id and a signature from what it signs (``vector_keys.py``), so signing again changes only the
-vectors whose content changed. It makes nine development keys, ``dev-run-statements`` of the development server,
-``dev-operator-run-statements`` of the sample operator's, ``dev-audit-packages``, a key of the audit package
-purpose of the development server, ``dev-audit-packages-successor``, a later key of that purpose that re-issues an
-audit package, and ``dev-run-statements-successor`` and ``dev-run-statements-second-successor``, later keys of the
-development server that re-issue statements. It writes them as the keys of the development trust file
-``vectors/signing_keys/run_statements.json``, and signs with them. A case that needs a key no trust file lists is
-signed with ``dev-unlisted``:
+``refresh_vectors.py`` checks and digests the signed vectors but signs nothing; this script signs them. A key is worked
+out from its key id and a signature from what it signs (``vector_keys.py``), so signing again changes only the vectors
+whose content changed. It signs with ``dev-server-signing-key``, the key of the development server,
+``dev-server-signing-key-successor`` and ``dev-server-signing-key-second-successor``, the later keys that sign again
+what an earlier one signed, and ``dev-operator-signing-key``, the sample operator's.
+``write_trust_vectors.py`` lists them in the development signing keys files. A case that needs a key no signing keys
+file lists is signed with ``dev-unlisted``:
 
 - ``vectors/run_statements/<change type>/<record>.json``: the statement of each record of a tracked run under
   ``vectors/records``, as the server that opened the run would sign it when the run ended. Its subject is the record's
@@ -18,9 +16,9 @@ signed with ``dev-unlisted``:
   ``vectors/run_statement_case_files.py`` lists. The script checks that the package agrees with each case before it
   writes anything;
 - ``vectors/audit_packages/``: the sample audit package's files (``files/``) and the statements that list them
-  (``statements/``), signed with the audit package keys (``audit_package_vector_builders.py``);
+  (``statements/``), signed with the first two keys (``audit_package_vector_builders.py``);
 - ``vectors/audit_package_with_cited_files/statement.json``: the statement of a package that holds the run, its record
-  and every file the record cites, signed with ``dev-audit-packages``;
+  and every file the record cites;
 - ``vectors/audit_packages_invalid/signed_cases.json`` and ``audit_packages_valid/cases.json``: each signed audit
   package statement that is refused or accepted, with the trust set it is checked under
   (``audit_package_vector_verification_cases.py``);
@@ -28,9 +26,8 @@ signed with ``dev-unlisted``:
   statement attached to an image, with the decision ``admit_image`` gives it (the script checks each reason);
 - ``vectors/run_statement_reissues/cases.json``: each case of ``reissue_differences``
   (``run_statement_vector_reissue_cases.py``), checked the same way;
-- ``vectors/run_lists/`` and the run list cases beside it: the sample chain of run lists, signed with the run list
-  keys ``dev-run-lists``, ``dev-run-lists-successor`` and the operator's ``dev-operator-run-lists``
-  (``run_list_vector_files.py``).
+- ``vectors/run_lists/`` and the run list cases beside it: the sample chain of run lists, signed with the
+  development server's keys and the operator's (``run_list_vector_files.py``).
 
 Run ``refresh_vectors.py`` afterwards to update the digests.
 
@@ -51,13 +48,13 @@ from audit_package_vector_verification_cases import cases as audit_package_signe
 from es256 import verify_es256
 from image_admission_vector_cases import admission_cases
 from pydantic import ValidationError
-from run_list_vector_builders import statements_naming_run_lists
+from run_list_vector_builders import IMAGE_RUN_RECORD, SAMPLE_RUN_RECORD, Statements, statements_naming_run_lists
+from run_list_vector_cases import RunListVectors
 from run_list_vector_files import run_list_vector_files
 from run_statement_vector_builders import Signer, payload_of
 from run_statement_vector_cases import cases
-from run_statement_vector_reissue_cases import SECOND_SUCCESSOR_VALID_FROM, SUCCESSOR_VALID_FROM, ReissueCases
+from run_statement_vector_reissue_cases import ReissueCases
 
-from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.statement import (
@@ -69,25 +66,15 @@ from iltero_schemas.statement import (
     verify_run_statement,
 )
 from iltero_schemas.statement.reasons import PAYLOAD_NOT_A_RUN_STATEMENT
-from iltero_schemas.trust import TRUST_FILE_KIND, KeyPurpose, SigningKey
-from iltero_schemas.vectors.vector_run_lists import (
-    OPERATOR_RUN_LIST_KEY_ID,
-    RUN_LIST_KEY_ID,
-    SUCCESSOR_RUN_LIST_KEY_ID,
-)
-from iltero_schemas.vectors.vector_run_lists import SUCCESSOR_VALID_FROM as RUN_LIST_SUCCESSOR_VALID_FROM
+from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
-from iltero_schemas.vectors.vector_run_statements import (
-    AUDIT_PACKAGE_KEY_ID,
-    OPERATOR_RUN_STATEMENT_KEY_ID,
-    OPERATOR_SERVER,
-    RUN_STATEMENT_KEY_ID,
-    SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
-    SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    tracked_records,
+from iltero_schemas.vectors.vector_run_statements import tracked_records
+from iltero_schemas.vectors.vector_signing_keys import (
+    OPERATOR_KEY_ID,
+    SECOND_SUCCESSOR_KEY_ID,
+    SERVER_KEY_ID,
+    SUCCESSOR_KEY_ID,
 )
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry
 from iltero_schemas.vectors.vector_trust_sets import (
     AUDIT_PACKAGE_TRUST_SETS,
     RUN_LIST_TRUST_SETS,
@@ -97,8 +84,6 @@ from iltero_schemas.vectors.vector_trust_sets import (
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
-# The time the first three keys' status began, before every vector run ended.
-VALID_FROM = "2026-01-01T00:00:00Z"
 
 
 def _write(path: Path, document: Any) -> None:
@@ -151,49 +136,21 @@ def _expected(case: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
-    signer, operator = Signer(RUN_STATEMENT_KEY_ID), Signer(OPERATOR_RUN_STATEMENT_KEY_ID)
-    audit_package, audit_package_successor = Signer(AUDIT_PACKAGE_KEY_ID), Signer(SUCCESSOR_AUDIT_PACKAGE_KEY_ID)
-    successor = Signer(SUCCESSOR_RUN_STATEMENT_KEY_ID)
-    second_successor = Signer(SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID)
-    run_list, run_list_successor = Signer(RUN_LIST_KEY_ID), Signer(SUCCESSOR_RUN_LIST_KEY_ID)
-    operator_run_list = Signer(OPERATOR_RUN_LIST_KEY_ID)
-    keys: list[tuple[Signer, str, KeyPurpose, str, str]] = [
-        (signer, RUN_STATEMENT_KEY_ID, "run_statement", DEVELOPMENT_SERVER, VALID_FROM),
-        (operator, OPERATOR_RUN_STATEMENT_KEY_ID, "run_statement", OPERATOR_SERVER, VALID_FROM),
-        (audit_package, AUDIT_PACKAGE_KEY_ID, "audit_package", DEVELOPMENT_SERVER, VALID_FROM),
-        (
-            audit_package_successor,
-            SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
-            "audit_package",
-            DEVELOPMENT_SERVER,
-            SUCCESSOR_VALID_FROM,
-        ),
-        (successor, SUCCESSOR_RUN_STATEMENT_KEY_ID, "run_statement", DEVELOPMENT_SERVER, SUCCESSOR_VALID_FROM),
-        (
-            second_successor,
-            SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
-            "run_statement",
-            DEVELOPMENT_SERVER,
-            SECOND_SUCCESSOR_VALID_FROM,
-        ),
-        (run_list, RUN_LIST_KEY_ID, "run_list", DEVELOPMENT_SERVER, VALID_FROM),
-        (run_list_successor, SUCCESSOR_RUN_LIST_KEY_ID, "run_list", DEVELOPMENT_SERVER, RUN_LIST_SUCCESSOR_VALID_FROM),
-        (operator_run_list, OPERATOR_RUN_LIST_KEY_ID, "run_list", OPERATOR_SERVER, VALID_FROM),
-    ]
-    entries = [
-        active_key_entry(key.public_der, key_id=key_id, purpose=purpose, server=server, valid_from=valid_from)
-        for key, key_id, purpose, server, valid_from in sorted(keys, key=lambda named: named[1])
-    ]
-    trust_file = {"apiVersion": API_VERSION, "kind": TRUST_FILE_KIND, "keys": entries}
-    # The trust sets over these keys, read before their trust file is written.
-    trust_files = {"signing_keys/run_statements.json": json.dumps(trust_file).encode("utf-8")}
-    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS, trust_files)
+    signer, operator = Signer(SERVER_KEY_ID), Signer(OPERATOR_KEY_ID)
+    successor = Signer(SUCCESSOR_KEY_ID)
+    second_successor = Signer(SECOND_SUCCESSOR_KEY_ID)
+    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)
     statements = {name: signer.envelope(payload_of({"record": name})) for name in tracked_records()}
     statements = statements_naming_run_lists(signer, statements)
     reissues = ReissueCases(signer, successor, second_successor)
-    listed = cases(signer, operator, audit_package, reissues)
+    package_files = package_content(statements["iac/tracked_run_post_verify.json"])
+    sample = SamplePackage(package_files, signer, successor)
+    run_lists = RunListVectors(
+        signer, successor, operator, Statements(statements[SAMPLE_RUN_RECORD], statements[IMAGE_RUN_RECORD])
+    )
+    listed = cases(signer, operator, json.loads(sample.valid), run_lists.original, reissues)
     reissue_cases = reissues.difference_cases()
-    admission = admission_cases(signer, run_list, RUN_LIST_KEY_ID, trust_sets)
+    admission = admission_cases(signer, run_lists.original, trust_sets)
     # The package reads each statement and case as written before anything is written.
     wrong = [
         f"{folder}: {case['name']} gives {found}"
@@ -234,7 +191,6 @@ def main() -> int:
     if wrong:
         print("\n".join(wrong), file=sys.stderr)
         return 1
-    _write(VECTORS / "signing_keys" / "run_statements.json", trust_file)
     for name, statement in statements.items():
         _write(VECTORS / "run_statements" / name, statement)
     for file, file_cases in listed.items():
@@ -242,33 +198,24 @@ def main() -> int:
     _write(VECTORS / "run_statement_reissues" / "cases.json", reissue_cases)
     _write(VECTORS / "admission" / "image" / "cases.json", admission)
     package = VECTORS / "audit_packages"
-    content = package_content(statements["iac/tracked_run_post_verify.json"])
-    for path, data in content.items():
+    for path, data in package_files.items():
         (package / "files" / path).parent.mkdir(parents=True, exist_ok=True)
         (package / "files" / path).write_bytes(data)
-    sample = SamplePackage(content, audit_package, audit_package_successor)
     for name, signed in sample.statements().items():
         _write(package / "statements" / f"{name}.json", signed)
     _write(VECTORS / "audit_package_with_cited_files" / "statement.json", json.loads(sample.with_cited_files()))
     _write(VECTORS / "audit_package_reissues" / "cases.json", sample.reissue_cases())
-    package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS, trust_files)
+    package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)
     _write(
         VECTORS / "audit_packages_invalid" / "signed_cases.json",
-        audit_package_signed_cases(sample, signer, package_trust_sets),
+        audit_package_signed_cases(sample, statements["iac/tracked_run_post_verify.json"], package_trust_sets),
     )
     _write(VECTORS / "audit_packages_valid" / "cases.json", audit_package_accepted_cases(sample, package_trust_sets))
-    signers = {
-        "run_list": run_list,
-        "successor": run_list_successor,
-        "operator": operator_run_list,
-        "run_statement": signer,
-        "audit_package": audit_package,
-    }
     for name, document in run_list_vector_files(
-        signers,
-        statements,
+        signer,
+        run_lists,
         reissues,
-        vector_trust_sets(RUN_LIST_TRUST_SETS, trust_files),
+        vector_trust_sets(RUN_LIST_TRUST_SETS),
         trust_sets,
         package_trust_sets,
     ).items():

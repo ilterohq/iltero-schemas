@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:2b0944040e27720cc7f70ffc492e3d5195c1427d3c1b7eddfbbe40c03bb6109e"
+assertion_source_digest := "sha256:d8c5224c4cf8e4fcf045bf85f3aa4e11ac820d10d886c1a09aa3729e43527227"
 
 _has_when := false
 
@@ -17,6 +17,7 @@ _guard := _true
 _check := not_of(any_of([
 	all_of([
 		predicate("in", lookup("resource.type"), literal(["aws_default_security_group", "aws_security_group"])),
+		not_of(predicate("contains", lookup("resource.tool_data.arguments_left_out"), literal("ingress"))),
 		exists_of(lookup("resource.after.ingress"), [where_1(e1) | some e1 in elements(lookup("resource.after.ingress"))]),
 	]),
 	all_of([

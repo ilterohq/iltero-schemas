@@ -2,10 +2,11 @@
 ``sign_run_statement_vectors.py``: re-issues that verify and each that is refused, read with the record vector
 ``iac/tracked_run_deployed.json``, and the cases of ``reissue_differences``.
 
-The keys follow one another as a server rotates them: ``dev-run-statements`` signs the run's statement and is retired
-when ``dev-run-statements-successor``'s status begins, then revoked (the trust set ``development_key_revoked``); the
-successor re-issues the statement, and is in turn retired when ``dev-run-statements-second-successor``'s status begins,
-then revoked (``development_key_and_its_successor_revoked``), and the second successor re-issues the re-issue. The
+The keys follow one another as a server replaces them: ``dev-server-signing-key`` signs the run's statement and is
+retired when ``dev-server-signing-key-successor``'s status begins, then revoked (the trust set
+``development_key_revoked``); the successor re-issues the statement, and is in turn retired when
+``dev-server-signing-key-second-successor``'s status begins, then revoked
+(``development_key_and_its_successor_revoked``), and the second successor re-issues the re-issue. The
 trust set ``development_key_revoked_and_its_successor_retired`` retires the successor without revoking it.
 """
 
@@ -28,21 +29,14 @@ from run_statement_vector_builders import (
 )
 
 from iltero_schemas.canonical import digest
-from iltero_schemas.vectors.vector_run_statements import (
-    ANOTHER_ORGANIZATION_ID,
-    AUDIT_PACKAGE_KEY_ID,
-    OPERATOR_RUN_STATEMENT_KEY_ID,
-    RETENTION_DAYS,
-    RUN_STATEMENT_KEY_ID,
-    SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    days_after,
+from iltero_schemas.vectors.vector_run_statements import ANOTHER_ORGANIZATION_ID, RETENTION_DAYS, days_after
+from iltero_schemas.vectors.vector_signing_keys import (
+    OPERATOR_KEY_ID,
+    SECOND_SUCCESSOR_KEY_ID,
+    SERVER_KEY_ID,
+    SUCCESSOR_KEY_ID,
 )
 
-# When each successor key's status begins: the day ``dev-run-statements`` is retired, after the run of
-# ``iac/tracked_run_deployed.json`` ended, and the day the successor is retired.
-SUCCESSOR_VALID_FROM = "2026-11-26T00:00:00Z"
-SECOND_SUCCESSOR_VALID_FROM = "2026-11-28T00:00:00Z"
 # When each re-issue was made, after the key it replaces was revoked, by the server's clock.
 REISSUED_AT = "2026-11-27T12:00:00Z"
 REISSUED_AGAIN_AT = "2026-11-29T12:00:00Z"
@@ -51,7 +45,7 @@ REISSUED_AGAIN_AT = "2026-11-29T12:00:00Z"
 BEFORE_THE_RUN_ENDED = "2026-11-25T06:00:00Z"
 BEFORE_THE_SUCCESSOR_WAS_VALID = "2026-11-25T12:00:00Z"
 BEFORE_THE_REVOCATION = "2026-11-26T12:00:00Z"
-# A run end after ``dev-run-statements`` was retired, and a re-issue made after the successor was retired, in the trust
+# A run end after the first key was retired, and a re-issue made after the successor was retired, in the trust
 # set that retires it, and one made before the re-issue it replaces.
 AFTER_THE_FIRST_KEY_WAS_RETIRED = "2026-11-26T12:00:00.000Z"
 AFTER_THE_SUCCESSOR_WAS_RETIRED = "2026-11-28T12:00:00Z"
@@ -82,21 +76,19 @@ class ReissueCases:
         self.successor, self.second_successor = successor, second_successor
         self.original = payload_of(DEPLOYED_RECORD)
         self.original_envelope = signer.envelope(self.original)
-        self.first = payload_of(
-            DEPLOYED_RECORD, sets(reissued(digest(self.original), RUN_STATEMENT_KEY_ID, REISSUED_AT))
-        )
-        self.first_envelope = successor.envelope(self.first, key_id=SUCCESSOR_RUN_STATEMENT_KEY_ID)
-        again = reissued(digest(self.first), SUCCESSOR_RUN_STATEMENT_KEY_ID, REISSUED_AGAIN_AT)
+        self.first = payload_of(DEPLOYED_RECORD, sets(reissued(digest(self.original), SERVER_KEY_ID, REISSUED_AT)))
+        self.first_envelope = successor.envelope(self.first, key_id=SUCCESSOR_KEY_ID)
+        again = reissued(digest(self.first), SUCCESSOR_KEY_ID, REISSUED_AGAIN_AT)
         self.second_envelope = second_successor.envelope(
-            payload_of(DEPLOYED_RECORD, sets(again)), key_id=SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID
+            payload_of(DEPLOYED_RECORD, sets(again)), key_id=SECOND_SUCCESSOR_KEY_ID
         )
 
     def by_successor(self, edit: Edit, *, checked: bool = True) -> dict[str, Any]:
         """The deployed record's statement changed by ``edit``, signed by the successor."""
         payload = payload_of(DEPLOYED_RECORD, edit, checked=checked)
-        return self.successor.envelope(payload, key_id=SUCCESSOR_RUN_STATEMENT_KEY_ID)
+        return self.successor.envelope(payload, key_id=SUCCESSOR_KEY_ID)
 
-    def reissue(self, key_id: str = RUN_STATEMENT_KEY_ID, at: str = REISSUED_AT) -> dict[str, Any]:
+    def reissue(self, key_id: str = SERVER_KEY_ID, at: str = REISSUED_AT) -> dict[str, Any]:
         """A re-issue by the successor of the original statement, as signed by ``key_id``, made at ``at``."""
         return self.by_successor(sets(reissued(digest(self.original), key_id, at)))
 
@@ -108,12 +100,12 @@ class ReissueCases:
             "/run/ended_at": AFTER_THE_FIRST_KEY_WAS_RETIRED,
             "/retention/ends_at": days_after(AFTER_THE_FIRST_KEY_WAS_RETIRED, RETENTION_DAYS),
         }
-        without_its_time = {**reissued(digest(self.original), RUN_STATEMENT_KEY_ID, REISSUED_AT), "/reissued_at": None}
+        without_its_time = {**reissued(digest(self.original), SERVER_KEY_ID, REISSUED_AT), "/reissued_at": None}
         invalid: list[Case] = [
             (
                 "statement_not_reissued_signed_with_a_key_not_valid_at_the_run_end",
                 DEPLOYED_RECORD,
-                self.successor.envelope(self.original, key_id=SUCCESSOR_RUN_STATEMENT_KEY_ID),
+                self.successor.envelope(self.original, key_id=SUCCESSOR_KEY_ID),
                 revoked,
                 refused("key_not_valid_at_the_run_end"),
             ),
@@ -144,7 +136,7 @@ class ReissueCases:
             (
                 "statement_reissued_by_the_key_it_replaces",
                 DEPLOYED_RECORD,
-                self.reissue(SUCCESSOR_RUN_STATEMENT_KEY_ID),
+                self.reissue(SUCCESSOR_KEY_ID),
                 revoked,
                 refused("reissued_by_the_replaced_key"),
             ),
@@ -156,16 +148,9 @@ class ReissueCases:
                 refused("replaced_key_not_trusted"),
             ),
             (
-                "statement_reissued_for_a_key_of_another_purpose",
-                DEPLOYED_RECORD,
-                self.reissue(AUDIT_PACKAGE_KEY_ID),
-                revoked,
-                refused("replaced_key_of_another_purpose"),
-            ),
-            (
                 "statement_reissued_for_a_key_of_another_server",
                 DEPLOYED_RECORD,
-                self.reissue(OPERATOR_RUN_STATEMENT_KEY_ID),
+                self.reissue(OPERATOR_KEY_ID),
                 revoked,
                 refused("replaced_key_of_another_server"),
             ),
@@ -200,7 +185,7 @@ class ReissueCases:
             (
                 "statement_reissued_for_a_key_retired_before_its_run_ended",
                 DEPLOYED_RECORD,
-                self.by_successor(sets({**reissued(digest(self.original), RUN_STATEMENT_KEY_ID, REISSUED_AT), **late})),
+                self.by_successor(sets({**reissued(digest(self.original), SERVER_KEY_ID, REISSUED_AT), **late})),
                 revoked,
                 refused("replaced_key_retired_before_the_run_ended"),
             ),
@@ -214,13 +199,20 @@ class ReissueCases:
                 "development_key_and_its_successor_revoked",
                 differs(),
             ),
+            (
+                "statement_of_a_record_whose_assertion_bundle_key_was_revoked",
+                DEPLOYED_RECORD,
+                self.original_envelope,
+                "assertion_bundle_key_revoked",
+                differs(),
+            ),
         ]
         return invalid, valid
 
     def difference_cases(self) -> list[dict[str, Any]]:
         """The cases of ``run_statement_reissues``: a replaced statement and its re-issue, and the codes
         ``reissue_differences`` gives, in order."""
-        first = reissued(digest(self.original), RUN_STATEMENT_KEY_ID, REISSUED_AT)
+        first = reissued(digest(self.original), SERVER_KEY_ID, REISSUED_AT)
         listed: list[tuple[str, Mapping[str, Any], dict[str, Any], list[str]]] = [
             ("reissue_of_the_same_statement", self.original_envelope, self.first_envelope, []),
             ("reissue_of_a_reissue", self.first_envelope, self.second_envelope, []),
@@ -245,13 +237,13 @@ class ReissueCases:
             (
                 "reissue_naming_another_replaced_digest",
                 self.original_envelope,
-                self.by_successor(sets(reissued(OTHER_DIGEST, RUN_STATEMENT_KEY_ID, REISSUED_AT))),
+                self.by_successor(sets(reissued(OTHER_DIGEST, SERVER_KEY_ID, REISSUED_AT))),
                 ["replaced_digest_differs"],
             ),
             (
                 "reissue_naming_another_replaced_key",
                 self.original_envelope,
-                self.by_successor(sets(reissued(digest(self.original), OPERATOR_RUN_STATEMENT_KEY_ID, REISSUED_AT))),
+                self.by_successor(sets(reissued(digest(self.original), OPERATOR_KEY_ID, REISSUED_AT))),
                 ["replaced_key_differs"],
             ),
             (
@@ -260,9 +252,9 @@ class ReissueCases:
                 self.second_successor.envelope(
                     payload_of(
                         DEPLOYED_RECORD,
-                        sets(reissued(digest(self.first), SUCCESSOR_RUN_STATEMENT_KEY_ID, BEFORE_THE_FIRST_REISSUE)),
+                        sets(reissued(digest(self.first), SUCCESSOR_KEY_ID, BEFORE_THE_FIRST_REISSUE)),
                     ),
-                    key_id=SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
+                    key_id=SECOND_SUCCESSOR_KEY_ID,
                 ),
                 ["reissued_before_the_statement_it_replaces"],
             ),

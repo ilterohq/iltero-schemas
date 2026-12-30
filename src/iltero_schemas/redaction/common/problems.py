@@ -12,12 +12,12 @@ these rules find nothing to hide; it does not show that the document holds no se
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, get_args
 
 from iltero_schemas.models.common.redaction import PolicyRuleReason, RedactionReason, SensitiveMarkReason
-from iltero_schemas.redaction.common.apply import RedactionRule, redaction_findings
+from iltero_schemas.redaction.common.apply import NO_SHOWN_SETTINGS, RedactionRule, redaction_findings
 from iltero_schemas.redaction.common.marks import Mark
 from iltero_schemas.redaction.common.paths import PathKey, TreePath, listed_path
 from iltero_schemas.redaction.common.policy import RedactionPolicy
@@ -33,9 +33,10 @@ __all__ = [
 
 # The rules a check applies again to a redacted document: every rule of the policy that reads the document alone, and
 # the tool's marks a reader of the document's kind gives. The reuse of a marked value is applied again only between
-# the attributes that hold it twice (``paths.COPIED_ATTRIBUTES``). The marks of a field a reading leaves out are never
-# applied again.
-NOT_RECHECKED_REASONS: tuple[RedactionReason, ...] = ("field_not_read",)
+# the attributes that hold it twice (``paths.COPIED_ATTRIBUTES``). The marks of a field a reading leaves out
+# (``field_not_read``) and of a value nothing says the sensitivity of (``sensitivity_unknown``) are never applied again:
+# the document alone does not show where they belong.
+NOT_RECHECKED_REASONS: tuple[RedactionReason, ...] = ("field_not_read", "sensitivity_unknown")
 RECHECKED_RULES: tuple[RedactionRule, ...] = (
     *(reason for reason in get_args(SensitiveMarkReason) if reason not in NOT_RECHECKED_REASONS),
     *(reason for reason in get_args(PolicyRuleReason) if reason not in NOT_RECHECKED_REASONS),
@@ -75,13 +76,24 @@ def redaction_problems(
     marks: Sequence[Mark],
     anchors: Sequence[TreePath],
     names: Sequence[TreePath],
+    git_names: Sequence[TreePath] = (),
+    shown_settings: Mapping[TreePath, str] = NO_SHOWN_SETTINGS,
 ) -> RedactionProblems:
     """What ``policy``'s rules, applied again to the redacted ``document`` with the tool's ``marks`` and the ``anchors``
     where its resources' values start and the ``names`` an author chose (never tested as a credential's key), would
-    still hide. A whole marker is never looked inside, and an object holding a key shaped like a credential is listed
-    once and its values not read. Raises ``RedactionError`` for a document nested deeper than a check reads."""
+    still hide. ``git_names`` are the paths of the names of Git branches and tags, and ``shown_settings`` those of the
+    settings whose value is shown, both judged as ``redact`` judges them. A whole marker is never looked inside, and an
+    object holding a key shaped like a credential is listed once and its values not read. Raises ``RedactionError`` for
+    a document nested deeper than a check reads."""
     findings, count = redaction_findings(
-        document, marks, policy, anchors=anchors, names=names, limit=MAX_LISTED_PROBLEMS
+        document,
+        marks,
+        policy,
+        anchors=anchors,
+        names=names,
+        limit=MAX_LISTED_PROBLEMS,
+        git_names=git_names,
+        shown_settings=shown_settings,
     )
     return RedactionProblems(
         tuple(RedactionProblem(_listed(finding.path), finding.at, finding.rule) for finding in findings), count

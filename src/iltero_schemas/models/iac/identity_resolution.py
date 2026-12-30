@@ -25,14 +25,14 @@ from typing import Annotated, Final, Literal, TypeAlias
 
 from pydantic import Field
 
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, type_could_be_of_kind
+from iltero_schemas.categories.common.table import CategoryTable
+from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, type_could_be_of_category
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Address, Timestamp, UnitName, Uuid, nanoseconds_between, parse_timestamp
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.resource_identities import ResolvedIdentity, ResourceIdentities
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.providers.aws import (
-    ARN_SHAPES,
     SCHEME_AWS_ARN,
     AwsReadIdentity,
     account_and_region_of_arn,
@@ -45,8 +45,7 @@ __all__ = [
     "AppliedIndex",
     "AppliedIndexBuilder",
     "Binding",
-    "IDENTIFIED_KINDS",
-    "KIND_OF_IDENTITY",
+    "CATEGORY_OF_IDENTITY",
     "MATCHED",
     "MatchedByIdentifier",
     "NotResolved",
@@ -59,7 +58,6 @@ __all__ = [
     "cloud_key",
     "identity_key",
     "index_applied_documents",
-    "kind_an_identifier_tells",
     "read_identity_named",
     "read_identity_of",
     "resolve_cloud_identity",
@@ -67,7 +65,7 @@ __all__ = [
     "unresolved_types_of",
 ]
 
-# The identity of a resource a reading names, whatever its kind. One variant per provider.
+# The identity of a resource a reading names, whatever its category. One variant per provider.
 ReadIdentity: TypeAlias = Annotated[AwsReadIdentity, Field(discriminator="provider")]
 # The read identity of each provider. One entry per provider.
 READ_IDENTITY_OF_PROVIDER: Mapping[str, type[AwsReadIdentity]] = MappingProxyType({"aws": AwsReadIdentity})
@@ -82,13 +80,9 @@ UnresolvedReasonAtRuntime = Literal[
     "possibly_managed_identity_unknown",
     "not_in_any_applied_identities_served",
 ]
-# What each provider's identifier says of the kind of resource it names, as a kind the contract knows (None for one it
-# does not). One entry per provider.
-KIND_OF_IDENTITY: Mapping[str, Callable[[str], str | None]] = MappingProxyType({"aws": resource_type_of_arn})
-# The kinds each provider's identifier can say a resource is: those it has a rule for. A resource of any other kind has
-# an identifier that is told as no kind, the same as an identifier of a kind the contract does not know. One entry per
-# provider.
-IDENTIFIED_KINDS: Mapping[str, frozenset[str]] = MappingProxyType({"aws": frozenset(ARN_SHAPES)})
+# What each provider's identifier says of the category of the resource it names, as a category the contract knows (None
+# for one it does not). One entry per provider.
+CATEGORY_OF_IDENTITY: Mapping[str, Callable[[str], str | None]] = MappingProxyType({"aws": resource_type_of_arn})
 # The account and the region each provider's identifier names, each None when it names none. One entry per provider.
 ACCOUNT_AND_REGION_OF_IDENTITY: Mapping[str, Callable[[str], tuple[str | None, str | None]]] = MappingProxyType(
     {"aws": account_and_region_of_arn}
@@ -181,8 +175,8 @@ class AppliedIndex:
     """The applied identities documents of a run, indexed once for many resolutions: for each identifier, the latest
     binding the server did not withhold, the identifiers every binding of which was withheld, and the identifiers a
     document lists as deleted; each document's withheld addresses as a set; and the tool and resource type of every
-    unresolved resource of every unit, which a kind is looked up in once. It holds no document, so what a run is served
-    can be read one document at a time."""
+    unresolved resource of every unit, which a category is looked up in once, by the table ``categories``. It holds no
+    document, so what a run is served can be read one document at a time."""
 
     entries: Sequence[AppliedIdentities]
     bound: Mapping[tuple[str, str, str], Binding]
@@ -190,6 +184,7 @@ class AppliedIndex:
     deleted: frozenset[tuple[str, str, str]]
     withheld: Mapping[str, frozenset[str]]
     unresolved_types: frozenset[tuple[IacTool, str | None]]
+    categories: CategoryTable
     possible: dict[tuple[str, str | None], bool]
 
 
@@ -202,9 +197,11 @@ def unresolved_types_of(identities: ResourceIdentities) -> set[tuple[IacTool, st
 
 class AppliedIndexBuilder:
     """Builds an ``AppliedIndex`` from the applied identities documents of a run, given one at a time, so that no more
-    than one is held."""
+    than one is held. ``categories`` are the resource categories the run's record names: this release's for a new
+    record."""
 
-    def __init__(self) -> None:
+    def __init__(self, categories: CategoryTable) -> None:
+        self._categories = categories
         self._entries: list[AppliedIdentities] = []
         self._withheld: dict[str, frozenset[str]] = {}
         self._bound: dict[tuple[str, str, str], Binding] = {}
@@ -243,15 +240,17 @@ class AppliedIndexBuilder:
             deleted=frozenset(self._deleted),
             withheld=self._withheld,
             unresolved_types=frozenset(self._unresolved),
+            categories=self._categories,
             possible={},
         )
 
 
-def index_applied_documents(applied: Iterable[AppliedDocument]) -> AppliedIndex:
+def index_applied_documents(applied: Iterable[AppliedDocument], categories: CategoryTable) -> AppliedIndex:
     """The index of ``applied``: the latest binding of each identifier that was not withheld (by ``bound_at``, then
     unit), the identifiers only withheld bindings name, the identifiers a document lists as deleted, and the withheld
-    addresses of each unit. It assumes ``applied`` holds one document for each unit, as a run is served."""
-    builder = AppliedIndexBuilder()
+    addresses of each unit. It assumes ``applied`` holds one document for each unit, as a run is served. ``categories``
+    are the resource categories of the record it is for; a new record is written with this release's."""
+    builder = AppliedIndexBuilder(categories)
     for document in applied:
         builder.add(document, unresolved_types=unresolved_types_of(document.identities))
     return builder.index()
@@ -259,11 +258,13 @@ def index_applied_documents(applied: Iterable[AppliedDocument]) -> AppliedIndex:
 
 def _could_be_managed(identity: ReadIdentity, index: AppliedIndex) -> bool:
     """Whether a unit lists a resource that has no cloud identity yet could be the one ``identity`` names."""
-    kind = KIND_OF_IDENTITY[identity.provider](identity.value)
-    asked = (identity.provider, kind)
+    category = index.categories.category_an_identifier_tells(
+        identity.provider, CATEGORY_OF_IDENTITY[identity.provider](identity.value)
+    )
+    asked = (identity.provider, category)
     if asked not in index.possible:
         index.possible[asked] = any(
-            type_could_be_of_kind(tool, identity.provider, resource_type, kind)
+            type_could_be_of_category(index.categories, tool, identity.provider, resource_type, category)
             for tool, resource_type in index.unresolved_types
         )
     return index.possible[asked]
@@ -296,12 +297,13 @@ def resolve_in_index(identity: ReadIdentity, index: AppliedIndex, read_at: str) 
 
 
 def resolve_cloud_identity(
-    identity: ReadIdentity, applied: Sequence[AppliedDocument], read_at: str
+    identity: ReadIdentity, applied: Sequence[AppliedDocument], read_at: str, categories: CategoryTable
 ) -> MatchedByIdentifier | NotResolved:
     """The resource of a tracked change ``identity`` is the identifier of, or why it is of none. It assumes ``applied``
     holds one document for each unit, as a run is served.
 
-    ``applied`` is every applied identities document the run was served, ``read_at`` when the cloud was read. The
+    ``applied`` is every applied identities document the run was served, ``read_at`` when the cloud was read, and
+    ``categories`` the resource categories of the record it is for, this release's for a new record. The
     identifier is looked up by exact value in the resolved resources of every document; of the bindings the server did
     not withhold, the one the latest document lists is taken (later by ``bound_at``, then by unit). A binding another
     unit withheld, or a deletion another unit recorded, never displaces it. Only when every binding of the identifier
@@ -309,12 +311,6 @@ def resolve_cloud_identity(
     lists it as deleted by its apply (a document that binds and lists it as deleted at once, as a resource deleted and
     created again in one apply, binds it). A read before the binding's document was recorded says nothing of the
     resource it names. An identifier no document lists is of a resource possibly managed whose identifier the contract
-    could not read when a unit lists an unresolved resource that could be of its kind.
+    could not read when a unit lists an unresolved resource that could be in its category.
     """
-    return resolve_in_index(identity, index_applied_documents(applied), read_at)
-
-
-def kind_an_identifier_tells(provider: str, kind: str | None) -> str | None:
-    """``kind`` when the identifiers of ``provider`` can say a resource is of it, else None, as the identifier of a
-    resource of a kind with no identifier rule is told as no kind."""
-    return kind if kind in IDENTIFIED_KINDS.get(provider, frozenset()) else None
+    return resolve_in_index(identity, index_applied_documents(applied, categories), read_at)

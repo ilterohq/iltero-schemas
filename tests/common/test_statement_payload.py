@@ -92,7 +92,7 @@ def test_a_stage_that_keeps_markers_in_place_of_served_parts_keeps_no_copy() -> 
 def test_the_content_digest_of_a_statement_ignores_what_a_re_issue_sets() -> None:
     statement = read_run_statement(run_statement_payload(*_built()).payload)
     document = statement_document(*statement_parts())
-    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-run-statements", "reason": "signing_key_revoked"}
+    replaces = {"digest": "sha256:" + "0" * 64, "key_id": "dev-server-signing-key", "reason": "signing_key_revoked"}
     document["predicate"].update(replaces=replaces, reissued_at="2026-11-27T12:00:00Z")
     reissued = RunStatement.model_validate(document)
     assert reissued.predicate.replaces is not None

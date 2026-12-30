@@ -157,7 +157,7 @@ def test_a_configuration_the_server_could_not_read_has_no_time_to_compare() -> N
 def test_the_required_reviewers_of_a_review_in_iltero_are_iltero_users_named_by_their_iltero_user_id() -> None:
     APPROVAL.validate_python(_iltero_approval(_required(_account("iltero_user_id", ILTERO_APPROVER))))
     for reviewer in (_account("github", "100"), _group("iltero_user_id", "1")):
-        with pytest.raises(ValidationError, match="are Iltero users, named by their Iltero user id"):
+        with pytest.raises(ValidationError, match="are Iltero users, named by their user id"):
             APPROVAL.validate_python(_iltero_approval(_required(reviewer)))
 
 

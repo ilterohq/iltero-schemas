@@ -1,7 +1,7 @@
 # iltero-schemas documentation
 
-- [How Iltero works](01-how-iltero-works.md): one change followed from the rule to the signed record, with the terms
-  every page uses.
+- [How Iltero works](01-how-iltero-works.md): one change followed from the rule to the record and its trust level,
+  with the terms every page uses.
 - [Documents](02-documents/README.md): every document kind, with one page and example for each main one.
   - Common: [assertion](02-documents/common/01-assertion.md),
     [evaluation input](02-documents/common/02-evaluation-input.md), [event](02-documents/common/03-event.md),

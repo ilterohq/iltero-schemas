@@ -2,9 +2,8 @@
 defines.
 
 A sentence is a ``Text``: the words, and the named placeholders, such as ``{approver}``, it allows. A tone is a meaning
-(``positive``, ``negative``, ``caution``, ``neutral``), never a colour; an icon is a name a display draws its own way;
-``plain`` is the form a terminal with no colour and no icons prints, in printable ASCII: a mark for the icon, a space,
-and the word.
+(such as ``positive`` or ``caution``), never a colour; an icon is a name a display draws its own way; ``plain`` is
+the form a terminal with no colour and no icons prints, in printable ASCII: a mark for the icon, a space, and the word.
 """
 
 from __future__ import annotations
@@ -139,14 +138,14 @@ class ScanNamesAnotherImageNotes(StrictModel):
 
 
 class NotAllFindingsListedNotes(StrictModel):
-    """Beside a failed vulnerability check whose finding lines cannot explain it alone: ``findings_not_read`` when the
-    findings of one or more platform images could not be read (the part ``vulnerability_findings``, or a platform image
-    in it, holds an unknown marker), so their findings are not listed; ``too_many_to_list`` when an exception covers
-    every finding the check fails on but the failure was too large for the record to name as excepted: more findings
-    than one scanner report may hold, or more than a quarter of the most bytes a record may hold."""
+    """Beside a failed vulnerability check whose finding lines cannot explain it alone: ``findings_not_read`` when
+    findings may be missing from the list, because the part ``vulnerability_findings``, or a platform image in it, holds
+    an unknown marker; ``too_many_to_list`` when an exception covers every finding the check fails on but the failure
+    was too large for the record to name as excepted: more findings than one scanner report may hold, or more than a
+    quarter of the most bytes a record may hold."""
 
     findings_not_read: Text
-    """The sentence shown when the findings of one or more platform images could not be read, so they are not listed."""
+    """The sentence shown when findings may be missing from the list, given the scans of one or more platform images."""
     too_many_to_list: Text
     """The sentence shown when an exception covers every finding the check fails on but the failure was too large for
     the record to name as excepted."""
@@ -323,7 +322,7 @@ class AuditPackageWords(StrictModel):
     reader's own tool that verifies a record with its run statement: the contract names none).
     ``record_that_differs_without_its_cited_files``: the same, for a record that also differs from its run statement
     (the differences are printed before it), with the same placeholders. ``signed_by``: who signed the package, with the
-    placeholders of the file's top-level ``signed_by`` sentences, by the trust file that lists the key.
+    placeholders of the file's top-level ``signed_by`` sentence.
     ``given_files_not_used``: the files given beside the package that nothing in it uses, with the placeholder
     ``files``. ``given_files_not_used_count``: the same, as a count when a reader does not list them, with ``count``.
     ``replaced_package``: for a package that replaces another, by the reason the server gave, with the
@@ -357,9 +356,9 @@ class AuditPackageWords(StrictModel):
     given_files_not_used_count: Text
     """The sentence giving how many files given beside the package no record in it cites, with the placeholder
     ``{count}``."""
-    signed_by: dict[str, Text]
-    """The sentence saying who signed the package, by the trust file that lists the key: ``iltero``, the file
-    the contract package ships; ``operator``, an operator's own file."""
+    signed_by: Text
+    """The sentence saying which key signed the package and which signing keys file lists it, with the placeholders
+    ``{key_id}``, ``{server}``, ``{operator}``, ``{issued_at}`` and ``{given_signing_keys_file_digest}``."""
     replaced_package: dict[str, Text]
     """The sentence for a package that replaces another, by the reason the server gave, such as ``rebuilt``, with
     the placeholders ``{replaced_digest}`` and ``{replaced_key_id}``."""
@@ -407,7 +406,7 @@ class RunListWords(StrictModel):
     of the note ``statement_decided_after_the_cut``. ``no_statement_reasons``: one sentence for why a run that ended has
     no run statement. ``open_at_the_period_end``: a run listed with no end. ``too_many_runs_to_list``: a month whose run
     list names no runs, with the placeholder ``run_count``. ``signed_by``: who signed the run list, with the
-    placeholders of the file's top-level ``signed_by`` sentences, by the trust file that lists the key.
+    placeholders of the file's top-level ``signed_by`` sentence.
     ``replaced_run_list``: for a run list that replaces another, by the reason the server gave, with the placeholders
     ``replaced_digest`` and ``replaced_key_id``. ``first_run_list``: a run list that names no previous one.
     """
@@ -426,9 +425,9 @@ class RunListWords(StrictModel):
     too_many_runs_to_list: Text
     """The sentence for a month whose run list names no runs because there were too many, with the placeholder
     ``{run_count}``."""
-    signed_by: dict[str, Text]
-    """The sentence saying who signed the run list, by the trust file that lists the key: ``iltero``, the file
-    the contract package ships; ``operator``, an operator's own file."""
+    signed_by: Text
+    """The sentence saying which key signed the run list and which signing keys file lists it, with the placeholders
+    ``{key_id}``, ``{server}``, ``{operator}``, ``{issued_at}`` and ``{given_signing_keys_file_digest}``."""
     replaced_run_list: dict[str, Text]
     """The sentence for a run list that replaces another, by the reason the server gave, such as
     ``signing_key_revoked``, with the placeholders ``{replaced_digest}`` and ``{replaced_key_id}``."""
@@ -458,9 +457,10 @@ class DisplayWords(StrictModel):
     """The notes a report adds to a result or a gate."""
     trust_levels: dict[str, TrustLevelWords]
     """The words for each trust level, by level: ``policy_enforced`` and ``self_attested``."""
-    signed_by: dict[str, Text]
-    """The sentence saying who signed a run statement, by the trust file that lists the key: ``iltero``, the file
-    the contract package ships; ``operator``, an operator's own file."""
+    signed_by: Text
+    """Which key signed a run statement, and which signing keys file lists it."""
+    signing_keys_file_expired: Text
+    """The sentence shown when the signing keys file expired before the check, at ``{expires_at}``."""
     assertion_origins: dict[str, AssertionOriginWords]
     """The words for each origin of an assertion, by origin, such as ``project_files``."""
     reissued_run_statement: dict[str, Text]

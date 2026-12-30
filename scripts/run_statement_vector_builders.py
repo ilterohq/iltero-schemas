@@ -33,10 +33,10 @@ from iltero_schemas.vectors.vector_accepted_records import stand_in_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_by_digest, case_record
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
-    RUN_STATEMENT_KEY_ID,
     UNPACKAGED_RECORD,
     vector_run_statement_predicate,
 )
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 
 OTHER_DIGEST = "sha256:" + "0" * 63 + "1"
 # A Grype and a Trivy database as a run's settings name them. The Trivy manifest digest is the one captured at
@@ -85,7 +85,7 @@ class Signer:
         """The raw ``r‖s`` signature of ``payload``'s signing input, in its low-S form."""
         return self._key.sign(dsse_signing_input(payload))
 
-    def envelope(self, payload: bytes, *, key_id: str = RUN_STATEMENT_KEY_ID) -> dict[str, Any]:
+    def envelope(self, payload: bytes, *, key_id: str = SERVER_KEY_ID) -> dict[str, Any]:
         """The envelope of ``payload``, exactly as given, signed with this key under ``key_id``."""
         document: dict[str, Any] = json.loads(envelope(payload, key_id=key_id, signature=self.signature(payload)))
         return document
@@ -204,7 +204,7 @@ def no_record_accepted(predicate: dict[str, Any], subjects: list[dict[str, Any]]
     for stage in predicate["units"][0]["stages"]:
         stage["accepted_records"] = []
     predicate["gaps"]["stages_never_accepted"] = [
-        {"unit": "root", "stage": stage} for stage in predicate["settings"]["expected_stages"]
+        {"unit": predicate["units"][0]["unit"], "stage": stage} for stage in predicate["settings"]["expected_stages"]
     ]
 
 

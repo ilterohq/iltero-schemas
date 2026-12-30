@@ -1,0 +1,14 @@
+{
+  "aws": {
+    "aws_placement_group": {
+      "provider_version": "6.69.1",
+      "reason": "Says how servers are placed relative to each other. Apart from its tags, it gives no access, opens no network path, holds no data and runs nothing.",
+      "reviewed_on": "2026-12-27"
+    },
+    "aws_servicequotas_service_quota": {
+      "provider_version": "6.69.1",
+      "reason": "Asks for a higher limit on a service. It gives no access, opens no network path, deletes no data, changes no monitoring or encryption, and runs nothing.",
+      "reviewed_on": "2026-12-27"
+    }
+  }
+}

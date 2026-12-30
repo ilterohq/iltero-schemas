@@ -8,21 +8,42 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:7c96ba7d5c37ce6a22c3e0965bcbb7af5e543ea3ea3731657c32fbb3886a926d"
+assertion_source_digest := "sha256:f303e7a615a4236943da5d1e1dbd95a0c72153b4c874d751ad19d266f3d00eaa"
 
 _has_when := false
 
 _guard := _true
 
-_check := exists_of(lookup("resource.related"), [where_1(e1) | some e1 in elements(lookup("resource.related"))])
+_check := all_of([
+	exists_of(lookup("resource.related"), [where_1(e1) | some e1 in elements(lookup("resource.related"))]),
+	not_of(exists_of(lookup("resource.related"), [where_2(e2) | some e2 in elements(lookup("resource.related"))])),
+])
 
 where_1(item) := all_of([
 	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
 	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_public_access_block")),
+	predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
 	predicate("equal", lookup_item(item, "item.resource.after.block_public_acls"), literal(true)),
 	predicate("equal", lookup_item(item, "item.resource.after.ignore_public_acls"), literal(true)),
 	predicate("equal", lookup_item(item, "item.resource.after.block_public_policy"), literal(true)),
 	predicate("equal", lookup_item(item, "item.resource.after.restrict_public_buckets"), literal(true)),
+])
+
+where_2(item) := all_of([
+	predicate("equal", lookup_item(item, "item.relation"), literal("configures")),
+	predicate("equal", lookup_item(item, "item.type"), literal("aws_s3_bucket_public_access_block")),
+	any_of([
+		predicate("contains", lookup_item(item, "item.via"), literal("bucket")),
+		predicate("equal", lookup_item(item, "item.resource.after.bucket"), lookup("resource.after.bucket")),
+	]),
+	predicate("in", lookup_item(item, "item.tool_data.match"), literal(["instance", "inferred_instance"])),
+	not_of(all_of([
+		predicate("equal", lookup_item(item, "item.resource.after.block_public_acls"), literal(true)),
+		predicate("equal", lookup_item(item, "item.resource.after.ignore_public_acls"), literal(true)),
+		predicate("equal", lookup_item(item, "item.resource.after.block_public_policy"), literal(true)),
+		predicate("equal", lookup_item(item, "item.resource.after.restrict_public_buckets"), literal(true)),
+	])),
 ])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each

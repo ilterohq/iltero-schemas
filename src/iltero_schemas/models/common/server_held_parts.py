@@ -8,14 +8,14 @@ fields only.
 - An **approval** names what it approves (``subject``): a change, by its digest, or a run, by Iltero's run id.
   ``method`` says how it was obtained; an approval obtained by a CI system's deployment review names no role, since
   none is verified. ``actor`` is the approver's account and its kind (``models.common.accounts``): an account of the CI
-  system's namespace for a CI deployment review, an Iltero user id for a review in Iltero. ``independence`` says
+  system's namespace for a CI deployment review, a user id for a review in Iltero. ``independence`` says
   whether the approver is someone other than whoever started the run or the attempt; a self-approval the policy
   permitted names that policy's version. It is measured from the run's and the attempt's starter, and it is the
   server's word. ``authorship`` says whether the approver is none of the change's authors (see below). A verifier
   compares an ``independent`` approval of a CI deployment review with the starters the run statement signs
   (``statement.approval_differences``), by account and not by person; whatever else it says stays the server's word.
-  ``actor.id`` is the provider's stable account id, or for a review in Iltero the approver's Iltero user id, never a
-  login, a name or an address; only Iltero can say which person an Iltero user id stands for
+  ``actor.id`` is the provider's stable account id, or for a review in Iltero the approver's user id, never a
+  login, a name or an address; only Iltero can say which person a user id stands for
   (``models.common.accounts``). ``reviewer_configuration`` is the environment's required reviewers as the server read
   them, which ``models.common.reviewer_configuration`` compares with the approver.
 - ``authorship`` is the server's word on whether the approver is an author of the change: an account named in the role
@@ -158,8 +158,8 @@ class Approval(StrictModel):
     id: Identifier
     """The identifier of the approval."""
     actor: Account
-    """The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, an
-    Iltero user id for a review in Iltero."""
+    """The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, a
+    user id for a review in Iltero."""
     roles: Annotated[list[Identifier], Field(max_length=MAX_ROLES)]
     """The roles of the approver; empty for an approval a CI deployment review gave, since none is verified."""
     status: Literal["approved"]
@@ -206,13 +206,10 @@ class Approval(StrictModel):
             raise ValueError("an approval names the CI job it approved exactly when a CI deployment review gave it")
         if self.method == "ci_deployment_review" and self.actor.provider not in ACCOUNT_PROVIDER_OF_CI_SYSTEM.values():
             raise ValueError(
-                "an approval a CI deployment review gave names the approver's account at the CI system, never an "
-                "Iltero user id"
+                "an approval a CI deployment review gave names the approver's account at the CI system, never a user id"
             )
         if self.method == "iltero_review" and self.actor.provider != ILTERO_USER_ID_PROVIDER:
-            raise ValueError(
-                "an approval made in Iltero names the approver by their Iltero user id in the organization"
-            )
+            raise ValueError("an approval made in Iltero names the approver by their user id in the organization")
         check_reviewers_of_approval(self.reviewer_configuration, self.actor.provider, self.timestamp)
         return self
 

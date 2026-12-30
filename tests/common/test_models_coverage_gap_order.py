@@ -16,6 +16,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     COVERAGE_GAP_KIND_GROUPS,
     IDENTITY_REASONS,
     PROVIDER_SOURCE_GAP_KINDS,
+    SCANNER_RESULT_NOT_REQUIRED,
     Gap,
     sorted_coverage_gaps,
 )
@@ -32,11 +33,12 @@ IN_ORDER: list[dict[str, Any]] = [
     {"kind": "plan_not_applyable", "value": False},
     {"kind": "deferred_changes", "count": 1},
     {"kind": "related_copies_omitted", "count": 1},
+    {"kind": "settings_matched_by_inference", "count": 1},
     {"kind": "unresolved_references", "count": 1},
     {"kind": "identity_unnameable", "plan_index": 2},
     {"kind": "identity_redacted", "plan_index": 10},
-    {"kind": "provider_has_no_resource_kinds", "provider_source": f"{SOURCE}/local", "count": 1},
-    {"kind": "provider_has_no_resource_kinds", "provider_source": f"{SOURCE}/null", "count": 1},
+    {"kind": "provider_has_no_resource_categories", "provider_source": f"{SOURCE}/local", "count": 1},
+    {"kind": "provider_has_no_resource_categories", "provider_source": f"{SOURCE}/null", "count": 1},
     {"kind": "provider_source_not_reviewed", "provider_source": "registry.terraform.io/acme/aws", "count": 1},
     {"kind": "not_in_the_reading", "count": 1},
     {"kind": "not_in_the_reading_of_a_selected_type", "count": 1},
@@ -52,9 +54,12 @@ IN_ORDER: list[dict[str, Any]] = [
     {"kind": "evaluator_did_not_decide", "engine": "checkov", "reason": "timeout", "count": 1},
     {"kind": "evaluator_did_not_decide", "engine": "trivy", "reason": "no_scanner_report", "count": 1},
     {"kind": "evaluator_did_not_decide", "engine": "trivy", "reason": "timeout", "count": 1},
+    {"kind": "scanner_result_not_required", "count": 1},
+    {"kind": "value_only_a_server_supplies", "count": 1},
     {"kind": "state_not_read"},
     {"kind": "checked_after_deployment", "count": 1},
 ]
+CHECKED_AGAINST_COUNTS = {CHECKED_AFTER_DEPLOYMENT, SCANNER_RESULT_NOT_REQUIRED}
 REFUSED = "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
 
 
@@ -81,7 +86,7 @@ def test_gaps_are_sorted_the_same_whatever_order_they_are_given_in() -> None:
 
 def test_a_stage_listing_two_gaps_out_of_order_is_refused() -> None:
     # The coverage's own checks hold the others to its scope and its counts.
-    checked_elsewhere = IDENTITY_REASONS | set(PROVIDER_SOURCE_GAP_KINDS) | {CHECKED_AFTER_DEPLOYMENT}
+    checked_elsewhere = IDENTITY_REASONS | set(PROVIDER_SOURCE_GAP_KINDS) | CHECKED_AGAINST_COUNTS
     for first, second in itertools.pairwise(gap for gap in IN_ORDER if gap["kind"] not in checked_elsewhere):
         assert [gap.kind for gap in _coverage(first, second).gaps] == [first["kind"], second["kind"]]
         with pytest.raises(ValidationError, match=REFUSED):

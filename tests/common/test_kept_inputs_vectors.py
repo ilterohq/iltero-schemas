@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import MAX_INPUT_BYTES
 from iltero_schemas.models.common.kept_input_reader import (
@@ -25,7 +26,9 @@ from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_DEPLOYMENT,
     ANOTHER_DRIFT_CHECK,
     ANOTHER_ENVIRONMENT,
+    ANOTHER_REFERENCE_TIME,
     ANOTHER_REPLAN_CHECK,
+    ANOTHER_SOURCE,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
     PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS,
     PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS,
@@ -52,7 +55,9 @@ PROBLEMS = {
     ANOTHER_COMMIT_REVIEW,
     ANOTHER_DEPLOYMENT,
     ANOTHER_DRIFT_CHECK,
+    ANOTHER_REFERENCE_TIME,
     ANOTHER_REPLAN_CHECK,
+    ANOTHER_SOURCE,
     ANOTHER_ENVIRONMENT,
     INPUT_NOT_CANONICAL,
     INPUT_NOT_GIVEN,
@@ -69,7 +74,8 @@ PROBLEMS = {
 def problems_of(case: dict[str, Any]) -> list[list[str]]:
     """The problems ``kept_input_problems`` lists for ``case``: its record with ``record_set`` changed, read without its
     integrity checks, whose evaluations of the kept input of ``input.stage`` that carries ``input.carrying`` name that
-    input edited by ``set``, given the record's kept files with the edited input kept as ``kept_as`` says."""
+    input edited by ``set``, given the record's kept files with the edited input kept as ``kept_as`` says.
+    A case that names a ``stage`` checks that stage alone."""
     record = json.loads((VECTORS / "records" / case["vector"]).read_text(encoding="utf-8"))
     for pointer, value in case["record_set"].items():
         set_pointer(record, pointer, copy.deepcopy(value))
@@ -112,7 +118,8 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
     inputs = {key: value for key, value in kept.items() if key != named}
     if given is not None:
         inputs[digest(data)] = given
-    return [list(problem) for problem in kept_input_problems(car, inputs)]
+    checked = Stage(case["stage"]) if "stage" in case else None
+    return [list(problem) for problem in kept_input_problems(car, inputs, stage=checked)]
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])

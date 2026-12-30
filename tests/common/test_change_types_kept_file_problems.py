@@ -53,6 +53,8 @@ def _files(case: str | None = None) -> KeptFiles:
     inputs: dict[str, bytes] = {}
     bundles: Mapping[str, bytes] = {}
     assertions: Mapping[str, object] = {}
+    plans: Mapping[str, object] = {}
+    plan_readings: Mapping[str, bytes] = {}
     if case is not None:
         cases = json.loads((VECTORS / "records_valid" / "iac" / "cases.json").read_text(encoding="utf-8"))
         by_path = kept_files_of_case(next(c for c in cases if c["name"] == case))
@@ -60,12 +62,13 @@ def _files(case: str | None = None) -> KeptFiles:
             if ref["path"] in by_path and "/contexts/" in ref["path"]:
                 inputs[digest(by_path[ref["path"]])] = by_path[ref["path"]]
         bundles = kept_served_bundles(valid_case_record("iac", case), by_path)
-        assertions = reader_kept_files(valid_case_record("iac", case), by_path).assertions
+        given = reader_kept_files(valid_case_record("iac", case), by_path)
+        assertions, plans, plan_readings = given.assertions, given.plans, given.plan_readings
     return KeptFiles(
         scanner_check_mappings={},
         observations={},
         reports={},
-        plans={},
+        plans=plans,
         assertions=assertions,
         local_exceptions={},
         served_exceptions={digest(data): data for data in kept},
@@ -77,6 +80,7 @@ def _files(case: str | None = None) -> KeptFiles:
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings=plan_readings,
         image_indexes={},
         evaluation_files={},
         resolution_files={},

@@ -15,6 +15,15 @@
               }
             },
             {
+              "not": {
+                "predicate": {
+                  "literal": "ingress",
+                  "op": "contains",
+                  "path": "resource.tool_data.arguments_left_out"
+                }
+              }
+            },
+            {
               "exists": {
                 "in": "resource.after.ingress",
                 "where": {

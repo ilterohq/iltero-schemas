@@ -57,7 +57,7 @@
         "type": "aws_db_instance",
         "action": "update",
         "module": null,
-        "kind": "rds_instance"
+        "category": "rds_instance"
       },
       {
         "id": "aws_iam_policy.deployer",
@@ -65,7 +65,7 @@
         "type": "aws_iam_policy",
         "action": "update",
         "module": null,
-        "kind": "iam_policy"
+        "category": "iam_policy"
       }
     ],
     "digest": "sha256:c51c45ee2c184548b5426aeaa28dc35619c332a05fd5f924c9dfd4aab2eee740"
@@ -88,7 +88,7 @@
         "type": "aws_db_instance",
         "action": "update",
         "module": null,
-        "kind": "rds_instance"
+        "category": "rds_instance"
       },
       {
         "id": "aws_iam_policy.deployer",
@@ -96,9 +96,10 @@
         "type": "aws_iam_policy",
         "action": "update",
         "module": null,
-        "kind": "iam_policy"
+        "category": "iam_policy"
       }
-    ]
+    ],
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
   },
   "subject": {
     "kind": "change",

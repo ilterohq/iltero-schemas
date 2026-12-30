@@ -22,13 +22,16 @@ from tests.conftest import VECTORS
 
 KEPT_FILES = VECTORS / "kept_files"
 
-# The ten kept plans that no written plan under ``vectors/raw_plans`` can be compared with, named by the sample file
-# that holds each and its place among that file's plans. Seven are plans the program that writes the samples took from
-# its own fixtures; the others are a shipped written plan edited in places it shows, or given one more tag. A kept plan
-# not listed here must match a shipped written plan.
+# The thirteen kept plans that no written plan under ``vectors/raw_plans`` can be compared with, named by the sample
+# file that holds each and its place among that file's plans. Seven are plans the program that writes the samples took
+# from its own fixtures; the others are a shipped written plan edited in places it shows, given one more tag, one more
+# object to delete, or one address hidden. A kept plan not listed here must match a shipped written plan.
 NO_SHIPPED_WRITTEN_PLAN = [
     "iac/cases/deployment_that_applied_another_plan_fails_the_plan_match_check.json#0",
     "iac/cases/replan_check_beside_apply_job_details_the_server_could_not_supply.json#0",
+    "iac/cases/plan_resource_whose_identity_was_redacted.json#0",
+    "iac/cases/state_not_read_with_a_deposed_delete_left_unknown.json#0",
+    "iac/cases/state_not_read_with_a_replace_unknown_beside_deposed_objects.json#0",
     "iac/local_run_captured_providers.json#0",
     "iac/local_run_captured_providers_opentofu.json#0",
     "iac/local_run_deployed_another_plan_applied.json#1",

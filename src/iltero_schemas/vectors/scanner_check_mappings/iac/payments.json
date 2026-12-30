@@ -55,7 +55,7 @@
         "assertion": {
           "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
           "version": "1.0.0",
-          "digest": "sha256:0d606cff0a0c30c22be353b3d1ffaee72d03b0b290aad1669f68b8b2eb7320d4"
+          "digest": "sha256:09ed0c1b59b391fb94bc1ffad7d295b1981ef2e817f3c1ec58de34411ca1d13f"
         },
         "scanner_checks": [
           {

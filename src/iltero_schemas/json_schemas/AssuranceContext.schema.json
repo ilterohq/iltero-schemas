@@ -885,7 +885,7 @@
       "properties": {
         "actor": {
           "$ref": "#/$defs/Account",
-          "description": "The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, an Iltero user id for a review in Iltero."
+          "description": "The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, a user id for a review in Iltero."
         },
         "authorship": {
           "description": "Whether the approver is an author of the change, as the server says: `not_an_author`, the server linked the approver to the change's authors and the approver is none of them; `author_permitted_by_policy`, the approver is one of them and the run's settings permit it; `could_not_tell`, the server did not read every author or could not link the approver, which never means the approver is not an author.",
@@ -1070,6 +1070,79 @@
         "policy_version"
       ],
       "title": "ApprovalRequirement",
+      "type": "object"
+    },
+    "ArgumentThatRefersToAResource": {
+      "additionalProperties": false,
+      "description": "An argument whose expression in the code refers to one other resource of the plan, and to nothing else but the `count.index` or `each.key` that picks its instance. It shows what the code refers to, not the value the argument will have. The plan does not show which function, condition or comparison the expression holds, nor any text around the reference. So the argument can get another value, such as the provider's default key, even when the reference stands only in a condition.",
+      "properties": {
+        "argument": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/RedactedMarker"
+            }
+          ],
+          "description": "The argument, by its full path: the names of the blocks around it and its own, joined by dots, such as `encryption_config.provider.key_arn`; the redacted marker when it was hidden.",
+          "title": "Argument"
+        },
+        "attribute": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/RedactedMarker"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The attribute the expression refers to, such as `arn`, or a path into it, such as `endpoint[0].name`; the redacted marker when it was hidden. Null when the plan does not show which one, as for a resource read by `count.index`, `each.key`, `[*]` or a `for` expression: the code may then use any attribute, several or none.",
+          "title": "Attribute"
+        },
+        "configured_address": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/RedactedMarker"
+            }
+          ],
+          "description": "The address of the resource the expression refers to as the code writes it, without instance keys, such as `module.keys.aws_kms_key.logs`; the redacted marker when it was hidden. Which instance of a repeated resource it is, is not given, even where the code names one.",
+          "title": "Configured Address"
+        },
+        "resource_type": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/RedactedMarker"
+            }
+          ],
+          "description": "The type of the resource the expression refers to, or the redacted marker when it was hidden.",
+          "title": "Resource Type"
+        }
+      },
+      "required": [
+        "argument",
+        "configured_address",
+        "resource_type",
+        "attribute"
+      ],
+      "title": "ArgumentThatRefersToAResource",
       "type": "object"
     },
     "AssertionKey": {
@@ -2343,7 +2416,7 @@
           "type": "string"
         },
         "differences": {
-          "description": "The resources the second reading, the latest, found changed or gone; sorted by address, each once.",
+          "description": "The resources the second reading, the latest, found changed or gone, without those in `empty_tags_only_differences`; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -2357,6 +2430,17 @@
           "minimum": 0,
           "title": "Differences Count",
           "type": "integer"
+        },
+        "empty_tags_only_differences": {
+          "description": "The addresses of the resources whose only difference, in the latest reading that found one, is their tags, which the state held as not set and the reading found empty; sorted, each once. The infrastructure as code (IaC) tool lists them as changed, and the check does not count them in `differences`. A resource is listed here only when every other value was compared and equal: one with a value that is unknown or redacted is in `differences`. That nothing else differed is what the pipeline reports: the record keeps no reading to check it with. A resource may also be in `first_reading_only_differences`, when the first reading found it changed or gone.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100000,
+          "title": "Empty Tags Only Differences",
+          "type": "array"
         },
         "first_reading_at": {
           "description": "The time the tool wrote into the first reading.",
@@ -2382,7 +2466,7 @@
           "title": "First Reading Digest"
         },
         "first_reading_only_differences": {
-          "description": "Each resource that differed in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
+          "description": "Each resource that was changed or gone in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -2459,6 +2543,7 @@
         "differences",
         "differences_count",
         "first_reading_only_differences",
+        "empty_tags_only_differences",
         "run_id",
         "change_digest"
       ],
@@ -3032,17 +3117,17 @@
     },
     "IlteroUser": {
       "additionalProperties": false,
-      "description": "An Iltero user, by their Iltero user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's Iltero user id in another organization. Iltero keeps which person an Iltero user id stands for; the record does not.",
+      "description": "An Iltero user, by their user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's user id in another organization. Iltero keeps which person a user id stands for; the record does not.",
       "properties": {
         "id": {
-          "description": "The user's Iltero user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
+          "description": "The user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
           "title": "Id",
           "type": "string"
         },
         "provider": {
           "const": "iltero_user_id",
-          "description": "Always `iltero_user_id`: the id is an Iltero user id.",
+          "description": "Always `iltero_user_id`: the id is a user id.",
           "title": "Provider",
           "type": "string"
         }
@@ -3450,30 +3535,6 @@
         "configuration_digest"
       ],
       "title": "ImageScannerRunDetails",
-      "type": "object"
-    },
-    "KindNotMapped": {
-      "additionalProperties": false,
-      "description": "What stands where a tool's adapter could not name a resource's kind: an evaluation that reads it is unknown.",
-      "properties": {
-        "__unknown": {
-          "const": true,
-          "description": "Always true, written under the key `__unknown`, which tells this marker apart from a value: it stands for a resource kind the tool's adapter could not name.",
-          "title": "Unknown",
-          "type": "boolean"
-        },
-        "reason": {
-          "const": "kind_unmapped",
-          "description": "Always `kind_unmapped`: the tool's adapter could not map the resource type to a kind.",
-          "title": "Reason",
-          "type": "string"
-        }
-      },
-      "required": [
-        "__unknown",
-        "reason"
-      ],
-      "title": "KindNotMapped",
       "type": "object"
     },
     "KubernetesWorkload": {
@@ -3894,6 +3955,12 @@
           "title": "Format Version",
           "type": "string"
         },
+        "resource_categories_digest": {
+          "description": "The digest of the resource categories of the contract release the resources' categories are from: the categories a check may name, the category of each resource type, and the types reviewed as being in no category.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Resource Categories Digest",
+          "type": "string"
+        },
         "resources": {
           "description": "Every resource the plan covers, one entry for each.",
           "items": {
@@ -3938,6 +4005,7 @@
         "artifact_digest",
         "artifact_digest_source",
         "source_commit",
+        "resource_categories_digest",
         "complete",
         "applyable",
         "resources"
@@ -4030,14 +4098,7 @@
           "description": "The resource's values before the plan is applied.",
           "title": "Before"
         },
-        "id": {
-          "description": "The resource's address in the configuration of the infrastructure as code (IaC) tool, such as `aws_s3_bucket.logs`.",
-          "maxLength": 2048,
-          "minLength": 1,
-          "title": "Id",
-          "type": "string"
-        },
-        "kind": {
+        "category": {
           "anyOf": [
             {
               "maxLength": 256,
@@ -4045,14 +4106,21 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/KindNotMapped"
+              "$ref": "#/$defs/ResourceTypeNotReviewed"
             },
             {
               "type": "null"
             }
           ],
-          "description": "The neutral kind the contract's table for the plan's tool gives the resource type, such as `s3_bucket`; the unknown marker when the table has none; null for a provider that has no kinds.",
-          "title": "Kind"
+          "description": "The category the contract's table for the plan's tool gives the resource type, such as `s3_bucket`; `uncategorized` for a type that was reviewed and is in no category; the unknown marker for a type nobody has reviewed; null for a provider that has no categories.",
+          "title": "Category"
+        },
+        "id": {
+          "description": "The resource's address in the configuration of the infrastructure as code (IaC) tool, such as `aws_s3_bucket.logs`.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
         },
         "module": {
           "anyOf": [
@@ -4113,7 +4181,7 @@
         "id",
         "provider",
         "type",
-        "kind",
+        "category",
         "name",
         "module",
         "action",
@@ -4373,7 +4441,8 @@
                 "provisioner_configuration",
                 "unplanned_configuration",
                 "configuration_value",
-                "field_not_read"
+                "field_not_read",
+                "sensitivity_unknown"
               ],
               "type": "string"
             },
@@ -4438,6 +4507,30 @@
         "source"
       ],
       "title": "ReferenceTime",
+      "type": "object"
+    },
+    "ReferencedResourceNotShown": {
+      "additionalProperties": false,
+      "description": "What stands where a plan does not show which resource a reference names: it can name this one or another.\n\nIt is the evaluator's own unknown marker, so an evaluation that reads it is `unknown`. Its key is always written as `__unknown`.",
+      "properties": {
+        "__unknown": {
+          "const": true,
+          "description": "Always true, written under the key `__unknown`, which tells this marker apart from a value: it stands for a link the plan does not show.",
+          "title": "Unknown",
+          "type": "boolean"
+        },
+        "reason": {
+          "const": "referenced_resource_not_shown",
+          "description": "Always `referenced_resource_not_shown`: the plan does not show whether the reference names this resource or another.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__unknown",
+        "reason"
+      ],
+      "title": "ReferencedResourceNotShown",
       "type": "object"
     },
     "RefusedAttestation": {
@@ -4514,7 +4607,7 @@
           "title": "Address"
         },
         "relation": {
-          "description": "How the related resource refers to this one: `attached_to`, `member_of`, `targets` or `configures`.",
+          "description": "How the related resource refers to this one: `attached_to`, `member_of`, `targets` or `configures`. `configures` is given when the related resource's type name is this resource's type name followed by an underscore and more, such as `aws_s3_bucket_public_access_block` for `aws_s3_bucket`, unless its attributes show that it refers to another resource of this type instead.",
           "enum": [
             "attached_to",
             "member_of",
@@ -4539,7 +4632,7 @@
         },
         "tool_data": {
           "$ref": "#/$defs/TerraformRelatedData",
-          "description": "What only the plan's tool says about how the reference was matched, such as to one instance or to every instance; told apart by `tool`."
+          "description": "What only the plan's tool says about how the reference was matched, such as whether the plan shows that it names this resource; told apart by `tool`."
         },
         "type": {
           "anyOf": [
@@ -4556,7 +4649,7 @@
           "title": "Type"
         },
         "via": {
-          "description": "Where the reference is written in the related resource: the attributes that hold it, or `count`, `for_each`, `depends_on`, `provisioner` or `module`; the redacted marker for each one that was hidden.",
+          "description": "Where the reference is written in the related resource: the attributes that hold it, or `count`, `for_each`, `depends_on`, `provisioner` or `module`; the redacted marker for each one that was hidden. An attribute that takes the reference through a module input is listed by its own name. One that takes it through `each.key` or `each.value` is listed beside `for_each`, or beside `module` when the `for_each` is on a module call. `module` stands for a module call's `depends_on`, `count` or `for_each`. An attribute the plan's tool is known to name a resource with, such as an S3 bucket's name, is listed when its known value is this resource's name, even when it holds no reference. One whose known value shows that it names another resource is not listed, nor is one whose value after the change the plan shows while this resource's own name is known only after the deployment. A resource the plan removes is judged by its values before, and is listed also when it holds the name this resource had before the change.",
           "items": {
             "anyOf": [
               {
@@ -4783,7 +4876,7 @@
     },
     "ResourceIndexEntry": {
       "additionalProperties": false,
-      "description": "One line of the plan's table of contents: which resource, of which type and kind, planned to do what.\n\n`provider` is the provider's short name (`aws`). `kind` is the kind the contract's table for the plan's tool gives the type; the unknown marker when the table has none; null exactly for a provider with no kinds.",
+      "description": "One line of the plan's table of contents: which resource, of which type and category, planned to do what.\n\n`provider` is the provider's short name (`aws`). `category` is the category the contract's table for the plan's tool gives the type; `uncategorized` for a type reviewed as being in none; the unknown marker for a type nobody has reviewed; null exactly for a provider with no categories.",
       "properties": {
         "action": {
           "description": "What the plan does to the resource, such as `create`, `update` or `delete`.",
@@ -4798,14 +4891,7 @@
           "title": "Action",
           "type": "string"
         },
-        "id": {
-          "description": "The resource's address in the configuration of the infrastructure as code (IaC) tool, such as `aws_s3_bucket.logs`.",
-          "maxLength": 2048,
-          "minLength": 1,
-          "title": "Id",
-          "type": "string"
-        },
-        "kind": {
+        "category": {
           "anyOf": [
             {
               "maxLength": 256,
@@ -4813,14 +4899,21 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/KindNotMapped"
+              "$ref": "#/$defs/ResourceTypeNotReviewed"
             },
             {
               "type": "null"
             }
           ],
-          "description": "The neutral kind the contract's table for the plan's tool gives the resource type, such as `s3_bucket`; the unknown marker when the table has none; null for a provider that has no kinds.",
-          "title": "Kind"
+          "description": "The category the contract's table for the plan's tool gives the resource type, such as `s3_bucket`; `uncategorized` for a type that was reviewed and is in no category; the unknown marker for a type nobody has reviewed; null for a provider that has no categories.",
+          "title": "Category"
+        },
+        "id": {
+          "description": "The resource's address in the configuration of the infrastructure as code (IaC) tool, such as `aws_s3_bucket.logs`.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
         },
         "module": {
           "anyOf": [
@@ -4855,11 +4948,35 @@
         "id",
         "provider",
         "type",
-        "kind",
+        "category",
         "action",
         "module"
       ],
       "title": "ResourceIndexEntry",
+      "type": "object"
+    },
+    "ResourceTypeNotReviewed": {
+      "additionalProperties": false,
+      "description": "What stands in place of a resource's category when nobody has reviewed its type: an evaluation that reads it is unknown.",
+      "properties": {
+        "__unknown": {
+          "const": true,
+          "description": "Always true, written under the key `__unknown`, which tells this marker apart from a value: it stands for the category of a resource whose type nobody has reviewed.",
+          "title": "Unknown",
+          "type": "boolean"
+        },
+        "reason": {
+          "const": "resource_type_not_reviewed",
+          "description": "Always `resource_type_not_reviewed`: the contract's table does not hold the resource type.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "__unknown",
+        "reason"
+      ],
+      "title": "ResourceTypeNotReviewed",
       "type": "object"
     },
     "Result": {
@@ -4915,7 +5032,7 @@
     },
     "ReviewStartingPoint": {
       "additionalProperties": false,
-      "description": "The commit an administrator recorded as the review starting point: who set it, when, and why. `set_by` is the Iltero user who set it, by their Iltero user id in the organization.",
+      "description": "The commit an administrator recorded as the review starting point: who set it, when, and why. `set_by` is the Iltero user who set it, by their user id in the organization.",
       "properties": {
         "commit": {
           "description": "The commit an administrator recorded as the review starting point; commits before it are not checked.",
@@ -4938,7 +5055,7 @@
         },
         "set_by": {
           "$ref": "#/$defs/IlteroUser",
-          "description": "The Iltero user who set the starting point, by their Iltero user id in the organization."
+          "description": "The Iltero user who set the starting point, by their user id in the organization."
         }
       },
       "required": [
@@ -5874,16 +5991,23 @@
     },
     "TerraformRelatedData": {
       "additionalProperties": false,
-      "description": "How Terraform matched a related resource: to this instance of a `count` or `for_each`, or to every one.",
+      "description": "How the plan ties a related resource to this one, and how certain that is.\n\nEach attribute that refers to this resource is judged on its own, by the first of these rules that applies:\n\n1. The plan shows both values to compare, each a single text, and they are equal, and exactly one of the resources the attribute can name holds that value: `instance`. When several resources its references can name hold it, the next rules apply; when it holds no reference, each of them gets the unknown marker. An attribute is compared with the value its reference reads. A value marked sensitive on either side is never compared, because the result would show that the two are equal. A resource the plan deletes is judged by its values before. For any attribute but the ones below, a different value shows nothing, because it can be built from this resource's, and the next rules apply.\n\n   An attribute of `ATTRIBUTES_THAT_NAME_A_RESOURCE` is always compared with the attribute that holds the other resource's name or id, whatever a reference reads and also when none is written: `bucket` of an S3 bucket's logging, public access block, encryption and versioning settings with the bucket's own `bucket`, and `vpc_id` of `aws_flow_log` with the network's own `id`. When the two differ, `via` does not list the attribute, unless the plan removes the setting and the name or id this resource had before the change is the same or hidden. `via` does not list it either when the plan shows the attribute's value after the change and the other resource's own name or id carries the marker of a value known only after the deployment: a value the plan already shows was not read from it. This includes a name that is also sensitive, which carries that same marker; a name hidden by the redacted marker is never used this way.\n\n   A setting the plan replaces can leave one resource for another. When the known value of that attribute before the change is this resource's name or id, the setting is also listed here with its own action, its values before and `after` null, matched as `instance`, or by the unknown marker when several resources have that name. This entry is written also when the new value is not known or names no resource in the plan. It is left out only when the setting's values after are already listed here as `instance`. 2. The attribute's references leave only one planned resource it can name: `instance`. References are all a plan shows of an expression, so an attribute that builds or chooses a value from this resource's, such as `\"${aws_s3_bucket.a.id}-logs\"`, is read as naming it until rule 1 applies. A local value or a data source in the same expression is not followed: it leaves out no resource and adds none, although what it holds can name another one. 3. The references leave only the instances of one resource with `count` or `for_each`, and this one has the key the reference is read with: the key of the related resource for `each.key` or `count.index`, or for `each.value` when its `for_each` is this whole resource; the index written on a module's input or output. This gives `inferred_instance`: the plan does not show that the keys are used unchanged. Two resources paired by `count.index` that have different numbers of instances, counted within the same instance of their module, get the unknown marker instead, because the index is then likely shifted or wrapped. `for_each` keys are paired whatever the numbers. 4. Any other attribute can name this resource or another: the unknown marker.",
       "properties": {
         "match": {
-          "description": "How Terraform matched the related resource: `instance`, to this one instance of a `count` or `for_each` resource; `every_instance`, to every instance.",
-          "enum": [
-            "instance",
-            "every_instance"
+          "anyOf": [
+            {
+              "enum": [
+                "instance",
+                "inferred_instance"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/ReferencedResourceNotShown"
+            }
           ],
-          "title": "Match",
-          "type": "string"
+          "description": "How the plan ties the related resource to this one. `instance`: the plan shows that it refers to this one, by its address, a fixed index or its known name. This includes a value built from this one's, such as its name with a suffix, until the plan shows the value. `inferred_instance`: the plan does not show the index the reference uses, such as `each.key`, and the two were paired by a `count` or `for_each` key, or by an index written on a module's input or output. The unknown marker: the plan does not show whether it refers to this resource or to another, as when `count.index` pairs resources with different numbers of instances. When `via` lists several attributes, this is the least certain of their results; `count`, `for_each`, `depends_on`, `provisioner` and `module` are considered only when `via` lists no attribute. A check that depends on the link reads this value.",
+          "title": "Match"
         },
         "tool": {
           "const": "terraform",
@@ -5919,6 +6043,26 @@
           ],
           "description": "Why Terraform chose the action, such as `replace_because_tainted`, or the redaction marker that stands for it; null when the plan gives no reason.",
           "title": "Action Reason"
+        },
+        "arguments_left_out": {
+          "description": "The arguments the configuration gives no value for, while the plan shows their whole value as known only after the deployment, sorted. Only arguments the contract lists are named, today `ingress` of `aws_security_group` and `aws_default_security_group`: a new group whose code gives no `ingress` has no inbound rule of its own. An argument given as null is not named, nor is one whose block the code repeats over values not known yet. An empty list does not say that the code gives every argument, and it is always empty in an input made after the deployment, which holds the real values.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Arguments Left Out",
+          "type": "array"
+        },
+        "arguments_that_refer_to_a_resource": {
+          "description": "The arguments whose expression in the code refers to one other resource of the plan, to one attribute of it where the plan shows it, and to nothing else but the `count.index` or `each.key` that picks its instance, while the plan shows their whole value as known only after the deployment. They are sorted by argument. It is not proof of the value an argument will have (`ArgumentThatRefersToAResource` says why): read the argument itself after the deployment for that. This list is empty in an input made after the deployment.\n\nAn argument that is not listed was not read, which never says that it refers to no resource. It is left out when, for example, its value goes through a `local`, a data source or `each.value`, a variable stands beside the reference, its block is repeated, its value is already known in the plan, or a name is longer than the contract allows. At most 256 are listed, the first ones by name. An entry that goes through a sensitive input or output of a module cannot be read again from the kept plan, which hides those, nor can one whose names a project hides.",
+          "items": {
+            "$ref": "#/$defs/ArgumentThatRefersToAResource"
+          },
+          "maxItems": 256,
+          "title": "Arguments That Refer To A Resource",
+          "type": "array"
         },
         "importing": {
           "description": "The import block that brings an existing object under management, as the plan wrote it; null when the plan imports nothing for the resource.",
@@ -5963,6 +6107,8 @@
         "tool",
         "provider_source",
         "action_reason",
+        "arguments_left_out",
+        "arguments_that_refer_to_a_resource",
         "previous_address",
         "importing",
         "replace_paths"

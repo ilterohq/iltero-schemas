@@ -155,7 +155,7 @@ def test_the_rules_applied_again_and_those_never_applied_again_are_named() -> No
         "sensitive_value_reuse",
         "credential_shaped_key",
     }
-    assert set(NOT_RECHECKED_REASONS) == {"field_not_read"}
+    assert set(NOT_RECHECKED_REASONS) == {"field_not_read", "sensitivity_unknown"}
 
 
 def test_a_value_left_where_the_tool_flags_a_value_known_only_after_the_deployment_is_read() -> None:

@@ -4,7 +4,7 @@
     "problems": [
       [
         "stages.runtime.scanners",
-        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of its kind the reading names"
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED for each resource in its category the reading names"
       ]
     ],
     "set_record": {
@@ -12,27 +12,27 @@
       "/coverage/evaluator_status_counts/none/not_evaluated": 1,
       "/coverage/gaps/0/count": 1,
       "/coverage/status_counts/not_evaluated": 1,
-      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0,
       "/evidence_status/reasons/0/detail": "1 of 1 required checks were not evaluated",
       "/stages/runtime/coverage/evaluations": 1,
       "/stages/runtime/coverage/evaluator_status_counts/none/not_evaluated": 1,
       "/stages/runtime/coverage/gaps/0/count": 1,
       "/stages/runtime/coverage/status_counts/not_evaluated": 1,
-      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 0,
       "/stages/runtime/evidence_status/reasons/0/detail": "1 of 1 required checks were not evaluated",
       "/change/evaluations": {
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": null,
             "scanner_checks": null,
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
             "compiler": {
               "version": "1.0.0",
               "contract_version": "0.1.0",
@@ -57,7 +57,7 @@
         },
         "failed_or_undecided": [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "subject": {
               "key": null,
               "identities": []
@@ -71,7 +71,7 @@
         ],
         "files": [
           {
-            "digest": "sha256:f85a3fd54ad877eba26ab030176205e54cc8a03c5eb33ae2ac1999d7544b5f2e",
+            "digest": "sha256:7b70c5888ec759219c0f01d37eb48a90ac4b396b4b4f0d4b3b453d3bd4a785c5",
             "count": 1
           }
         ]
@@ -83,7 +83,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",
@@ -99,7 +99,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ]
   },
@@ -120,7 +120,7 @@
     "problems": [
       [
         "stages.runtime.scanners",
-        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of its kind the reading names"
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED for each resource in its category the reading names"
       ]
     ],
     "set_record": {
@@ -128,27 +128,27 @@
       "/coverage/evaluator_status_counts/none/not_evaluated": 2,
       "/coverage/gaps/0/count": 2,
       "/coverage/status_counts/not_evaluated": 2,
-      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 2,
       "/evidence_status/reasons/0/detail": "2 of 2 required checks were not evaluated",
       "/stages/runtime/coverage/evaluations": 2,
       "/stages/runtime/coverage/evaluator_status_counts/none/not_evaluated": 2,
       "/stages/runtime/coverage/gaps/0/count": 2,
       "/stages/runtime/coverage/status_counts/not_evaluated": 2,
-      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED@1.0.0": 2,
       "/stages/runtime/evidence_status/reasons/0/detail": "2 of 2 required checks were not evaluated",
       "/change/evaluations": {
         "checks": [
           {
             "assertion": {
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
+              "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a"
             },
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "assertion_source_digest": "sha256:0eeae255acad44aca6291adc42639aa74f8dc07c65b47d52f35f7ce176783171",
             "scanner": null,
             "scanner_checks": null,
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiled_digest": "sha256:6e0d1b3cebbb43773f78805f58b470b01b9f2615da2f2877f25eb1c47a6752ee",
             "compiler": {
               "version": "1.0.0",
               "contract_version": "0.1.0",
@@ -173,7 +173,7 @@
         },
         "failed_or_undecided": [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "subject": {
               "key": "sha256:2240379f10bebd6a9a762977d900d24d28960f6c2ad29d6d73435d8895b71f94",
               "identities": [
@@ -191,7 +191,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "subject": {
               "key": "sha256:7dc159151f8f40481e3411b031cd60d977669494c8c07638b146f59b6c732f2f",
               "identities": [
@@ -211,7 +211,7 @@
         ],
         "files": [
           {
-            "digest": "sha256:bee6a872c1955fc76b161faebbd2f3243ee1d6aead5b6dd85978095c7c48e122",
+            "digest": "sha256:839c18dcccecde085d4cca71208c6d06db149b1963d40479f641de73b24547e7",
             "count": 2
           }
         ]
@@ -223,7 +223,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",
@@ -241,7 +241,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",
@@ -263,17 +263,17 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
+        "sha256:f73ff899e5827b0db53af9305cd302d09ff91d3c5223bc67ee6a63a4a96d6875"
       ]
     ]
   },
   {
     "name": "runtime_check_of_a_run_the_tool_opened_listing_an_evaluation_about_a_resource_a_unit_resolves",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:2dc2ec56ca6a4447fa849feceb17c629ac1a32e845994bf6c3396082d7b3bd97",
+      "/change/evaluations/files/0/digest": "sha256:6f266bcc6bafee65c9ce348d12b41ad16a483329d94a98328b1d0a5743b37f96",
       "/change/evaluations/failed_or_undecided": [
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [],
           "result_addresses": [],
           "status": "not_evaluated",
@@ -298,7 +298,7 @@
           "undecided_rule_ids": []
         },
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [],
           "result_addresses": [],
           "status": "not_evaluated",
@@ -316,7 +316,7 @@
           "undecided_rule_ids": []
         },
         {
-          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
           "failed_rule_ids": [],
           "result_addresses": [],
           "status": "not_evaluated",
@@ -341,7 +341,7 @@
         "/evaluations",
         [
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",
@@ -366,7 +366,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",
@@ -384,7 +384,7 @@
             "undecided_rule_ids": []
           },
           {
-            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "failed_rule_ids": [],
             "result_addresses": [],
             "status": "not_evaluated",

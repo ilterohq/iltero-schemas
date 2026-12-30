@@ -134,10 +134,10 @@ Expr: TypeAlias = Predicate | All | AnyOf | Not | Exists
 
 @dataclass(frozen=True)
 class Selector:
-    """Resources one selector picks: a provider's neutral ``kinds``, or one ``tool``'s ``resource_types``."""
+    """Resources one selector picks: a provider's ``categories``, or one ``tool``'s ``resource_types``."""
 
     provider: str
-    kinds: tuple[str, ...]
+    categories: tuple[str, ...]
     tool: IacTool | None
     resource_types: tuple[str, ...]
 
@@ -199,7 +199,7 @@ def _expr_json(expr: Expr) -> dict[str, Any]:
 
 def _selector_json(selector: Selector) -> dict[str, Any]:
     if selector.tool is None:
-        return {"provider": selector.provider, "kinds": list(selector.kinds)}
+        return {"provider": selector.provider, "categories": list(selector.categories)}
     return {"tool": selector.tool, "provider": selector.provider, "resource_types": list(selector.resource_types)}
 
 

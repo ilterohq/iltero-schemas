@@ -6,6 +6,9 @@ write their report on standard output, keep no file in their working folder and 
 blocked. A report states the network its run runs with (``outbound_network``), and it is compared
 with the run. A report of a scanner the Iltero CLI ran names the run's configuration digest
 (``iac_scanner_configuration_digest``).
+
+The Trivy run is told to stop itself after 15 minutes (``--timeout``); without that argument it does so after 5. A
+shorter limit of the program that starts it still applies.
 """
 
 from __future__ import annotations

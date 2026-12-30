@@ -26,7 +26,6 @@ from iltero_schemas.run_list import (
     verify_run_list,
 )
 from iltero_schemas.statement import verify_run_statement
-from iltero_schemas.vectors.vector_run_lists import OPERATOR_RUN_LIST_KEY_ID
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
     ANOTHER_ORGANIZATION_ID,
@@ -34,7 +33,7 @@ from iltero_schemas.vectors.vector_run_statements import (
     VECTOR_ORGANIZATION_ID,
     days_after,
 )
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
+from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, OPERATOR_KEY_ID
 
 SAMPLE_RECORD = "iac/tracked_run_post_verify.json"
 SAMPLE_CASE = {"record": SAMPLE_RECORD}
@@ -115,7 +114,7 @@ class ChainCases:
         self.sample_id = vectors.statements.sample_run_id
 
     def month(self, month: str, *edits: Edit, key_id: str | None = None) -> dict[str, Any]:
-        """The run list of ``month`` changed by ``edits`` and signed, by the first run list key unless ``key_id``."""
+        """The run list of ``month`` changed by ``edits`` and signed, by the server's key unless ``key_id``."""
         document = edited(self.vectors.documents[month], _both(*edits))
         return self.vectors.sign(document) if key_id is None else self.vectors.sign(document, key_id)
 
@@ -190,7 +189,7 @@ class ChainCases:
         first_of_september = month("2026-09", predicate_set(first_period_start="2026-09-01T00:00:00Z", previous=None))
         another_server = predicate_set(server="iltero.operator.example")
         reissued = v.reissued()
-        reissued_changed = v.sign(v.reissue_of(ledger_head=ledger_head(3500)), "dev-run-lists-successor")
+        reissued_changed = v.sign(v.reissue_of(ledger_head=ledger_head(3500)), "dev-server-signing-key-successor")
         return [
             self.case(
                 "six_run_lists_with_their_run_statements_and_records",
@@ -218,7 +217,7 @@ class ChainCases:
             ),
             self.case(
                 "run_list_of_another_server",
-                [c["2026-08"], c["2026-09"], month("2026-10", another_server, key_id=OPERATOR_RUN_LIST_KEY_ID)],
+                [c["2026-08"], c["2026-09"], month("2026-10", another_server, key_id=OPERATOR_KEY_ID)],
                 ["run_list_of_another_server"],
             ),
             self.case(
@@ -298,7 +297,7 @@ class ChainCases:
             ),
             self.case(
                 "run_statement_of_another_server_than_the_run_list",
-                [month("2026-10", another_server, key_id=OPERATOR_RUN_LIST_KEY_ID)],
+                [month("2026-10", another_server, key_id=OPERATOR_KEY_ID)],
                 ["run_statement_of_another_server"],
                 statements=[self.sample],
                 server="iltero.operator.example",

@@ -174,5 +174,13 @@
   "address_range_limits_a_reference": {
     "path": "spec.assert.includes_address_range_at_least_as_wide_as",
     "message": "not a reference"
+  },
+  "number_written_as_an_integer_beyond_the_exact_range": {
+    "path": "spec.assert.equal",
+    "message": "number that canonical JSON would write as an integer outside [-9007199254740991, 9007199254740991]"
+  },
+  "integer_beyond_the_exact_range": {
+    "path": "spec.assert.equal",
+    "message": "integer outside [-9007199254740991, 9007199254740991]"
   }
 }

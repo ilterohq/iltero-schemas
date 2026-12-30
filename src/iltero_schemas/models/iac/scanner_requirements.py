@@ -1,16 +1,17 @@
-"""Whether each group of scanners a run requires can be met: the rule a server and a tool apply to the groups a policy
-or a project's settings name.
+"""Whether each group of scanners a run requires can lead to a pass: the rule a server and a tool apply to the groups a
+policy or a project's settings name.
 
 A group (``ScannerRequirement``) is met for a check when one of its members whose checks are mapped to the assertion
 read the input. For an assertion only scanners decide (one with no condition of its own, ``assert: null``), a member
 that names resources only when they fail (``scanner_verdicts.REPORTS_ONLY_FAILURES``) never gives a pass, so a group
-whose every member mapped to that assertion is such a tool can never be met there. A group none of whose members is
-mapped to any assertion places no requirement at all, which is never what a policy means.
+whose every member mapped to that assertion is such a tool can never give it a pass: at best, no failure is found and
+the check stays not evaluated. A group none of whose members is mapped to any assertion places no requirement at all,
+which is never what a policy means.
 
 Both problems are reasons to refuse a policy or settings that use the mapping: a group mapped to nothing
-(``MAPS_NOTHING``), and a group that can never be met for some assertion, which is refused for that assertion. A record
-is never refused for either: a record of a group that could not be met shows that check as not evaluated unless another
-scanner decides it.
+(``MAPS_NOTHING``), and a group that can never give some assertion a pass, which is refused for that assertion. A record
+is never refused for either: a record of such a group shows that check as failed when one of the group's scanners
+reports a failure, and never as passed unless another scanner passes it.
 """
 
 from __future__ import annotations
@@ -32,9 +33,10 @@ def scanner_requirement_problems(
     assertions: Iterable[TechnicalAssertion],
     mappings: Iterable[ScannerCheckMapping],
 ) -> list[tuple[str, str]]:
-    """Every group of ``requirements`` that can never be met, as (where, what) pairs, given the run's ``assertions``
-    and the scanner check ``mappings`` it applies: one for each assertion only scanners decide whose every mapped member
-    reports only failures, at each stage, and one for a group mapped to no assertion of the run."""
+    """Every group of ``requirements`` that requires nothing or can never give a pass, as (where, what) pairs, given
+    the run's ``assertions`` and the scanner check ``mappings`` it applies: one for each assertion only scanners
+    decide whose every mapped member reports only failures, at each stage, and one for a group mapped to no assertion
+    of the run."""
     assertions = list(assertions)
     in_run = {assertion.metadata.id for assertion in assertions}
     scanner_only = {assertion.metadata.id for assertion in assertions if assertion.spec.observed_by_scanners}
@@ -58,8 +60,8 @@ def scanner_requirement_problems(
                 problems.append(
                     (
                         where,
-                        f"can never be met for {assertion_id} at the {stage} stage: every member mapped to it names "
-                        "resources only when they fail",
+                        f"can never give {assertion_id} a pass at the {stage} stage: every scanner of the "
+                        "group that is mapped to it names resources only when they fail",
                     )
                 )
     return problems

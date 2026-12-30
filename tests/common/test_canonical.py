@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -173,6 +174,35 @@ def test_a_value_without_a_canonical_form_is_refused_as_before(value: Any, messa
     with pytest.raises(CanonicalizationError) as fast:
         canonical_bytes(value)
     assert str(fast.value) == message
+
+
+def test_every_refused_canonical_vector_is_refused_with_its_message() -> None:
+    cases = json.loads((Path(str(VECTORS)) / "canonical" / "refused_cases.json").read_text(encoding="utf-8"))
+    assert cases
+    for case in cases:
+        with pytest.raises(CanonicalizationError) as refused:
+            canonical_bytes(case["value"])
+        assert str(refused.value) == case["message"], case["name"]
+
+
+@pytest.mark.parametrize(
+    "number", [float(INT_MAX), 1e21, 1.5e300, 0.1, 1e-7, 2.0**53 - 2, float(INT_MIN), -1e21, 4503599627370495.5]
+)
+def test_a_float_with_a_canonical_form_reads_back_to_the_same_bytes(number: float) -> None:
+    written = canonical_bytes({"n": number})
+    assert canonical_bytes(json.loads(written)) == written
+
+
+@pytest.mark.parametrize("number", [2.0**53, 1e16, 1e20, 999999999999999868928.0, -(2.0**53), -1e20])
+@pytest.mark.parametrize("place", [lambda n: n, lambda n: {"a": n}, lambda n: [1, {"b": [n]}], lambda n: (n,)])
+def test_a_float_written_as_an_integer_no_reader_takes_is_refused_wherever_it_is(
+    number: float, place: Callable[[float], Any]
+) -> None:
+    # The integer the full canonicalizer writes for it is one every reader refuses.
+    with pytest.raises(CanonicalizationError):
+        canonical_bytes(json.loads(rfc8785.dumps(number)))
+    with pytest.raises(CanonicalizationError, match="outside the range JSON numbers hold exactly"):
+        canonical_bytes(place(number))
 
 
 def test_a_self_containing_list_is_refused_as_before() -> None:

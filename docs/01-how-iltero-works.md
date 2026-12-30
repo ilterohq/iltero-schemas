@@ -39,7 +39,8 @@ metadata:
     clusters or their instances.
   remediation: >-
     Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
-    instance class other than db.t3.micro or db.t3.small.
+    instance class other than db.t3.micro or db.t3.small. Do not change storage_encrypted on an existing instance:
+    Terraform would delete the database and create an empty one.
 spec:
   change_type: iac_change
   stage: plan
@@ -203,8 +204,8 @@ run statement.
 A verifier checks a record and writes a verification report. The report gives the record a trust level:
 
 - `self_attested`: nothing valid and signed backs the record, so it rests on its own word.
-- `policy_enforced`: a run statement signed by a trusted key lists the record as accepted, and the record differs
-  from it in nothing.
+- `policy_enforced`: the record's files are intact, a run statement signed by a trusted key accepts the record and
+  agrees with it, and no other record of its unit contradicts it.
 
 A trust level says what Iltero Platform accepted. It never says that the infrastructure meets a framework.
 

@@ -26,8 +26,8 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/change/drift_check/change_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:fa3571832249f35ff4bed67e15b7bc4f830ea2fee0c25e344adf839c5e4c97ec",
-      "/stages/post_verify/redaction/input/digest": "sha256:fa3571832249f35ff4bed67e15b7bc4f830ea2fee0c25e344adf839c5e4c97ec"
+      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:cb0b15bdebd97774c4c6341c8103b0ba6e1b7ada9ddcc6aea1de114003a6d2ef",
+      "/stages/post_verify/redaction/input/digest": "sha256:cb0b15bdebd97774c4c6341c8103b0ba6e1b7ada9ddcc6aea1de114003a6d2ef"
     },
     "remove": [],
     "problems": [
@@ -62,8 +62,8 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/change/drift_check/containers_read/0/digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:2f46c3013506cad196ca8ebf49886879141933652ef87adb78fe28e97de41aea",
-      "/stages/post_verify/redaction/input/digest": "sha256:2f46c3013506cad196ca8ebf49886879141933652ef87adb78fe28e97de41aea"
+      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:f1a55ce8b58142ada186a6a2fe6dc0b61f21ffb51679d4c188a753b2b94a69bf",
+      "/stages/post_verify/redaction/input/digest": "sha256:f1a55ce8b58142ada186a6a2fe6dc0b61f21ffb51679d4c188a753b2b94a69bf"
     },
     "remove": [],
     "problems": [
@@ -79,8 +79,8 @@
     "set": {
       "/change/drift_check/rollout/complete": false,
       "/change/drift_check/rollout/updated_replicas": 1,
-      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:1b4763a748343a171a5ade3955b54d96b394210f3299d52fe02fe25d48eb357d",
-      "/stages/post_verify/redaction/input/digest": "sha256:1b4763a748343a171a5ade3955b54d96b394210f3299d52fe02fe25d48eb357d"
+      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:3ab98478cac739ea4bbe99026c9342801e741effa49afd342987efb8c1f2f735",
+      "/stages/post_verify/redaction/input/digest": "sha256:3ab98478cac739ea4bbe99026c9342801e741effa49afd342987efb8c1f2f735"
     },
     "remove": [],
     "problems": [
@@ -98,8 +98,8 @@
         "__unknown": true,
         "reason": "not_reported_by_tool"
       },
-      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:025107e331bb9083c8805361b7850187071c8d34cf6bc4f535953e14cc233f08",
-      "/stages/post_verify/redaction/input/digest": "sha256:025107e331bb9083c8805361b7850187071c8d34cf6bc4f535953e14cc233f08"
+      "/stages/post_verify/coverage/subjects_in_scope/source_digest": "sha256:0c73904130c7e35974179c707786c76d95a11e7f931853524d66114b5088ea2c",
+      "/stages/post_verify/redaction/input/digest": "sha256:0c73904130c7e35974179c707786c76d95a11e7f931853524d66114b5088ea2c"
     },
     "remove": [],
     "problems": [
@@ -114,15 +114,15 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/0/evaluation/status_reason": "state_not_read",
-      "/evidence_refs/29/digest": "sha256:d9475896ee9a38b5b8bf4cad8fe437270afd0401454cc02910410f24844cebfb",
-      "/evidence_refs/29/size_bytes": 7944,
-      "/stages/pre_deploy/events/digest": "sha256:d9475896ee9a38b5b8bf4cad8fe437270afd0401454cc02910410f24844cebfb"
+      "/evidence_refs/29/digest": "sha256:0ce9d88efd60b61ab11db032e593142bc805ec2da7196f12ffbb7e545ef32f45",
+      "/evidence_refs/29/size_bytes": 8049,
+      "/stages/pre_deploy/events/digest": "sha256:0ce9d88efd60b61ab11db032e593142bc805ec2da7196f12ffbb7e545ef32f45"
     },
     "remove": [],
     "problems": [
       [
         "events.0.evaluation.status_reason",
-        "names a state not read the record does not"
+        "says the state after the apply was not read, but the record does not say so"
       ]
     ]
   },
@@ -170,7 +170,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:77d933f50c26615e54f0ff382aeb837eb2992756a0489efc5d2a9fcafc056980",
+      "/stages/pre_deploy/events/digest": "sha256:bdab3b976d2e8f4fe172826bbb725282d691cd9c0726bcdb7be2f2626855b64a",
       "/stages/pre_deploy/commit_review/__unknown": true,
       "/stages/pre_deploy/commit_review/reason": "not_supplied_by_the_server",
       "/stages/pre_deploy/approvals/0/authorship": "could_not_tell",
@@ -202,8 +202,8 @@
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-eefa9e9dc14713a03d943c1420eac5b6748c74b16279ad023e300c1a5acf1120",
       "/evidence_refs/47/ref_id": "sha256-eefa9e9dc14713a03d943c1420eac5b6748c74b16279ad023e300c1a5acf1120",
       "/evidence_refs/47/size_bytes": 2524,
-      "/evidence_refs/48/digest": "sha256:77d933f50c26615e54f0ff382aeb837eb2992756a0489efc5d2a9fcafc056980",
-      "/evidence_refs/48/size_bytes": 17513
+      "/evidence_refs/48/digest": "sha256:bdab3b976d2e8f4fe172826bbb725282d691cd9c0726bcdb7be2f2626855b64a",
+      "/evidence_refs/48/size_bytes": 17758
     },
     "remove": [
       "/stages/pre_deploy/commit_review/commits_counted",
@@ -233,12 +233,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 5,
       "/events/3/evaluation/status": "fail",
-      "/evidence_refs/48/digest": "sha256:0ad3c3e5132205efaf10cbd7f985f165744a846184b0cc9a150f233a8b0f5b29",
+      "/evidence_refs/48/digest": "sha256:fce0ab1a9a998c0aac52c6b97420bfd8c6a5005c43f0c606f221a33c5c4f5b96",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
-      "/stages/pre_deploy/events/digest": "sha256:0ad3c3e5132205efaf10cbd7f985f165744a846184b0cc9a150f233a8b0f5b29",
+      "/stages/pre_deploy/events/digest": "sha256:fce0ab1a9a998c0aac52c6b97420bfd8c6a5005c43f0c606f221a33c5c4f5b96",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/value": "not_met"
     },
@@ -300,7 +300,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 4,
       "/stages/pre_deploy/coverage/status_counts/pass": 2,
       "/stages/pre_deploy/coverage/status_counts/unknown": 4,
-      "/stages/pre_deploy/events/digest": "sha256:abcc6c1a398c167c39de650a94f08423018fd4379958a4dfd7a5e55f6fb6304b",
+      "/stages/pre_deploy/events/digest": "sha256:efe753f3b5e681f9eee780778131ec2f51b6dd2091429d2575be187dce8ab84f",
       "/stages/pre_deploy/commit_review/__unknown": true,
       "/stages/pre_deploy/commit_review/reason": "not_supplied_by_the_server",
       "/stages/pre_deploy/approvals/0/authorship": "could_not_tell",
@@ -332,8 +332,8 @@
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-eefa9e9dc14713a03d943c1420eac5b6748c74b16279ad023e300c1a5acf1120",
       "/evidence_refs/47/ref_id": "sha256-eefa9e9dc14713a03d943c1420eac5b6748c74b16279ad023e300c1a5acf1120",
       "/evidence_refs/47/size_bytes": 2524,
-      "/evidence_refs/48/digest": "sha256:abcc6c1a398c167c39de650a94f08423018fd4379958a4dfd7a5e55f6fb6304b",
-      "/evidence_refs/48/size_bytes": 17593
+      "/evidence_refs/48/digest": "sha256:efe753f3b5e681f9eee780778131ec2f51b6dd2091429d2575be187dce8ab84f",
+      "/evidence_refs/48/size_bytes": 17838
     },
     "remove": [
       "/stages/pre_deploy/commit_review/commits_counted",
@@ -377,12 +377,12 @@
       "/coverage/status_counts/fail": 2,
       "/coverage/status_counts/pass": 3,
       "/events/4/evaluation/status": "fail",
-      "/evidence_refs/48/digest": "sha256:138d7ac31703ea7aa08d3e4819fc179496ea9bd15ec54a4e205ba739be80ede5",
+      "/evidence_refs/48/digest": "sha256:cdc55da1a1668873356b1058615be5b901f778383daa96d584d5269e8855afac",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 2,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/fail": 2,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
-      "/stages/pre_deploy/events/digest": "sha256:138d7ac31703ea7aa08d3e4819fc179496ea9bd15ec54a4e205ba739be80ede5",
+      "/stages/pre_deploy/events/digest": "sha256:cdc55da1a1668873356b1058615be5b901f778383daa96d584d5269e8855afac",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/value": "not_met",
       "/stages/pre_deploy/approvals/0/authorship": "could_not_tell"
@@ -405,13 +405,13 @@
       "/coverage/status_counts/pass": 7,
       "/events/4/evaluation/status": "pass",
       "/events/4/evaluation/status_reason": null,
-      "/evidence_refs/48/digest": "sha256:3dfc72d11817ccfe7d14072a0d2e7345ff4e39300aa45b417ec035cdb1c905e8",
-      "/evidence_refs/48/size_bytes": 17393,
+      "/evidence_refs/48/digest": "sha256:d87b3fcf0b2e4dcea6eb074b06132f3c63d74ffd99ca80d838041d22d51110e0",
+      "/evidence_refs/48/size_bytes": 17638,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/not_applicable": 0,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 5,
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 0,
       "/stages/pre_deploy/coverage/status_counts/pass": 5,
-      "/stages/pre_deploy/events/digest": "sha256:3dfc72d11817ccfe7d14072a0d2e7345ff4e39300aa45b417ec035cdb1c905e8"
+      "/stages/pre_deploy/events/digest": "sha256:d87b3fcf0b2e4dcea6eb074b06132f3c63d74ffd99ca80d838041d22d51110e0"
     },
     "remove": [],
     "problems": [
@@ -431,13 +431,13 @@
       "/coverage/status_counts/pass": 5,
       "/events/3/evaluation/status": "pass",
       "/events/3/evaluation/status_reason": null,
-      "/evidence_refs/48/digest": "sha256:e600586ad7914394541d074543afc836e2950f0cdff40bb48d6fb73b51139826",
-      "/evidence_refs/48/size_bytes": 17647,
+      "/evidence_refs/48/digest": "sha256:a6baba56ee164a4c800c37c12f0035313c4816ce8f35d32a1a8afb60e232d7c8",
+      "/evidence_refs/48/size_bytes": 17892,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/not_applicable": 0,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 0,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
-      "/stages/pre_deploy/events/digest": "sha256:e600586ad7914394541d074543afc836e2950f0cdff40bb48d6fb73b51139826",
+      "/stages/pre_deploy/events/digest": "sha256:a6baba56ee164a4c800c37c12f0035313c4816ce8f35d32a1a8afb60e232d7c8",
       "/stages/pre_deploy/approvals/0/authorship": "could_not_tell"
     },
     "remove": [],
@@ -461,6 +461,100 @@
       [
         "events.8.evaluation.status",
         "is not fail, what the record's change gives"
+      ]
+    ]
+  },
+  {
+    "name": "image_build_of_a_local_run_not_counting_the_check_only_a_server_decides",
+    "vector": "image/local_run_build_scanned.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [],
+      "/stages/plan/verdict": {
+        "value": "undecided",
+        "reason": null,
+        "computed_from": "status_counts",
+        "stage": null
+      },
+      "/stages/plan/evidence_status": {
+        "value": "whole",
+        "reasons": []
+      },
+      "/coverage/gaps": [],
+      "/verdict": {
+        "value": "undecided",
+        "reason": null,
+        "computed_from": "stage_precedence",
+        "stage": "plan"
+      },
+      "/evidence_status": {
+        "value": "whole",
+        "reasons": []
+      }
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.plan.coverage",
+        "counts the wrong number of checks as value_only_a_server_supplies. It counts each check of an assertion Iltero ships that stayed unknown because it needs a value only a server supplies. It leaves out a check with an evaluation that was not made or ended in an error, and one with a comparison that is false, or that is unknown and does not read such a value"
+      ]
+    ]
+  },
+  {
+    "name": "image_build_of_a_local_run_counting_too_many_checks_only_a_server_decides",
+    "vector": "image/local_run_build.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "count": 2,
+          "kind": "value_only_a_server_supplies",
+          "stage": null
+        }
+      ],
+      "/stages/plan/verdict": {
+        "value": "not_met",
+        "reason": null,
+        "computed_from": "status_counts",
+        "stage": null
+      },
+      "/stages/plan/evidence_status": {
+        "value": "has_gaps",
+        "reasons": [
+          {
+            "reason": "value_only_a_server_supplies",
+            "stage": null,
+            "detail": "2 checks need a value only a server supplies, and no server opened this run, so they were not decided"
+          }
+        ]
+      },
+      "/coverage/gaps": [
+        {
+          "stage": "plan",
+          "kind": "value_only_a_server_supplies",
+          "count": 2
+        }
+      ],
+      "/verdict": {
+        "value": "not_met",
+        "reason": null,
+        "computed_from": "stage_precedence",
+        "stage": "plan"
+      },
+      "/evidence_status": {
+        "value": "has_gaps",
+        "reasons": [
+          {
+            "reason": "value_only_a_server_supplies",
+            "stage": "plan",
+            "detail": "2 checks need a value only a server supplies, and no server opened this run, so they were not decided"
+          }
+        ]
+      }
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.plan.coverage",
+        "counts the wrong number of checks as value_only_a_server_supplies. It counts each check of an assertion Iltero ships that stayed unknown because it needs a value only a server supplies. It leaves out a check with an evaluation that was not made or ended in an error, and one with a comparison that is false, or that is unknown and does not read such a value"
       ]
     ]
   }

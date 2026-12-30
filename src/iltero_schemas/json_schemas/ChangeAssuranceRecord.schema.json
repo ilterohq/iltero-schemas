@@ -894,7 +894,7 @@
       "properties": {
         "actor": {
           "$ref": "#/$defs/Account",
-          "description": "The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, an Iltero user id for a review in Iltero."
+          "description": "The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, a user id for a review in Iltero."
         },
         "authorship": {
           "description": "Whether the approver is an author of the change, as the server says: `not_an_author`, the server linked the approver to the change's authors and the approver is none of them; `author_permitted_by_policy`, the approver is one of them and the run's settings permit it; `could_not_tell`, the server did not read every author or could not link the approver, which never means the approver is not an author.",
@@ -1329,7 +1329,7 @@
           "type": "string"
         },
         "resource_type": {
-          "description": "The kind of Amazon Web Services (AWS) resource, such as `s3_bucket` or `iam_role`.",
+          "description": "The category of the Amazon Web Services (AWS) resource, such as `s3_bucket` or `iam_role`.",
           "enum": [
             "s3_bucket",
             "rds_instance",
@@ -2338,7 +2338,7 @@
           "type": "integer"
         },
         "kind": {
-          "description": "What the gap counts, such as `deferred_changes`, `unresolved_references`, `checked_after_deployment` (checks postponed until after the deployment) or `not_in_the_reading`, or the reason a group of evaluations gave `not_evaluated` or `error`, such as `timeout`.",
+          "description": "What the gap counts, such as `deferred_changes`, `unresolved_references`, `settings_matched_by_inference` (settings, such as a bucket's encryption configuration, paired with a resource by a `count` or `for_each` key, or by an index written on a module's input or output, because the plan does not show which one they refer to), `checked_after_deployment` (checks postponed until after the deployment), `scanner_result_not_required` (checks that only a scanner can decide and no scanner decided, where the run did not require a scanner result for them; each is also counted under the reason it was not evaluated), `value_only_a_server_supplies` (checks of assertions Iltero ships that stayed unknown because they need a value only a server supplies) or `not_in_the_reading`, or the reason a group of evaluations gave `not_evaluated` or `error`, such as `timeout`.",
           "title": "Kind",
           "type": "string"
         },
@@ -2470,7 +2470,7 @@
               }
             ]
           },
-          "maxItems": 200588,
+          "maxItems": 200624,
           "title": "Gaps",
           "type": "array"
         },
@@ -2935,7 +2935,7 @@
           "type": "string"
         },
         "differences": {
-          "description": "The resources the second reading, the latest, found changed or gone; sorted by address, each once.",
+          "description": "The resources the second reading, the latest, found changed or gone, without those in `empty_tags_only_differences`; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -2949,6 +2949,17 @@
           "minimum": 0,
           "title": "Differences Count",
           "type": "integer"
+        },
+        "empty_tags_only_differences": {
+          "description": "The addresses of the resources whose only difference, in the latest reading that found one, is their tags, which the state held as not set and the reading found empty; sorted, each once. The infrastructure as code (IaC) tool lists them as changed, and the check does not count them in `differences`. A resource is listed here only when every other value was compared and equal: one with a value that is unknown or redacted is in `differences`. That nothing else differed is what the pipeline reports: the record keeps no reading to check it with. A resource may also be in `first_reading_only_differences`, when the first reading found it changed or gone.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100000,
+          "title": "Empty Tags Only Differences",
+          "type": "array"
         },
         "first_reading_at": {
           "description": "The time the tool wrote into the first reading.",
@@ -2974,7 +2985,7 @@
           "title": "First Reading Digest"
         },
         "first_reading_only_differences": {
-          "description": "Each resource that differed in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
+          "description": "Each resource that was changed or gone in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -3051,6 +3062,7 @@
         "differences",
         "differences_count",
         "first_reading_only_differences",
+        "empty_tags_only_differences",
         "run_id",
         "change_digest"
       ],
@@ -3273,9 +3285,15 @@
           "type": "string"
         },
         "evaluations_per_process": {
-          "description": "The most inputs one evaluator process is given: the inputs of one assertion are split into groups of this size, one process for each group. At least 1.",
+          "description": "The most inputs one evaluator process is given: the inputs of one assertion are split into groups of at most this many, one process for each group. When one input can have made a whole group fail, each of its inputs is run again in a process of its own. At least 1.",
           "minimum": 1,
           "title": "Evaluations Per Process",
+          "type": "integer"
+        },
+        "input_bytes_per_process": {
+          "description": "The most bytes the inputs of one evaluator process may take together, counting each input as its canonical JSON. Inputs are added to a group in order; an input that would take the group past this size, or past `evaluations_per_process` inputs, starts the next group. At least 1.",
+          "minimum": 1,
+          "title": "Input Bytes Per Process",
           "type": "integer"
         },
         "max_output_bytes": {
@@ -3308,6 +3326,7 @@
         "memory_limit",
         "max_output_bytes",
         "evaluations_per_process",
+        "input_bytes_per_process",
         "capabilities_digest",
         "platform"
       ],
@@ -3594,7 +3613,7 @@
           "items": {
             "$ref": "#/$defs/GapReason"
           },
-          "maxItems": 84,
+          "maxItems": 102,
           "title": "Reasons",
           "type": "array"
         },
@@ -3892,7 +3911,7 @@
     },
     "ExecutionBundle": {
       "additionalProperties": false,
-      "description": "The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the trust data the stage checked the bundle's signature against.\n\n`trust_data_digest` is the digest of the signing-keys files the stage read, which list the keys it checked the bundle and any scanner check mapping descriptor it read against: the digest of Iltero's file alone, or, with an operator's file too, the digest of the sorted list of the two files' digests. A verifier compares it with the trust data it holds itself. A stage that loads its project's own assertions checked no signature, so it is null there.",
+      "description": "The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the signing keys file the stage says it checked the bundle's signature against.\n\n`signing_keys_file_digest` is the digest of the signing keys file the stage says it read, which lists the keys it checked the bundle and any scanner check mapping descriptor against. It does not show that the file is the server's; a verifier checks the signature again under the file it holds itself. A stage that loads its project's own assertions checked no signature, so it is null there.",
       "properties": {
         "capabilities_digest": {
           "description": "The digest of the Open Policy Agent (OPA) capabilities the bundle's modules were built under: the list of built-in functions a module may call.",
@@ -3936,13 +3955,7 @@
           "title": "Kind",
           "type": "string"
         },
-        "tarball_digest": {
-          "description": "The SHA-256 digest of the bytes of the bundle's tarball (archive).",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "title": "Tarball Digest",
-          "type": "string"
-        },
-        "trust_data_digest": {
+        "signing_keys_file_digest": {
           "anyOf": [
             {
               "pattern": "^sha256:[0-9a-f]{64}$",
@@ -3952,8 +3965,14 @@
               "type": "null"
             }
           ],
-          "description": "The digest of the signing-key files the stage checked the bundle's signature against, Iltero's alone or Iltero's and an operator's; null for a stage that loaded its project's own assertions, which checks no signature.",
-          "title": "Trust Data Digest"
+          "description": "The digest of the signing keys file the stage says it checked the bundle's signature against, which does not show that the file is the server's; null for a stage that loaded its project's own assertions, which checks no signature.",
+          "title": "Signing Keys File Digest"
+        },
+        "tarball_digest": {
+          "description": "The SHA-256 digest of the bytes of the bundle's tarball (archive).",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Tarball Digest",
+          "type": "string"
         }
       },
       "required": [
@@ -3962,7 +3981,7 @@
         "content_digest",
         "key_id",
         "capabilities_digest",
-        "trust_data_digest"
+        "signing_keys_file_digest"
       ],
       "title": "ExecutionBundle",
       "type": "object"
@@ -4319,14 +4338,17 @@
             "state_not_read",
             "expected_stage_not_reported",
             "required_checks_not_evaluated",
+            "checks_no_scanner_decided",
             "checks_postponed_until_after_the_deployment",
+            "own_condition_not_evaluated",
             "plan_not_complete",
             "upstream_state_unavailable",
             "plan_resources_excluded_for_their_identity",
-            "provider_has_no_resource_kinds",
+            "provider_has_no_resource_categories",
             "provider_source_not_reviewed",
             "resources_not_in_the_reading",
             "read_before_the_applied_identities",
+            "value_only_a_server_supplies",
             "no_resource_in_scope_for_any_check",
             "no_assertion_required"
           ],
@@ -4653,6 +4675,12 @@
           "$ref": "#/$defs/RuntimeCheckResolutions",
           "description": "The count of the reading's resources that resolve to the record's unit, with the files that hold them, sorted by identity."
         },
+        "resource_categories_digest": {
+          "description": "The digest of the resource categories of the contract release the reading was resolved with. They decide whether a resource that no applied identities document binds could be one whose identifier was not read, and which identifiers of the reading a check that selects by the tool's own resource type is about.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Resource Categories Digest",
+          "type": "string"
+        },
         "unresolved_resources_digest": {
           "description": "The digest of the run's document that lists the resources of the reading that resolve to no unit, which every record of the run keeps.",
           "pattern": "^sha256:[0-9a-f]{64}$",
@@ -4665,6 +4693,7 @@
         "read_at",
         "reading_covers",
         "applied_identities",
+        "resource_categories_digest",
         "resolutions",
         "unresolved_resources_digest",
         "drift_check",
@@ -4905,17 +4934,17 @@
     },
     "IlteroUser": {
       "additionalProperties": false,
-      "description": "An Iltero user, by their Iltero user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's Iltero user id in another organization. Iltero keeps which person an Iltero user id stands for; the record does not.",
+      "description": "An Iltero user, by their user id in the organization: the same for one user everywhere that organization's records name them, and unrelated to the same person's user id in another organization. Iltero keeps which person a user id stands for; the record does not.",
       "properties": {
         "id": {
-          "description": "The user's Iltero user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
+          "description": "The user id, a random UUID (universally unique identifier) that is the same for one user across one organization's records.",
           "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
           "title": "Id",
           "type": "string"
         },
         "provider": {
           "const": "iltero_user_id",
-          "description": "Always `iltero_user_id`: the id is an Iltero user id.",
+          "description": "Always `iltero_user_id`: the id is a user id.",
           "title": "Provider",
           "type": "string"
         }
@@ -6352,6 +6381,12 @@
           "title": "Format Version",
           "type": "string"
         },
+        "resource_categories_digest": {
+          "description": "The digest of the resource categories of the contract release the evaluation inputs were written with: the categories a check may name, the category of each resource type, and the types reviewed as being in no category.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Resource Categories Digest",
+          "type": "string"
+        },
         "tool": {
           "const": "terraform",
           "description": "The infrastructure as code (IaC) tool that wrote the plan, which is the tool the whole record is about.",
@@ -6384,7 +6419,8 @@
         "format_version",
         "tool_version",
         "complete",
-        "applyable"
+        "applyable",
+        "resource_categories_digest"
       ],
       "title": "PlanRecord",
       "type": "object"
@@ -6771,9 +6807,9 @@
           "type": "integer"
         },
         "kind": {
-          "description": "Why no check reaches the resources from the source: `provider_has_no_resource_kinds`, the provider has no list of resource kinds a selector can name; `provider_source_not_reviewed`, the provider's table of resource kinds was not reviewed against this source, such as a fork of the same name.",
+          "description": "Why no check reaches the resources from the source: `provider_has_no_resource_categories`, the provider has no list of resource categories a selector can name; `provider_source_not_reviewed`, the provider's table of resource categories was not reviewed against this source, such as a fork of the same name.",
           "enum": [
-            "provider_has_no_resource_kinds",
+            "provider_has_no_resource_categories",
             "provider_source_not_reviewed"
           ],
           "title": "Kind",
@@ -6998,7 +7034,8 @@
                 "provisioner_configuration",
                 "unplanned_configuration",
                 "configuration_value",
-                "field_not_read"
+                "field_not_read",
+                "sensitivity_unknown"
               ],
               "type": "string"
             },
@@ -7070,7 +7107,8 @@
                 "provisioner_configuration",
                 "unplanned_configuration",
                 "configuration_value",
-                "field_not_read"
+                "field_not_read",
+                "sensitivity_unknown"
               ],
               "type": "string"
             },
@@ -7683,7 +7721,7 @@
     },
     "ReviewStartingPoint": {
       "additionalProperties": false,
-      "description": "The commit an administrator recorded as the review starting point: who set it, when, and why. `set_by` is the Iltero user who set it, by their Iltero user id in the organization.",
+      "description": "The commit an administrator recorded as the review starting point: who set it, when, and why. `set_by` is the Iltero user who set it, by their user id in the organization.",
       "properties": {
         "commit": {
           "description": "The commit an administrator recorded as the review starting point; commits before it are not checked.",
@@ -7706,7 +7744,7 @@
         },
         "set_by": {
           "$ref": "#/$defs/IlteroUser",
-          "description": "The Iltero user who set the starting point, by their Iltero user id in the organization."
+          "description": "The Iltero user who set the starting point, by their user id in the organization."
         }
       },
       "required": [
@@ -8205,7 +8243,7 @@
           "type": "array"
         },
         "differences": {
-          "description": "The resources the second reading, the latest, found changed or gone; sorted by address, each once.",
+          "description": "The resources the second reading, the latest, found changed or gone, without those in `empty_tags_only_differences`; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -8219,6 +8257,17 @@
           "minimum": 0,
           "title": "Differences Count",
           "type": "integer"
+        },
+        "empty_tags_only_differences": {
+          "description": "The addresses of the resources whose only difference, in the latest reading that found one, is their tags, which the state held as not set and the reading found empty; sorted, each once. The infrastructure as code (IaC) tool lists them as changed, and the check does not count them in `differences`. A resource is listed here only when every other value was compared and equal: one with a value that is unknown or redacted is in `differences`. That nothing else differed is what the pipeline reports: the record keeps no reading to check it with. A resource may also be in `first_reading_only_differences`, when the first reading found it changed or gone.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100000,
+          "title": "Empty Tags Only Differences",
+          "type": "array"
         },
         "first_reading_at": {
           "description": "The time the tool wrote into the first reading.",
@@ -8244,7 +8293,7 @@
           "title": "First Reading Digest"
         },
         "first_reading_only_differences": {
-          "description": "Each resource that differed in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
+          "description": "Each resource that was changed or gone in the first reading but not in the second, as the first reading found it; sorted by address, each once.",
           "items": {
             "$ref": "#/$defs/DriftedResource"
           },
@@ -8315,6 +8364,7 @@
         "differences",
         "differences_count",
         "first_reading_only_differences",
+        "empty_tags_only_differences",
         "addresses_not_in_the_applied_identities",
         "addresses_not_in_the_state"
       ],
@@ -9504,7 +9554,7 @@
           "description": "The counts every verdict of the stage is read against."
         },
         "enforcement_mode": {
-          "description": "The mode the stage's gate ran in: `enforcing`, a failed or undecided check stops the pipeline; `advisory`, the Iltero CLI lets such a check pass, but never a check that was not made, an evaluator error, or a result other than `pass` or `not_applicable` of a check the stage enforces in advisory mode. Always `enforcing` at a stage after the deployment.",
+          "description": "The mode the stage's gate ran in: `enforcing`, a stage that is not `met` stops the pipeline, unless its verdict is `not_met` only for failures that exceptions cover (`every_failure_excepted`); `advisory`, the Iltero CLI lets a failed or undecided check pass, but never a check that was not made, an evaluator error, or a result other than `pass` or `not_applicable` of a check the stage enforces in advisory mode. Always `enforcing` at a stage after the deployment.",
           "enum": [
             "enforcing",
             "advisory"
@@ -10598,7 +10648,7 @@
           "description": "The stage a record's combined verdict was taken from; null for a verdict a stage reached from its own counts."
         },
         "value": {
-          "description": "The verdict: `met`, every required check passed, did not apply, or was postponed until after the deployment; `not_met`, a required check failed; `undecided`, a required check could not be decided; `incomplete`, not every required check was made, or an evaluator ended in an error.",
+          "description": "The verdict: `met`, every required check passed, did not apply, was postponed until after the deployment, is one that only a scanner can decide, no scanner decided, and the run did not require a scanner result for (the evidence then has gaps: `checks_no_scanner_decided`), or is one Iltero ships that needs a value only a server supplies, in a run no server opened where at least one check passed (the evidence then has gaps: `value_only_a_server_supplies`). A check whose own condition was not evaluated can have passed on a scanner's result alone (the evidence then has gaps: `own_condition_not_evaluated`); `not_met`, a required check failed; `undecided`, a required check could not be decided; `incomplete`, not every required check was made, or an evaluator ended in an error.",
           "enum": [
             "met",
             "not_met",
@@ -11091,7 +11141,7 @@
     },
     "redaction_policy": {
       "$ref": "#/$defs/RedactionPolicyDocument",
-      "description": "The redaction policy every stage ran, written out in full so a reader can rebuild it; each stage names it by digest."
+      "description": "The redaction policy every stage ran: its id, its version and the project's own paths. The built-in rules are not written out. A reader takes them from the contract release that gives this policy the digest each stage names."
     },
     "run": {
       "$ref": "#/$defs/RecordRun",

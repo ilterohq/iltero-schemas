@@ -95,7 +95,7 @@ __all__ = [
     "FILES_PER_EVENT",
     "FILES_PER_STAGE",
     "KIND",
-    "LOCAL_BUNDLE_WITH_TRUST_DATA",
+    "LOCAL_BUNDLE_WITH_SIGNING_KEYS_FILE",
     "MAX_EVENTS",
     "MAX_EVIDENCE_REFS",
     "OutOfScope",
@@ -105,7 +105,7 @@ __all__ = [
     "RUNTIME_RECORD_LISTS_NO_EVENTS",
     "RecordMetadata",
     "RecordRun",
-    "SERVER_BUNDLE_WITHOUT_TRUST_DATA",
+    "SERVER_BUNDLE_WITHOUT_SIGNING_KEYS_FILE",
     "SKIP_INTEGRITY_CHECKS",
     "StageRecord",
 ]
@@ -167,37 +167,40 @@ class ExecutionEvaluator(StrictModel):
     """The digest of the Open Policy Agent (OPA) program file that ran the evaluations."""
 
 
-# Why a record is refused when a stage that loaded the server's bundle names no trust data it checked it against.
-SERVER_BUNDLE_WITHOUT_TRUST_DATA = "a stage that loads the server's bundle names the trust data it checked it against"
-# Why a record is refused when a stage that loaded its project's own assertions names trust data.
-LOCAL_BUNDLE_WITH_TRUST_DATA = (
-    "a stage that loads its project's own assertions checks no signature, so it names no trust data"
+# Why a record is refused when a stage that loaded the server's bundle names no signing keys file.
+SERVER_BUNDLE_WITHOUT_SIGNING_KEYS_FILE = (
+    "a stage that loads the server's bundle names the signing keys file it checked it against"
+)
+# Why a record is refused when a stage that loaded its project's own assertions names a signing keys file.
+LOCAL_BUNDLE_WITH_SIGNING_KEYS_FILE = (
+    "a stage that loads its project's own assertions checks no signature, so it names no signing keys file"
 )
 
 
 class ExecutionBundle(Bundle):
-    """The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the trust
-    data the stage checked the bundle's signature against.
+    """The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the
+    signing keys file the stage says it checked the bundle's signature against.
 
-    ``trust_data_digest`` is the digest of the signing-keys files the stage read, which list the keys it checked the
-    bundle and any scanner check mapping descriptor it read against: the digest of Iltero's file alone, or, with an
-    operator's file too, the digest of the sorted list of the two files' digests. A verifier compares it with the trust
-    data it holds itself. A stage that loads its project's own assertions checked no signature, so it is null there.
+    ``signing_keys_file_digest`` is the digest of the signing keys file the stage says it read, which lists the keys it
+    checked the bundle and any scanner check mapping descriptor against. It does not show that the file is the
+    server's; a verifier checks the signature again under the file it holds itself. A stage that loads its project's
+    own assertions checked no signature, so it is null there.
     """
 
     capabilities_digest: Digest
     """The digest of the Open Policy Agent (OPA) capabilities the bundle's modules were built under: the list of
     built-in functions a module may call."""
-    trust_data_digest: Digest | None
-    """The digest of the signing-key files the stage checked the bundle's signature against, Iltero's alone or Iltero's
-    and an operator's; null for a stage that loaded its project's own assertions, which checks no signature."""
+    signing_keys_file_digest: Digest | None
+    """The digest of the signing keys file the stage says it checked the bundle's signature against, which does not show
+    that the file is the server's; null for a stage that loaded its project's own assertions, which checks no
+    signature."""
 
     @model_validator(mode="after")
-    def _a_server_bundle_names_its_trust_data(self) -> ExecutionBundle:
-        if self.kind == "server" and self.trust_data_digest is None:
-            raise ValueError(SERVER_BUNDLE_WITHOUT_TRUST_DATA)
-        if self.kind != "server" and self.trust_data_digest is not None:
-            raise ValueError(LOCAL_BUNDLE_WITH_TRUST_DATA)
+    def _a_server_bundle_names_its_signing_keys_file(self) -> ExecutionBundle:
+        if self.kind == "server" and self.signing_keys_file_digest is None:
+            raise ValueError(SERVER_BUNDLE_WITHOUT_SIGNING_KEYS_FILE)
+        if self.kind != "server" and self.signing_keys_file_digest is not None:
+            raise ValueError(LOCAL_BUNDLE_WITH_SIGNING_KEYS_FILE)
         return self
 
 
@@ -237,10 +240,11 @@ class StageRecord(StrictModel):
     execution: Execution
     """What ran the stage's evaluations, or why nothing did."""
     enforcement_mode: EnforcementMode
-    """The mode the stage's gate ran in: ``enforcing``, a failed or undecided check stops the pipeline; ``advisory``,
-    the Iltero CLI lets such a check pass, but never a check that was not made, an evaluator error, or a result other
-    than ``pass`` or ``not_applicable`` of a check the stage enforces in advisory mode. Always ``enforcing`` at a stage
-    after the deployment."""
+    """The mode the stage's gate ran in: ``enforcing``, a stage that is not ``met`` stops the pipeline, unless its
+    verdict is ``not_met`` only for failures that exceptions cover (``every_failure_excepted``); ``advisory``, the
+    Iltero CLI lets a failed or undecided check pass, but never a check that was not made, an evaluator error, or a
+    result other than ``pass`` or ``not_applicable`` of a check the stage enforces in advisory mode. Always
+    ``enforcing`` at a stage after the deployment."""
     checks_enforced_in_advisory_mode: Annotated[list[AssertionId], Field(max_length=MAX_BUNDLE_ASSERTIONS)] | None
     """The ids of the checks the stage's gate stops on even in advisory mode, sorted, each once: every check the
     activity always enforces and, in a tracked run, any other the server enforces for the run; exactly the activity's
@@ -385,8 +389,8 @@ class CAR(StrictModel):
     units_file: UnitsFile | None
     """The project's units file; null for a project that declares none."""
     redaction_policy: RedactionPolicyDocument
-    """The redaction policy every stage ran, written out in full so a reader can rebuild it; each stage names it by
-    digest."""
+    """The redaction policy every stage ran: its id, its version and the project's own paths. The built-in rules are not
+    written out. A reader takes them from the contract release that gives this policy the digest each stage names."""
     stages: dict[StageValue, StageRecord]
     """The record of each stage that has reported, by stage."""
     events: Annotated[list[AssuranceEvent], Field(max_length=MAX_EVENTS)] | None

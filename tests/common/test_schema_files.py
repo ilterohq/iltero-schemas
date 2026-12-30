@@ -30,8 +30,7 @@ DOCS_TABLE = Path(__file__).parents[2] / "docs" / "02-documents" / "README.md"
 KINDS_WITHOUT_A_SCHEMA_FILE: dict[str, str] = {
     "AssuranceEvents": "A function writes the events file; no model reads it, so there is no schema to generate.",
     "AssertionBundle": "A function reads the bundle's description from its manifest; no model reads it.",
-    "SigningKeys": "A function reads the signing keys Iltero publishes; no model reads them.",
-    "OperatorSigningKeys": "A function reads the signing keys of a self-hosted server; no model reads them.",
+    "SigningKeys": "A function reads the signing keys file of a server; no model reads it.",
 }
 # A model with a kind and an apiVersion that is not read as a document of its own, and why it has no schema file.
 MODELS_WITHOUT_A_SCHEMA_FILE: dict[type[BaseModel], str] = {}

@@ -13,6 +13,7 @@ from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.display.complete import reported_results
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
@@ -77,7 +78,7 @@ def _record(case: dict[str, Any]) -> dict[str, Any]:
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
 def test_an_expected_result_is_one_a_verifier_gives_its_property_for_a_record_that_holds(case: dict[str, Any]) -> None:
     car = CAR.model_validate(_record(case), context=PACKAGED)
-    assert (case["state"], case["reason"]) in PROPERTY_RESULTS[case["property"]]
+    assert (case["state"], case["reason"]) in reported_results(case["property"])
     if (case["state"], case["reason"]) == ("not_performed", "run_opened_locally"):
         assert car.run.opened_by != "server"
     if case["property"] == "scanner_reports" and case["reason"] == "no_scanner_report":
@@ -171,9 +172,13 @@ def _the_value_its_reason_rests_on_holds(car: CAR, property_name: str, state: st
         assert Stage.POST_DEPLOY not in car.stages
 
 
+# What of a case names the source its report is written from.
+SOURCE_KEYS = ("record", "run_statement", "signing_keys_file_issued_later", "no_signing_keys_file")
+
+
 def _alone(case: dict[str, Any]) -> bool:
-    """Whether the case reads its record alone, with no run statement and no operator's trust file."""
-    return not ("run_statement" in case or "operator_trust_file" in case or "run_statement_case" in case["record"])
+    """Whether the case reads its record alone, with no run statement and no other signing keys file."""
+    return not (any(key in case for key in SOURCE_KEYS if key != "record") or "run_statement_case" in case["record"])
 
 
 @pytest.mark.parametrize(
@@ -261,7 +266,11 @@ def test_the_expected_apply_job_result_is_the_one_the_contract_gives(case: dict[
 def _source(case: dict[str, Any]) -> dict[str, Any]:
     return {
         "every_accepted_record_required": False,
-        **{key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case},
+        **{
+            key: case[key]
+            for key in ("record", "run_statement", "signing_keys_file_issued_later", "no_signing_keys_file")
+            if key in case
+        },
     }
 
 
@@ -311,7 +320,6 @@ STATEMENT_RESULTS = (
         ("stage_completeness", "not_assessed", "later_record_holds_the_later_stages"),
         ("check_after_deployment", "not_assessed", "later_record_holds_the_later_stages"),
         ("bundle_signature", "verified", "bundle_signature_checked"),
-        ("bundle_signature", "failed", "trust_data_differs"),
     }
 )
 
@@ -334,7 +342,6 @@ WITHOUT_A_SCANNED_IMAGE_RECORD = frozenset(
 WITHOUT_A_RECORD_LEAVING_OUT_A_REQUIRED_ASSERTION = frozenset(
     {
         ("stage_completeness", "failed", "required_results_left_out_not_listed"),
-        ("stage_completeness", "failed", "assertions_outside_the_activity_differ"),
     }
 )
 

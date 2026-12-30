@@ -10,20 +10,24 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+    "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36"
   },
   "trust_level": {
     "level": "self_attested",
     "reason": "records_of_the_unit_disagree"
   },
   "trust_root": {
-    "key_id": "dev-run-statements",
-    "listed_in": "iltero",
-    "operator": null,
-    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+    "key_id": "dev-server-signing-key"
+  },
+  "signing_keys_file": {
+    "operator": "Iltero conformance vectors",
+    "server": "development",
+    "issued_at": "2026-09-01T00:00:00Z",
+    "expires_at": null,
+    "digest": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "run_statement": {
-    "digest": "sha256:65254442c89ae6672919764138959096c9a1cc3e458138c07692979f0a32529c",
+    "digest": "sha256:f4d1f0d865cc5cfa0d035ac6a1a6282fd4980f38254f1a7d26d3d9e2154a7b4e",
     "listed_as": "subject",
     "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
@@ -56,10 +60,10 @@
     "notes": [],
     "not_compared": []
   },
-  "stage_trust_data_digests": {
-    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
-    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  "stage_signing_keys_file_digests": {
+    "post_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "post_verify": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0",
+    "pre_deploy": "sha256:4d23110830af1fa0be7cf3f0af58e43ae6fb1afa94846179ae7bddfe37813fe0"
   },
   "properties": {
     "integrity": {
@@ -80,7 +84,7 @@
     "bundle_signature": {
       "state": "verified",
       "reason": "bundle_signature_checked",
-      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors"
     },
     "bundle_used": {
       "state": "claimed_by_record",
@@ -171,13 +175,13 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:442f784a9d94d13f388ab623722fa606e3324040bf5194564f0054fb7694c355",
+        "digest": "sha256:121614c8db94bc38b4736c38143ee0a34dd1fd53fc2aa6a09f3003ef4774f5be",
         "under_verification": false,
         "listed_by_the_run_statement": true,
         "counts_at_a_stage": true
       },
       {
-        "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+        "digest": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36",
         "under_verification": true,
         "listed_by_the_run_statement": true,
         "counts_at_a_stage": true
@@ -188,21 +192,21 @@
         "reason": "fixed_part_differs",
         "stage": "pre_deploy",
         "part": "subject",
-        "record": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
-        "reference": "sha256:442f784a9d94d13f388ab623722fa606e3324040bf5194564f0054fb7694c355",
+        "record": "sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36",
+        "reference": "sha256:121614c8db94bc38b4736c38143ee0a34dd1fd53fc2aa6a09f3003ef4774f5be",
         "affected": 1,
         "reference_counts": true,
-        "sentence": "Records sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277 and sha256:442f784a9d94d13f388ab623722fa606e3324040bf5194564f0054fb7694c355 hold the subject part differently, though it does not change between the records of a unit."
+        "sentence": "Records sha256:308fc9d5aacf3e81469c839bfe1eeaae971d2bf6ff0230a19dea6aac6c2f9c36 and sha256:121614c8db94bc38b4736c38143ee0a34dd1fd53fc2aa6a09f3003ef4774f5be hold the subject part differently, though it does not change between the records of a unit."
       }
     ],
     "accepted_records_not_given": [
       {
         "stage": "pre_deploy",
-        "digest": "sha256:691226573f4fe17ee5f40e0b1562a56f1165ef8018e6829392ec664fdd15741a"
+        "digest": "sha256:5fa81d0c547c89fb841df70aca4e1092ef5f04342182f9a4a6d947dc7033217b"
       },
       {
         "stage": "post_deploy",
-        "digest": "sha256:8ee453898921f1225240997b342199883ca21ff56a0cbf3635e854ebbe62d3c6"
+        "digest": "sha256:f3a35b83d6f98c2afcd848948e92aaa32464ad78afc65e1675cfe5520c217ec4"
       }
     ],
     "accepted_records_with_a_wrong_file": [],

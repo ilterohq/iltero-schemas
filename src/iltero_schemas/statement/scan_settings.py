@@ -25,6 +25,7 @@ from iltero_schemas.models.common.fields import (
     RUNNER_CLOCK_ALLOWANCE_SECONDS,
     nanoseconds_between,
 )
+from iltero_schemas.models.image.deploy import accepted_scans
 from iltero_schemas.models.image.served_databases import (
     ROLE_WORDS,
     SCANNER_WORDS,
@@ -44,7 +45,7 @@ from iltero_schemas.statement.reasons import (
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, StageRecord
     from iltero_schemas.models.common.run_settings import RunSettings
-    from iltero_schemas.models.common.run_statement import StageStatement
+    from iltero_schemas.models.common.run_statement import StageStatement, UnitStatement
     from iltero_schemas.models.image.deploy import AcceptedImageScans
 
 __all__ = [
@@ -54,6 +55,7 @@ __all__ = [
     "scan_settings_differences",
     "scanner_report_after_the_run_ended",
     "scanner_report_before_the_token",
+    "scans_accepted_for",
 ]
 
 # A difference: its code and its sentence.
@@ -66,6 +68,14 @@ REPORT_AFTER_THE_RUN_ENDED = (
     "A scanner report of a tracked stage was written after the run ended, allowing "
     f"{RUNNER_CLOCK_ALLOWANCE_SECONDS} seconds for the runner's clock, so it cannot be a report of this run's stage."
 )
+
+
+def scans_accepted_for(unit: UnitStatement | None) -> AcceptedImageScans | None:
+    """The scans of the build or external image the server accepted for ``unit``, as the run statement signs them;
+    None for no unit, and for a unit the server accepted neither for."""
+    if unit is None:
+        return None
+    return accepted_scans(unit.accepted_build if unit.accepted_build is not None else unit.accepted_external_image)
 
 
 def scan_settings_differences(

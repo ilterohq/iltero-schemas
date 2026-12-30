@@ -3,13 +3,16 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES
   version: "1.0.0"
-  title: The apply job reports that its saved plan file holds the plan the plan stage checked
+  title: The apply job reports that its saved plan file holds the plan that was checked
   description: >-
-    This applies when the apply job runs in its own job, separate from the plan. The plan stage is the pipeline step
-    where Iltero checks the plan. It passes when the digest, digest version and tool of the plan the apply job's
-    pipeline reports it rendered from its saved plan file equal those of the plan the plan stage checked. The
-    rendering is the pipeline's own report: it does not show that the plan was rendered from the file the apply used.
-  remediation: Give the apply job the saved plan file the plan stage checked, and the plan it renders.
+    This applies when the apply runs in its own job, separate from the plan, or in a job Iltero could not identify.
+    The plan stage is the pipeline step where Iltero checks the plan. It passes when the digest, digest version and
+    tool of the plan the apply job's pipeline reports it rendered from its saved plan file equal those of the plan the
+    plan stage checked. The rendering is the pipeline's own report: it does not show that the plan was rendered from
+    the file the apply used.
+  remediation: >-
+    Give the apply job the saved plan file the plan stage checked, and have it report the plan it renders from that
+    file.
 spec:
   change_type: iac_change
   stage: pre_deploy

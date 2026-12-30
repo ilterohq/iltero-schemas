@@ -1,0 +1,5993 @@
+[
+  {
+    "name": "s3_kms_log_bucket_of_s3_access_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_application_load_balancer_access_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_application_load_balancer_connection_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "connection_logs"
+            ],
+            "resource": {
+              "after": {
+                "connection_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_application_load_balancer_health_check_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "health_check_logs"
+            ],
+            "resource": {
+              "after": {
+                "health_check_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_application_load_balancer_by_its_older_name",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_alb.web",
+            "type": "aws_alb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_classic_load_balancer",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_elb.web",
+            "type": "aws_elb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_network_load_balancer",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "network"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_application_and_a_network_load_balancer",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.tcp",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "network"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_whose_type_is_not_known",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.load_balancer_type: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.load_balancer_type",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_shared_by_two_senders",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_with_logs_turned_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": false,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_classic_load_balancer_with_logs_turned_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_elb.web",
+            "type": "aws_elb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": false,
+                    "prefix": null
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_access_logs_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_name_the_load_balancer_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_name_the_logging_resource_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "target_bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.target_bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.target_bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_own_name_is_not_known",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_whose_name_starts_the_name_of_the_log_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_whose_name_starts_the_name_of_the_access_log_target",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_the_plan_ties_to_no_single_balancer_with_equal_names",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_the_plan_ties_to_no_single_balancer_with_a_name_not_shown",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_the_plan_ties_to_no_single_balancer_with_another_name",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-other",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_load_balancer_that_only_depends_on_the_bucket",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-other",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_receives_cloudtrail_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_cloudtrail.x",
+            "type": "aws_cloudtrail",
+            "relation": "targets",
+            "via": [
+              "s3_bucket_name"
+            ],
+            "resource": {
+              "after": {
+                "s3_bucket_name": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_object",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_object.x",
+            "type": "aws_s3_object",
+            "relation": "targets",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_bucket_object",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_object.x",
+            "type": "aws_s3_bucket_object",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_bucket_website_configuration",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_website_configuration.x",
+            "type": "aws_s3_bucket_website_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_bucket_cors_configuration",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_cors_configuration.x",
+            "type": "aws_s3_bucket_cors_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_that_logs_to_itself",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.logs",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "bucket",
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "target_bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_access_log_target_that_sends_its_own_access_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.logs",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "target_bucket": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_access_log_target_whose_own_logging_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.logs",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "bucket": "ilt-logs",
+                "target_bucket": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_load_balancer_log_bucket_that_sends_its_own_access_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.logs",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "target_bucket": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_a_kms_configuration",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_moved_to_kms_by_the_change",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_moved_from_kms_by_the_change",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_a_kms_configuration_and_a_name_not_shown",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_a_setting_that_is_neither_sse_s3_nor_kms",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:fsx"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_a_setting_that_is_neither_beside_its_deployed_sse_s3",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:fsx"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_kms_and_sse_s3_configurations",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.two",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_without_a_configuration_on_the_default_of_aws",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_without_a_configuration_whose_setting_is_not_known",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "resource.after.server_side_encryption_configuration: known_after_deploy",
+      "unknown": {
+        "path": "resource.after.server_side_encryption_configuration",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_whose_values_were_not_carried",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after: path_missing",
+      "unknown": {
+        "path": "item.resource.after",
+        "reason": "path_missing"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_access_logs_whose_values_were_not_carried",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": null,
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after: path_missing",
+      "unknown": {
+        "path": "item.resource.after",
+        "reason": "path_missing"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_whose_logs_may_be_turned_off",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.enabled: known_after_deploy",
+      "unknown": {
+        "path": "item.enabled",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_name_was_hidden_in_the_load_balancer",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__redacted": true,
+                      "reason": "declared_sensitive",
+                      "present": true,
+                      "type": "string"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.bucket: redacted",
+      "unknown": {
+        "path": "item.bucket",
+        "reason": "redacted"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_name_was_hidden_in_the_logging_resource",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": {
+                  "__redacted": true,
+                  "reason": "declared_sensitive",
+                  "present": true,
+                  "type": "string"
+                },
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.target_bucket: redacted",
+      "unknown": {
+        "path": "item.resource.after.target_bucket",
+        "reason": "redacted"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_own_name_was_hidden",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": {
+            "__redacted": true,
+            "reason": "declared_sensitive",
+            "present": true,
+            "type": "string"
+          },
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__redacted": true,
+                  "reason": "declared_sensitive",
+                  "present": true,
+                  "type": "string"
+                },
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": {
+                      "__redacted": true,
+                      "reason": "declared_sensitive",
+                      "present": true,
+                      "type": "string"
+                    },
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.bucket: redacted",
+      "unknown": {
+        "path": "item.bucket",
+        "reason": "redacted"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_sends_its_own_access_logs_by_its_older_block",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "logging": [
+            {
+              "target_bucket": "ilt-other",
+              "target_prefix": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_set_to_kms_without_a_configuration",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "aws:kms"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_beside_an_aes256_configuration_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.tool_data.match: referenced_resource_not_shown",
+      "unknown": {
+        "path": "item.tool_data.match",
+        "reason": "referenced_resource_not_shown"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_on_the_default_of_aws_beside_an_aes256_configuration_whose_bucket_the_plan_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": {
+                "__unknown": true,
+                "reason": "referenced_resource_not_shown"
+              }
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_load_balancer_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_a_logging_resource_matched_by_a_shared_key",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.data",
+            "type": "aws_s3_bucket_logging",
+            "relation": "targets",
+            "via": [
+              "target_bucket",
+              "for_each"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "target_bucket": "ilt-logs",
+                "target_prefix": "s3/"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "inferred_instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_an_object_only_depends_on",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_object.x",
+            "type": "aws_s3_object",
+            "relation": "targets",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_a_trail_only_depends_on",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_cloudtrail.x",
+            "type": "aws_cloudtrail",
+            "relation": "targets",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "s3_bucket_name": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_an_object_is_copied_into",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_object_copy.x",
+            "type": "aws_s3_object_copy",
+            "relation": "targets",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "key": "a",
+                "source": "ilt-other/a"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_that_an_object_is_copied_from",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_object_copy.x",
+            "type": "aws_s3_object_copy",
+            "relation": "targets",
+            "via": [
+              "source"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-other",
+                "key": "a",
+                "source": "ilt-logs/a"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_another_buckets_older_logging_block",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_whose_name_the_older_logging_block_does_not_show",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": {
+                      "__unknown": true,
+                      "reason": "known_after_deploy"
+                    },
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.target_bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.target_bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_whose_name_starts_the_target_of_an_older_logging_block",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_older_logging_block_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_of_an_older_logging_block_that_sends_its_own_access_logs",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_logging.logs",
+            "type": "aws_s3_bucket_logging",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "target_bucket": "ilt-other"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_on_kms_of_an_older_logging_block",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_whose_name_another_bucket_uses_with_logging_not_known",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.copy",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs-copy",
+                "logging": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                }
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_bucket_that_logs_to_itself_in_its_older_block",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "logging": [
+            {
+              "target_bucket": "ilt-logs",
+              "target_prefix": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_an_object_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_object.x",
+            "type": "aws_s3_object",
+            "relation": "targets",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "bucket": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_with_a_trail_the_change_deletes",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          }
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_cloudtrail.x",
+            "type": "aws_cloudtrail",
+            "relation": "targets",
+            "via": [
+              "s3_bucket_name"
+            ],
+            "resource": {
+              "after": null,
+              "before": {
+                "s3_bucket_name": "ilt-logs"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is true, but must be false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_on_sse_s3_with_a_kms_configuration_that_only_depends_on_it",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; resource.related exists is false",
+      "unknown": null,
+      "when": "true"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_on_sse_s3_with_a_kms_configuration_that_only_depends_on_it_and_a_name_not_shown",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "bucket": {
+                  "__unknown": true,
+                  "reason": "known_after_deploy"
+                },
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.resource.after.bucket: known_after_deploy",
+      "unknown": {
+        "path": "item.resource.after.bucket",
+        "reason": "known_after_deploy"
+      },
+      "when": "unknown"
+    }
+  },
+  {
+    "name": "s3_kms_log_bucket_on_sse_s3_with_the_kms_configuration_of_another_bucket_that_only_depends_on_it",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": [
+            {
+              "rule": [
+                {
+                  "apply_server_side_encryption_by_default": [
+                    {
+                      "sse_algorithm": "AES256"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_lb.web",
+            "type": "aws_lb",
+            "relation": "targets",
+            "via": [
+              "access_logs"
+            ],
+            "resource": {
+              "after": {
+                "access_logs": [
+                  {
+                    "bucket": "ilt-logs",
+                    "enabled": true,
+                    "prefix": null
+                  }
+                ],
+                "load_balancer_type": "application"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "targets",
+            "via": [
+              "depends_on"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-other",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "aws:kms"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  },
+  {
+    "name": "s3_kms_two_buckets_that_log_to_each_other_in_their_older_blocks",
+    "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
+    "input": {
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "resource": {
+        "id": "aws_s3_bucket.logs",
+        "type": "aws_s3_bucket",
+        "after": {
+          "bucket": "ilt-logs",
+          "server_side_encryption_configuration": {
+            "__unknown": true,
+            "reason": "known_after_deploy"
+          },
+          "logging": [
+            {
+              "target_bucket": "ilt-data",
+              "target_prefix": null
+            }
+          ]
+        },
+        "related": [
+          {
+            "address": "aws_s3_bucket_server_side_encryption_configuration.logs",
+            "type": "aws_s3_bucket_server_side_encryption_configuration",
+            "relation": "configures",
+            "via": [
+              "bucket"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-logs",
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "sse_algorithm": "AES256"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          },
+          {
+            "address": "aws_s3_bucket.data",
+            "type": "aws_s3_bucket",
+            "relation": "targets",
+            "via": [
+              "logging"
+            ],
+            "resource": {
+              "after": {
+                "bucket": "ilt-data",
+                "logging": [
+                  {
+                    "target_bucket": "ilt-logs",
+                    "target_prefix": "s3/"
+                  }
+                ]
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false"
+    }
+  }
+]

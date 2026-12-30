@@ -13,6 +13,7 @@ from iltero_schemas.redaction.common.marks import Mark
 from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.common.problems import redaction_problems
 from iltero_schemas.redaction.iac.terraform import marks_from_flags, plan_reading
+from iltero_schemas.vectors.evaluation_input_redaction_cases import written_shown_settings
 from tests.conftest import VECTORS
 
 
@@ -47,15 +48,22 @@ READ = [case for case in PLAN_CASES if "refused" not in case]
 
 @pytest.mark.parametrize("case", READ, ids=lambda case: case["name"])
 def test_a_redacted_plan_gives_the_marks_and_anchors_of_the_plan_it_was_redacted_from(case: dict[str, Any]) -> None:
-    raw_marks, raw_anchors, raw_names = plan_reading(case["plan"])
-    redacted_marks, redacted_anchors, redacted_names = plan_reading(case["redacted"])
+    raw_marks, raw_anchors, raw_names, raw_settings = plan_reading(case["plan"])
+    redacted_marks, redacted_anchors, redacted_names, redacted_settings = plan_reading(case["redacted"])
     assert redacted_anchors == raw_anchors
     assert set(redacted_names) <= set(raw_names)
     # A mark under a value redaction hid whole names nothing in the redacted plan.
     assert set(redacted_marks) <= set(raw_marks)
     policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
+    assert written_shown_settings(raw_settings) == case["shown_settings"]
+    assert redacted_settings.items() <= raw_settings.items()
     found = redaction_problems(
-        policy, case["redacted"], marks=redacted_marks, anchors=redacted_anchors, names=redacted_names
+        policy,
+        case["redacted"],
+        marks=redacted_marks,
+        anchors=redacted_anchors,
+        names=redacted_names,
+        shown_settings=redacted_settings,
     )
     assert found.count == 0
 

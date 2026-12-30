@@ -28,21 +28,25 @@ __all__ = [
     "NOT_IN_THE_READING_REASON",
     "NO_ASSERTION_DETAIL",
     "NO_ASSERTION_REASON",
+    "NO_RESOURCE_CATEGORIES_DETAIL",
+    "NO_RESOURCE_CATEGORIES_REASON",
     "NO_RESOURCE_DETAIL",
-    "NO_RESOURCE_KINDS_DETAIL",
-    "NO_RESOURCE_KINDS_REASON",
     "NO_RESOURCE_REASON",
     "OPEN_CHECKS_REASON",
+    "OWN_CONDITION_REASON",
     "PLAN_REASON",
     "READ_BEFORE_THE_APPLIED_IDENTITIES_REASON",
     "REQUIRED_CHECKS_REASON",
+    "SCANNER_RESULTS_REASON",
     "STAGE_NOT_REPORTED_REASON",
     "STATE_DETAIL",
     "STATE_REASON",
     "SUBSTITUTED_REASON",
     "UNREVIEWED_DETAIL",
     "UNREVIEWED_SOURCE_REASON",
+    "VALUE_ONLY_A_SERVER_SUPPLIES_REASON",
     "evidence_status",
+    "value_only_a_server_supplies_detail",
 ]
 
 # Long enough for a stage name and a sentence about what stopped it.
@@ -59,6 +63,17 @@ STAGE_NOT_REPORTED_REASON: Final = "expected_stage_not_reported"
 # Why the evidence of a stage that did not make every required check has gaps, whatever its verdict: a failed check
 # no served exception covers makes the verdict ``not_met``, and this reason still says checks are missing.
 REQUIRED_CHECKS_REASON: Final = "required_checks_not_evaluated"
+# Why the evidence of a plan stage has gaps when no scanner decided checks only scanners decide, and the run required no
+# scanner that was sure to (``coverage_gaps.SCANNER_RESULT_NOT_REQUIRED``). It does not make the stage incomplete.
+SCANNER_RESULTS_REASON: Final = "checks_no_scanner_decided"
+# Why the evidence of a local run's plan stage has gaps when checks of assertions this package ships stayed unknown
+# because they need a value only a server supplies (``coverage_gaps.VALUE_ONLY_A_SERVER_SUPPLIES``). It comes after
+# every reason a person can act on in the run, since most local runs that check such an assertion give it.
+VALUE_ONLY_A_SERVER_SUPPLIES_REASON: Final = "value_only_a_server_supplies"
+# Why the evidence of a stage has gaps when the own condition of a check was not evaluated, such as when Iltero had no
+# policy evaluator to run, and a scanner gave the check its result
+# (``coverage_gaps.EvaluatorDidNotDecideGap``). It does not change the verdict.
+OWN_CONDITION_REASON: Final = "own_condition_not_evaluated"
 # Why a record's evidence has gaps while a check its plan stage postponed has not been settled: it stopped before
 # post-verify (``models.iac.postponed_checks``). Only a record holds it, never a stage.
 OPEN_CHECKS_REASON: Final = "checks_postponed_until_after_the_deployment"
@@ -69,18 +84,19 @@ SUBSTITUTED_REASON: Final = "upstream_state_unavailable"
 # Why the evidence of a stage that left plan resources out of scope for their identity has gaps: their identity was
 # redacted or cannot be named, so no assertion could check them (``coverage.PlanIndexGap``).
 EXCLUDED_IDENTITY_REASON: Final = "plan_resources_excluded_for_their_identity"
-# Why the evidence of a stage has gaps when resources in scope come from a provider with no list of resource kinds a
-# selector can name, so no kind-scoped check can reach them (``coverage.ProviderSourceGap``).
-NO_RESOURCE_KINDS_REASON: Final = "provider_has_no_resource_kinds"
-# Why the evidence of a stage has gaps when resources in scope come from a source other than those a provider's kind
+# Why the evidence of a stage has gaps when resources in scope come from a provider with no list of resource categories
+# a selector can name, so no check that selects by category can reach them (``coverage.ProviderSourceGap``).
+NO_RESOURCE_CATEGORIES_REASON: Final = "provider_has_no_resource_categories"
+# Why the evidence of a stage has gaps when resources in scope come from a source other than those a provider's category
 # table was reviewed against, such as a fork of the same name: checks reach them, but the table may not describe them.
 UNREVIEWED_SOURCE_REASON: Final = "provider_source_not_reviewed"
 # What each of those two reasons says, from the gaps' counts.
-NO_RESOURCE_KINDS_DETAIL: Final = (
-    "{count} plan {resources} in scope from {sources} provider {source_word} with no resource kinds a check can name"
+NO_RESOURCE_CATEGORIES_DETAIL: Final = (
+    "{count} plan {resources} in scope from {sources} provider {source_word} "
+    "with no resource categories a check can name"
 )
 UNREVIEWED_DETAIL: Final = (
-    "{count} plan {resources} in scope from {sources} provider {source_word} no reviewed kind table describes"
+    "{count} plan {resources} in scope from {sources} provider {source_word} no reviewed category table describes"
 )
 # Why the evidence of a stage none of whose required assertions found a subject in scope has gaps: every check ran and
 # found nothing to check, so the verdict says nothing about any resource.
@@ -102,14 +118,17 @@ GapReasonValue = Literal[
     "state_not_read",
     "expected_stage_not_reported",
     "required_checks_not_evaluated",
+    "checks_no_scanner_decided",
     "checks_postponed_until_after_the_deployment",
+    "own_condition_not_evaluated",
     "plan_not_complete",
     "upstream_state_unavailable",
     "plan_resources_excluded_for_their_identity",
-    "provider_has_no_resource_kinds",
+    "provider_has_no_resource_categories",
     "provider_source_not_reviewed",
     "resources_not_in_the_reading",
     "read_before_the_applied_identities",
+    "value_only_a_server_supplies",
     "no_resource_in_scope_for_any_check",
     "no_assertion_required",
 ]
@@ -118,14 +137,17 @@ GAP_REASON_PRECEDENCE: tuple[GapReasonValue, ...] = (
     STATE_REASON,
     STAGE_NOT_REPORTED_REASON,
     REQUIRED_CHECKS_REASON,
+    SCANNER_RESULTS_REASON,
     OPEN_CHECKS_REASON,
+    OWN_CONDITION_REASON,
     PLAN_REASON,
     SUBSTITUTED_REASON,
     EXCLUDED_IDENTITY_REASON,
-    NO_RESOURCE_KINDS_REASON,
+    NO_RESOURCE_CATEGORIES_REASON,
     UNREVIEWED_SOURCE_REASON,
     NOT_IN_THE_READING_REASON,
     READ_BEFORE_THE_APPLIED_IDENTITIES_REASON,
+    VALUE_ONLY_A_SERVER_SUPPLIES_REASON,
     NO_RESOURCE_REASON,
     NO_ASSERTION_REASON,
 )
@@ -194,3 +216,12 @@ def evidence_status(gaps: Iterable[GapReason]) -> EvidenceStatus:
     """The status that lists ``gaps``, sorted: whole when there is none."""
     ordered = _sorted_gaps(gaps)
     return EvidenceStatus(value="has_gaps" if ordered else "whole", reasons=ordered)
+
+
+def value_only_a_server_supplies_detail(count: int) -> str:
+    """What the reason ``value_only_a_server_supplies`` says of the ``count`` checks it stands for."""
+    if count == 1:
+        return "1 check needs a value only a server supplies, and no server opened this run, so it was not decided"
+    return (
+        f"{count} checks need a value only a server supplies, and no server opened this run, so they were not decided"
+    )

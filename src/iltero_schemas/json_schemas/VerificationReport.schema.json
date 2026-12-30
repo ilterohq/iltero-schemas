@@ -574,7 +574,7 @@
         },
         "policy_results": {
           "$ref": "#/$defs/PropertyResult",
-          "description": "Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server from the inputs it held for them (an image stage's are worked out from the record and the parts the server served), with the same results."
+          "description": "Whether the server decided again every evaluation the Open Policy Agent (OPA) evaluator ran over an input, and found no difference. It uses the inputs it held for them; an image stage's are worked out from the record and the parts the server served. Where the record states that the evaluator's process failed, a pass or not-applicable answer counts as no difference."
         },
         "received_plan_file": {
           "$ref": "#/$defs/PropertyResult",
@@ -895,6 +895,60 @@
         "when_kept_file_storage_is_not_attested"
       ],
       "title": "ReportedRunEnd",
+      "type": "object"
+    },
+    "ReportedSigningKeysFile": {
+      "additionalProperties": false,
+      "description": "The signing keys file the reader checked signatures with, as the file describes itself, and its digest. The reader was given the file: the report shows which one, not that it is the server's own. A key withdrawn after `issued_at` is not known from it.",
+      "properties": {
+        "digest": {
+          "description": "The digest of the file's exact bytes, to compare with the file the server serves.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the file expires, to compare with when the report was written: an expired file may not know of a key withdrawn since. Null when the file has no such date. Its expiry alone stops no signature from verifying.",
+          "title": "Expires At"
+        },
+        "issued_at": {
+          "description": "When the file was issued.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Issued At",
+          "type": "string"
+        },
+        "operator": {
+          "description": "Who operates the server, as the file names them.",
+          "maxLength": 253,
+          "minLength": 1,
+          "title": "Operator",
+          "type": "string"
+        },
+        "server": {
+          "description": "The server the file's keys belong to.",
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$",
+          "title": "Server",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operator",
+        "server",
+        "issued_at",
+        "expires_at",
+        "digest"
+      ],
+      "title": "ReportedSigningKeysFile",
       "type": "object"
     },
     "RunSettings": {
@@ -1392,7 +1446,7 @@
           "type": "string"
         },
         "registry": {
-          "description": "Where the database is downloaded from; it holds no user information, query string or fragment.",
+          "description": "Where the database is downloaded from; one address, without user information, query string or fragment.",
           "maxLength": 2048,
           "minLength": 1,
           "title": "Registry",
@@ -1476,49 +1530,17 @@
     },
     "StatementTrustRoot": {
       "additionalProperties": false,
-      "description": "The key that signed the run statement, the file of the trust set that lists it (`iltero`, the file the contract package ships, or `operator`, an operator's trust file the reader gave), the operator's name when an operator's file lists it (null otherwise), and the digest of the trust data the reader checked against: the digest of Iltero's file alone, or, with an operator's file too, the digest of the sorted list of the two files' digests.",
+      "description": "The key that signed the run statement, one the report's `signing_keys_file` lists.",
       "properties": {
         "key_id": {
           "description": "The id of the key that signed the run statement.",
           "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
           "title": "Key Id",
           "type": "string"
-        },
-        "listed_in": {
-          "description": "The trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's trust file the reader gave.",
-          "enum": [
-            "iltero",
-            "operator"
-          ],
-          "title": "Listed In",
-          "type": "string"
-        },
-        "operator": {
-          "anyOf": [
-            {
-              "maxLength": 253,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The operator's name when an operator's trust file lists the key; null otherwise.",
-          "title": "Operator"
-        },
-        "trust_data_digest": {
-          "description": "The digest of the trust data the reader checked the key against.",
-          "pattern": "^sha256:[0-9a-f]{64}$",
-          "title": "Trust Data Digest",
-          "type": "string"
         }
       },
       "required": [
-        "key_id",
-        "listed_in",
-        "operator",
-        "trust_data_digest"
+        "key_id"
       ],
       "title": "StatementTrustRoot",
       "type": "object"
@@ -1832,7 +1854,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "The shape of the VerificationReport document.\n\nWhat one verifier found about one record: the trust level it assigns the record, the key that signed the run statement that level rests on (null when no statement verified), what reading that statement found (null when none was given), the digest of the trust data each stage names (null for a stage that loaded its project's own assertions), and the properties.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "description": "The shape of the VerificationReport document.\n\nWhat one verifier found about one record: the trust level it assigns the record, the key that signed the run statement that level rests on (null when no statement verified), the signing keys file the verifier was given (null when it was given none), what reading the statement found (null when none was given), the digest of the signing keys file each stage names (null for a stage that loaded no bundle from the server), and the properties.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
   "properties": {
     "apiVersion": {
       "const": "iltero.com/v1",
@@ -1869,7 +1891,18 @@
       ],
       "description": "What the verifier found reading the run statement it was given; null when none was given."
     },
-    "stage_trust_data_digests": {
+    "signing_keys_file": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportedSigningKeysFile"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The signing keys file the verifier was given to check signatures with; null when it was given none, so no signature could be verified. A file named here does not mean that a signature verified."
+    },
+    "stage_signing_keys_file_digests": {
       "additionalProperties": {
         "anyOf": [
           {
@@ -1881,12 +1914,12 @@
           }
         ]
       },
-      "description": "For each stage of the record, the digest of the trust data the stage names: the signing keys it checked its assertion bundle against; null for a stage that loaded its project's own assertions.",
+      "description": "For each stage of the record, the digest of the signing keys file the stage says it checked its assertion bundle against, which may be another file than `signing_keys_file`; null for a stage that loaded its project's own assertions, or no assertions at all.",
       "maxProperties": 5,
       "propertyNames": {
         "$ref": "#/$defs/Stage"
       },
-      "title": "Stage Trust Data Digests",
+      "title": "Stage Signing Keys File Digests",
       "type": "object"
     },
     "trust_level": {
@@ -1923,8 +1956,9 @@
     "record",
     "trust_level",
     "trust_root",
+    "signing_keys_file",
     "run_statement",
-    "stage_trust_data_digests",
+    "stage_signing_keys_file_digests",
     "properties",
     "unit_records"
   ],

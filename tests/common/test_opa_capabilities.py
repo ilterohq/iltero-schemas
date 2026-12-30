@@ -4,11 +4,15 @@ import json
 import re
 import subprocess
 import sys
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from socketserver import TCPServer
+from threading import Thread
 
 from iltero_schemas.canonical import digest
 from iltero_schemas.opa import CAPABILITIES, CAPABILITIES_DIGEST
-from tests.conftest import ROOT
+from iltero_schemas.opa.call import evaluator_arguments
+from tests.conftest import ROOT, run_opa
 
 SHIPPED = ROOT / "src" / "iltero_schemas"
 DOCUMENT = json.loads(CAPABILITIES)
@@ -93,7 +97,70 @@ def test_the_runtime_calls_only_allowed_builtins() -> None:
 def test_features_and_keywords_are_fixed() -> None:
     assert DOCUMENT["features"] == ["rego_v1", "keywords_in_refs"]
     assert DOCUMENT["future_keywords"] == []
-    assert set(DOCUMENT) == {"builtins", "future_keywords", "features"}
+    assert set(DOCUMENT) == {"builtins", "future_keywords", "features", "allow_net"}
+
+
+def test_the_evaluator_may_fetch_from_no_host() -> None:
+    """A capabilities file without the list allows every host, so the list is written out, empty."""
+    assert DOCUMENT["allow_net"] == []
+
+
+def test_a_policy_that_names_a_remote_schema_is_refused_and_nothing_is_fetched(
+    opa: Path, capabilities: Path, tmp_path: Path
+) -> None:
+    """The address is a local server that would answer, and the policy passes when its schema is written in place."""
+    fetched: list[str] = []
+
+    class Schema(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            fetched.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"type": "object", "properties": {"name": {"type": "string"}}}')
+
+        def log_message(self, format: str, *args: object) -> None:
+            """Write nothing to the test's output."""
+
+    (tmp_path / "input.json").write_text('{"name": "a"}', encoding="utf-8")
+    with TCPServer(("127.0.0.1", 0), Schema) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            in_place = _evaluate_with_schema(opa, capabilities, tmp_path, '{"type": "object"}')
+            remote = _evaluate_with_schema(
+                opa, capabilities, tmp_path, f'{{"$ref": "http://127.0.0.1:{server.server_address[1]}/schema"}}'
+            )
+        finally:
+            server.shutdown()
+            thread.join()
+    assert in_place.returncode == 0, in_place.stdout
+    assert remote.returncode != 0
+    assert "remote reference loading disabled" in remote.stdout
+    assert fetched == []
+
+
+def _evaluate_with_schema(opa: Path, capabilities: Path, folder: Path, schema: str) -> subprocess.CompletedProcess[str]:
+    """The answer, by the contract's own command line, of a policy whose comments give its input ``schema``."""
+    (folder / "policy.rego").write_text(
+        f"""package test
+
+# METADATA
+# scope: rule
+# schemas:
+#   - input: {schema}
+allow if input.name == "a"
+""",
+        encoding="utf-8",
+    )
+    arguments = evaluator_arguments(
+        binary=str(opa),
+        capabilities_file=str(capabilities),
+        module_file=str(folder / "policy.rego"),
+        input_file=str(folder / "input.json"),
+        timeout_seconds=30,
+        query="data.test.allow",
+    )
+    return run_opa(opa, *arguments[1:])
 
 
 def test_the_digest_is_over_the_file_bytes() -> None:

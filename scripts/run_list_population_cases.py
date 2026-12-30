@@ -34,11 +34,8 @@ from iltero_schemas.models.common.audit_package import AuditPackagePredicate
 from iltero_schemas.run_list import RunListError, package_population, verify_run_list
 from iltero_schemas.run_list.population import PackagePopulation
 from iltero_schemas.statement import verify_run_statement
-from iltero_schemas.vectors.vector_run_statements import (
-    ANOTHER_ORGANIZATION_ID,
-    AUDIT_PACKAGE_KEY_ID,
-    VECTOR_ORGANIZATION_ID,
-)
+from iltero_schemas.vectors.vector_run_statements import ANOTHER_ORGANIZATION_ID, VECTOR_ORGANIZATION_ID
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 
 OCTOBER = "run-lists/2026-10.json"
 # A run no run list names, and a run the October run list lists with no run statement because signing failed; the
@@ -129,7 +126,7 @@ class PopulationCases:
             listed_files({path: canonical_bytes(dict(signed)) for path, signed in files.items()}), predicate
         ).payload
         signed: dict[str, Any] = json.loads(
-            envelope(payload, key_id=AUDIT_PACKAGE_KEY_ID, signature=self.signer.signature(payload))
+            envelope(payload, key_id=SERVER_KEY_ID, signature=self.signer.signature(payload))
         )
         return signed
 
@@ -155,7 +152,6 @@ class PopulationCases:
         another_organization = month(
             "2026-10", lambda d: d["predicate"].update(organization_id=ANOTHER_ORGANIZATION_ID)
         )
-        refused = self.vectors.sign(self.vectors.documents["2026-10"], "dev-run-statements")
         return [
             self.case("package_of_one_month_with_its_run_list", {**october, self.sample_path: self.sample}),
             self.case("package_without_a_run_the_run_list_lists_as_ended_with_a_statement", october),
@@ -207,7 +203,7 @@ class PopulationCases:
                 {self.sample_path: self.sample},
                 given=[another_organization],
             ),
-            self.case("package_with_a_refused_run_list_file", {OCTOBER: refused, self.sample_path: self.sample}),
+            self.case("package_with_a_refused_run_list_file", {OCTOBER: self.sample, self.sample_path: self.sample}),
             self.case("package_with_a_run_list_in_the_file_of_another_month", another_month),
             self.case(
                 "package_with_a_run_list_of_another_organization",

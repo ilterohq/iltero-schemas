@@ -49,6 +49,7 @@ def redact_plan(tool: IacTool, plan: Any, policy: RedactionPolicy) -> Redacted:
         subject=ARTIFACT_SUBJECT,
         anchors=reading.anchors,
         names=reading.names,
+        shown_settings=reading.shown_settings,
     )
 
 

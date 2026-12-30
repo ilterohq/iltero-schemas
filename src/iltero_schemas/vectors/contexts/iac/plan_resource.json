@@ -72,7 +72,7 @@
         "type": "aws_db_instance",
         "action": "update",
         "module": null,
-        "kind": "rds_instance"
+        "category": "rds_instance"
       }
     ],
     "digest": "sha256:c09994e81a4b32e5adf9d6ca054bdf5481aff1e1c2b36344154f04736e4b0d7b"
@@ -95,15 +95,16 @@
         "type": "aws_db_instance",
         "action": "update",
         "module": null,
-        "kind": "rds_instance"
+        "category": "rds_instance"
       }
-    ]
+    ],
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
   },
   "resource": {
     "id": "aws_db_instance.payments",
     "provider": "aws",
     "type": "aws_db_instance",
-    "kind": "rds_instance",
+    "category": "rds_instance",
     "name": "payments",
     "module": null,
     "action": "update",
@@ -124,6 +125,8 @@
       "tool": "terraform",
       "provider_source": "registry.terraform.io/hashicorp/aws",
       "action_reason": null,
+      "arguments_left_out": [],
+      "arguments_that_refer_to_a_resource": [],
       "previous_address": null,
       "importing": null,
       "replace_paths": null

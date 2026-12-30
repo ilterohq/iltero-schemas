@@ -4,18 +4,18 @@ metadata:
   id: ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED
   version: "1.0.0"
   title: >-
-    A change to IAM access, KMS keys, security groups or network ACLs is approved by a person who did not write it or
-    start the run
+    A change to IAM, resource policies or sharing, KMS keys, security groups or network ACLs is approved by a person who
+    did not write it or start the run
   description: >-
-    This applies, in any environment, to a change that touches IAM access, that is access keys, group memberships,
-    policies, roles, identity providers and user passwords or policies; Identity Center assignments, permission sets
-    and policies; KMS keys, grants and key policies; security groups and their rules; or network ACLs and their rules.
-    It passes when a person who did not start the run and is not an author of the change approved either the change
-    itself, in the security role, or the run. An approval by an app or a listed machine user does not count, nor does
-    one from an approver Iltero could not tell apart from the person who started the run or the authors. A machine
-    user the organization has not listed counts as a person. It does not cover IAM users, groups and instance
-    profiles; Identity Center users and groups; KMS aliases; the default security group and network ACL; or routes,
-    gateways and peering, and it does not show that the approver read the change.
+    This applies, in any environment, to a change to AWS IAM users, keys, policies, roles, instance profiles, group
+    memberships and identity providers; Identity Center assignments, permission sets and policies; KMS keys, aliases and
+    grants; policies on resources; public access settings; sharing; database snapshots; organization policies and
+    administrators; roles and cluster access given to programs or people; service logins; security groups; or network
+    ACLs. It passes when a person who did not write the change or start the run approved the change, in the security
+    role, or the run. Apps, listed machine users and approvers Iltero could not tell apart from those people do not
+    count; an unlisted machine user does. With none of these but a type Iltero has not classified, the result is
+    unknown. It does not cover IAM or Identity Center groups, Identity Center users, routes, other providers, or access
+    set inside a resource such as a database. It does not show that the approver read the change.
   remediation: >-
     Have a person who did not write the change or start the run approve the change in the security role, or approve
     the run. Approvals from an app, a listed machine user, an author, the person who started the run, or an approver
@@ -27,15 +27,17 @@ spec:
     kind: change
     resources:
       - provider: aws
-        kinds:
+        categories:
           - iam_access_key
           - iam_group_membership
           - iam_group_policy
           - iam_identity_provider
+          - iam_instance_profile
           - iam_policy
           - iam_policy_attachment
           - iam_role
           - iam_role_policy
+          - iam_user
           - iam_user_console_password
           - iam_user_policy
           - identity_center_account_assignment
@@ -44,13 +46,23 @@ spec:
           - identity_center_permission_set
           - identity_center_permissions_boundary
           - identity_center_policy_attachment
+          - kms_alias
           - kms_grant
           - kms_key
-          - kms_key_policy
+          - login_credential
           - network_acl
+          - network_acl_association
           - network_acl_rule
+          - organization_policy
+          - public_access_setting
+          - rds_cluster_snapshot
+          - rds_instance_snapshot
+          - resource_policy
+          - resource_sharing
           - security_group
+          - security_group_association
           - security_group_rule
+          - workload_identity
   assert:
     any:
       - exists:

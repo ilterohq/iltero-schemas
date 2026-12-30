@@ -1,0 +1,149 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "AssuranceContext",
+  "evaluation": {
+    "id": "eval_001",
+    "activity": "iac_change",
+    "stage": "plan",
+    "timestamp": "2026-09-16T18:05:00Z",
+    "assertion": {
+      "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "version": "1.0.0"
+    }
+  },
+  "organization_scope": {
+    "organization": {
+      "id": "acme"
+    },
+    "workspace": {
+      "id": "production"
+    },
+    "environment": {
+      "name": "production",
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
+    }
+  },
+  "reference_time": {
+    "value": "2026-09-16T18:05:00Z",
+    "source": "runner_clock"
+  },
+  "source": {
+    "vcs": "git",
+    "repository": {
+      "name": "acme/platform-infra"
+    },
+    "commit": {
+      "sha": "c84e7a1000000000000000000000000000000000"
+    },
+    "ref": {
+      "type": "branch",
+      "name": "main"
+    },
+    "pull_request": {
+      "id": "842"
+    }
+  },
+  "subject": {
+    "kind": "resource",
+    "key": "sha256:be1c6c4d22ee8f84e49aef0fd548d54c3197d88f4e5674dc45819bf661f915cc",
+    "identities": [
+      {
+        "scheme": "terraform_address",
+        "value": "aws_security_group.web",
+        "scope": {
+          "unit": "root"
+        }
+      }
+    ]
+  },
+  "change": {
+    "resources": [
+      {
+        "id": "aws_security_group.web",
+        "provider": "aws",
+        "type": "aws_security_group",
+        "action": "create",
+        "module": null,
+        "category": "security_group"
+      }
+    ],
+    "digest": "sha256:c09994e81a4b32e5adf9d6ca054bdf5481aff1e1c2b36344154f04736e4b0d7b"
+  },
+  "plan": {
+    "tool": "terraform",
+    "format_version": "1.2",
+    "tool_version": "1.14.0",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "digest_version": "redacted-1",
+    "artifact_digest": null,
+    "artifact_digest_source": "not_provided",
+    "source_commit": "c84e7a1000000000000000000000000000000000",
+    "complete": true,
+    "applyable": true,
+    "resources": [
+      {
+        "id": "aws_security_group.web",
+        "provider": "aws",
+        "type": "aws_security_group",
+        "action": "create",
+        "module": null,
+        "category": "security_group"
+      }
+    ],
+    "resource_categories_digest": "sha256:6b16bf42ad0cabea59da28b3d4cf39c62e3d93b07814dc624a1095eb20fc4bbb"
+  },
+  "resource": {
+    "id": "aws_security_group.web",
+    "provider": "aws",
+    "type": "aws_security_group",
+    "category": "security_group",
+    "name": "web",
+    "module": null,
+    "action": "create",
+    "before": null,
+    "after": {
+      "name": "web",
+      "ingress": {
+        "__unknown": true,
+        "reason": "known_after_deploy",
+        "present": true
+      }
+    },
+    "related": [],
+    "tool_data": {
+      "tool": "terraform",
+      "provider_source": "registry.terraform.io/hashicorp/aws",
+      "action_reason": null,
+      "arguments_left_out": [
+        "ingress"
+      ],
+      "arguments_that_refer_to_a_resource": [],
+      "previous_address": null,
+      "importing": null,
+      "replace_paths": null
+    }
+  },
+  "deployment": null,
+  "evaluations": null,
+  "approvals": null,
+  "run": null,
+  "drift_check": null,
+  "assurance": null,
+  "artifact": null,
+  "tests": null,
+  "vulnerability_findings": null,
+  "verified_source": null,
+  "attestation_outcome": null,
+  "commit_review": null,
+  "apply_job_details": null,
+  "apply_job_timing": null,
+  "replan_check": null
+}

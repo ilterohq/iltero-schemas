@@ -113,6 +113,8 @@ def check_drift_check(car: CAR, change: IacChange) -> None:
         raise ValueError("every resource that drifted is one the record's identities list")
     if any(resource.address not in read for resource in check.first_reading_only_differences):
         raise ValueError("every resource that differed in the first reading is one the record's identities list")
+    if not read.issuperset(check.empty_tags_only_differences):
+        raise ValueError("every resource that differed only by empty tags is one the record's identities list")
     if parse_timestamp(stage.observed_at) < parse_timestamp(check.second_reading_at):
         raise ValueError("the post-verify stage was observed no earlier than the drift check's second reading")
     if not stage.coverage.subjects_in_scope.counts_one(check):

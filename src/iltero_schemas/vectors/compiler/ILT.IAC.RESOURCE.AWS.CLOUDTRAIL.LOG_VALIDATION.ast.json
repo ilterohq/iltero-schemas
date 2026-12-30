@@ -1,13 +1,15 @@
 {
-  "assert": null,
+  "assert": {
+    "predicate": {
+      "literal": true,
+      "op": "equal",
+      "path": "resource.after.enable_log_file_validation"
+    }
+  },
   "ast_version": 1,
   "change_type": "iac_change",
-  "evidence": {
-    "stages": [
-      "plan"
-    ]
-  },
   "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
+  "stage": "plan",
   "target": {
     "kind": "resource",
     "resources": [

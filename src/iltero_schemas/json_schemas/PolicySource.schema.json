@@ -1,11 +1,11 @@
 {
   "$defs": {
-    "KindSelector": {
+    "CategorySelector": {
       "additionalProperties": false,
-      "description": "Resources of one provider, by neutral kinds: names for what a resource is, whichever tool declared it, from the closed list the contract keeps for that provider.",
+      "description": "Resources of one provider, by category: names for what a resource is, whichever tool declared it, from the closed list the contract keeps for that provider.",
       "properties": {
-        "kinds": {
-          "description": "The neutral resource kinds of the provider that the selector picks, such as s3_bucket, each named once.",
+        "categories": {
+          "description": "The resource categories of the provider that the selector picks, such as s3_bucket, each named once.",
           "items": {
             "maxLength": 64,
             "pattern": "^[a-z][a-z0-9_]*$",
@@ -13,11 +13,11 @@
           },
           "maxItems": 64,
           "minItems": 1,
-          "title": "Kinds",
+          "title": "Categories",
           "type": "array"
         },
         "provider": {
-          "description": "The short name of the provider whose resources the selector picks, such as `aws`; one whose resource kinds the contract lists.",
+          "description": "The short name of the provider whose resources the selector picks, such as `aws`; one whose resource categories the contract lists.",
           "maxLength": 32,
           "pattern": "^[a-z][a-z0-9_-]*$",
           "title": "Provider",
@@ -26,9 +26,9 @@
       },
       "required": [
         "provider",
-        "kinds"
+        "categories"
       ],
-      "title": "KindSelector",
+      "title": "CategorySelector",
       "type": "object"
     },
     "PolicyAssertion": {
@@ -138,7 +138,7 @@
     },
     "ProcessTarget": {
       "additionalProperties": false,
-      "description": "A process assertion's target: the change, the deployment, the assurance history or the built artifact.\n\nA change or deployment target may name `resources`, by kinds so it holds for every tool: it is then in scope only when the change touches a resource one of its selectors picks.",
+      "description": "A process assertion's target: the change, the deployment, the assurance history or the built artifact.\n\nA change or deployment target may name `resources`, by category so it holds for every tool: it is then in scope only when the change touches a resource one of its selectors picks.",
       "properties": {
         "kind": {
           "description": "What the assertion is about: `change`, the change; `deployment`, the deployment; `assurance`, the assurance history; `artifact`, the built artifact.",
@@ -155,7 +155,7 @@
           "anyOf": [
             {
               "items": {
-                "$ref": "#/$defs/KindSelector"
+                "$ref": "#/$defs/CategorySelector"
               },
               "maxItems": 16,
               "minItems": 1,

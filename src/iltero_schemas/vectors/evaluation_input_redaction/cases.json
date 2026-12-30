@@ -1,0 +1,1103 @@
+{
+  "cases": [
+    {
+      "name": "input_as_the_stage_kept_it",
+      "description": "The built-in rules find nothing left to hide.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {},
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "project_path_in_the_values_after_the_change",
+      "description": "A path the project names is matched from where the resource's values start.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "storage_encrypted"
+        ],
+        "exempt_paths": []
+      },
+      "set": {},
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "after",
+            "storage_encrypted"
+          ],
+          "at": "value",
+          "rule": "configured_path"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "project_path_in_the_values_before_the_change",
+      "description": "The values before the change are matched from their own start.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "storage_encrypted"
+        ],
+        "exempt_paths": []
+      },
+      "set": {
+        "/resource/before": {
+          "storage_encrypted": false
+        }
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "after",
+            "storage_encrypted"
+          ],
+          "at": "value",
+          "rule": "configured_path"
+        },
+        {
+          "path": [
+            "resource",
+            "before",
+            "storage_encrypted"
+          ],
+          "at": "value",
+          "rule": "configured_path"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "name": "project_path_in_a_related_resource",
+      "description": "The values of a related resource are matched from their own start.",
+      "vector": "iac/local_run.json",
+      "event": 4,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "block_public_acls"
+        ],
+        "exempt_paths": []
+      },
+      "set": {},
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ],
+        [
+          "resource",
+          "related",
+          0,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          0,
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "related",
+          1,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          1,
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "related",
+          2,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          2,
+          "resource",
+          "after"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "related",
+            0,
+            "resource",
+            "after",
+            "block_public_acls"
+          ],
+          "at": "value",
+          "rule": "configured_path"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "project_path_in_the_identity_an_import_names",
+      "description": "The identity an import block names is matched from its own start.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "object_name"
+        ],
+        "exempt_paths": []
+      },
+      "set": {
+        "/resource/tool_data/importing": {
+          "id": "payments",
+          "identity": {
+            "object_name": "payments"
+          }
+        }
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "tool_data",
+            "importing",
+            "identity",
+            "object_name"
+          ],
+          "at": "value",
+          "rule": "configured_path"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "related_resource_whose_values_were_not_carried",
+      "description": "A related resource with no values has nothing to match.",
+      "vector": "iac/local_run.json",
+      "event": 4,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "block_public_acls"
+        ],
+        "exempt_paths": []
+      },
+      "set": {
+        "/resource/related/0/resource": null
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ],
+        [
+          "resource",
+          "related",
+          1,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          1,
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "related",
+          2,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          2,
+          "resource",
+          "after"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "project_path_outside_a_resources_values",
+      "description": "A path is not matched against the input's own fields.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "resource.action"
+        ],
+        "exempt_paths": []
+      },
+      "set": {},
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "exempt_path_in_a_resources_values",
+      "description": "A value at a path the project exempts with a reason is not listed.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": [
+          {
+            "path": "password",
+            "reason": "A placeholder the module replaces."
+          }
+        ]
+      },
+      "set": {
+        "/resource/after/password": "not-a-real-value"
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "credential_in_a_resources_values",
+      "description": "The built-in rules apply without a project path.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/resource/after/password": "not-a-real-value"
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "after",
+            "password"
+          ],
+          "at": "value",
+          "rule": "deny_key"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "input_about_no_resource",
+      "description": "An input that carries no resource has no place where resource values start.",
+      "vector": "iac/local_run_deployed.json",
+      "event": 1,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "storage_encrypted"
+        ],
+        "exempt_paths": []
+      },
+      "set": {},
+      "anchors": [],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "credential_in_an_input_about_no_resource",
+      "description": "The built-in rules apply to an input that carries no resource.",
+      "vector": "iac/local_run_deployed.json",
+      "event": 1,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/deployment/apply/source/tool_version": "password=not-a-real-value"
+      },
+      "anchors": [],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "deployment",
+            "apply",
+            "source",
+            "tool_version"
+          ],
+          "at": "value",
+          "rule": "deny_key"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "branch_whose_name_holds_a_name_and_a_value",
+      "description": "Text such as token=refresh in the name of a branch is not read as a credential.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/source/ref/name": "fix/token=refresh"
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "tag_whose_name_holds_a_name_and_a_value",
+      "description": "The name of a tag is judged as the name of a branch is.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/source/ref": {
+          "type": "tag",
+          "name": "db_pass=1"
+        }
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "pipeline_definitions_read_at_such_a_branch",
+      "description": "The Git reference of a pipeline definition is judged as the name of a branch is.",
+      "vector": "iac/tracked_run_deployed.json",
+      "event": 1,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/organization_scope/environment/allowed_pipeline_definitions/0/ref": "refs/heads/fix/token=refresh",
+        "/verified_source/pipeline_definition/ref": "refs/heads/fix/token=refresh",
+        "/verified_source/job_definition/ref": "refs/heads/fix/token=refresh"
+      },
+      "anchors": [],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ],
+        [
+          "organization_scope",
+          "environment",
+          "allowed_pipeline_definitions",
+          0,
+          "ref"
+        ],
+        [
+          "verified_source",
+          "pipeline_definition",
+          "ref"
+        ],
+        [
+          "verified_source",
+          "job_definition",
+          "ref"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "branch_whose_name_holds_an_access_token",
+      "description": "A branch name that contains an access token is hidden.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/source/ref/name": "fix/token=AKIAIOSFODNN7EXAMPLE"
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "source",
+            "ref",
+            "name"
+          ],
+          "at": "value",
+          "rule": "value_shape"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "repository_whose_name_holds_a_name_and_a_value",
+      "description": "Text such as token=refresh in the name of a repository is read as a credential.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/source/repository": {
+          "name": "example/token=refresh"
+        }
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "source",
+            "repository",
+            "name"
+          ],
+          "at": "value",
+          "rule": "deny_key"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "protected_tags_entry_read_at_such_a_branch",
+      "description": "The entry that admitted a job by a protected tag is judged the same way.",
+      "vector": "iac/tracked_run_deployed.json",
+      "event": 1,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/verified_source/job_definition_admitted_by_protected_tag": {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/fix/token=refresh",
+          "commit": null
+        }
+      },
+      "anchors": [],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ],
+        [
+          "organization_scope",
+          "environment",
+          "allowed_pipeline_definitions",
+          0,
+          "ref"
+        ],
+        [
+          "verified_source",
+          "pipeline_definition",
+          "ref"
+        ],
+        [
+          "verified_source",
+          "job_definition",
+          "ref"
+        ],
+        [
+          "verified_source",
+          "job_definition_admitted_by_protected_tag",
+          "ref"
+        ]
+      ],
+      "problems": [],
+      "count": 0
+    },
+    {
+      "name": "pipeline_definition_whose_reference_holds_an_access_token",
+      "description": "A Git reference that contains an access token is hidden.",
+      "vector": "iac/tracked_run_deployed.json",
+      "event": 1,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/verified_source/job_definition/ref": "refs/heads/AKIAIOSFODNN7EXAMPLE"
+      },
+      "anchors": [],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ],
+        [
+          "organization_scope",
+          "environment",
+          "allowed_pipeline_definitions",
+          0,
+          "ref"
+        ],
+        [
+          "verified_source",
+          "pipeline_definition",
+          "ref"
+        ],
+        [
+          "verified_source",
+          "job_definition",
+          "ref"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "verified_source",
+            "job_definition",
+            "ref"
+          ],
+          "at": "value",
+          "rule": "value_shape"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "branch_whose_name_holds_a_name_and_a_value_joined_by_a_colon",
+      "description": "Git allows no colon in the name of a branch, so this is read as a credential.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/source/ref/name": "token: refresh"
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ]
+      ],
+      "shown_settings": [],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "source",
+            "ref",
+            "name"
+          ],
+          "at": "value",
+          "rule": "value_shape"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "name": "settings_named_like_a_credential",
+      "description": "A setting that holds one of its public words is shown, in the resource and in a related one; any other value of it is found.",
+      "vector": "iac/local_run.json",
+      "event": 0,
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "set": {
+        "/resource/type": "aws_instance",
+        "/resource/before": {
+          "metadata_options": [
+            {
+              "http_tokens": "optional"
+            }
+          ]
+        },
+        "/resource/after": {
+          "metadata_options": [
+            {
+              "http_tokens": "not a listed word"
+            }
+          ]
+        },
+        "/resource/related": [
+          {
+            "address": "aws_api_gateway_method.this",
+            "type": "aws_api_gateway_method",
+            "relation": "refers_to",
+            "via": [
+              "rest_api_id"
+            ],
+            "resource": {
+              "address": "aws_api_gateway_method.this",
+              "type": "aws_api_gateway_method",
+              "action": "create",
+              "before": null,
+              "after": {
+                "authorization": "NONE"
+              }
+            },
+            "tool_data": {
+              "tool": "terraform",
+              "match": "instance"
+            }
+          }
+        ]
+      },
+      "anchors": [
+        [
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "after"
+        ],
+        [
+          "resource",
+          "tool_data",
+          "importing",
+          "identity"
+        ],
+        [
+          "resource",
+          "related",
+          0,
+          "resource",
+          "before"
+        ],
+        [
+          "resource",
+          "related",
+          0,
+          "resource",
+          "after"
+        ]
+      ],
+      "shown_settings": [
+        {
+          "path": [
+            "resource",
+            "before",
+            "metadata_options",
+            0,
+            "http_tokens"
+          ],
+          "resource_type": "aws_instance"
+        },
+        {
+          "path": [
+            "resource",
+            "related",
+            0,
+            "resource",
+            "after",
+            "authorization"
+          ],
+          "resource_type": "aws_api_gateway_method"
+        }
+      ],
+      "git_names": [
+        [
+          "source",
+          "ref",
+          "name"
+        ]
+      ],
+      "problems": [
+        {
+          "path": [
+            "resource",
+            "after",
+            "metadata_options",
+            0,
+            "http_tokens"
+          ],
+          "at": "value",
+          "rule": "deny_key"
+        }
+      ],
+      "count": 1
+    }
+  ]
+}

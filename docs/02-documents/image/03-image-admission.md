@@ -16,14 +16,14 @@ The attached build record, trimmed from `src/iltero_schemas/vectors/attached_bui
   "artifactType": "application/vnd.iltero.build-record.v1+json",
   "layers": [
     {
-      "digest": "sha256:15878663c14207b50b6e391d28b4211d504b1a400ee76bbe5ecd4a5b4dc9f6e3",
+      "digest": "sha256:285dbfafe299a50af1eb5a47f052d524f7c2c88e762c603ee3dd17016980049e",
       "mediaType": "application/vnd.iltero.change-assurance-record.v1+json",
-      "size": 18533
+      "size": 18582
     },
     {
-      "digest": "sha256:715afcbf4c2d6d080338513bb11ba1042c75e3ce067b9351fdd92f887b03989f",
+      "digest": "sha256:7f8ce3183f07fc0bc537b61b821de4aff2275faa94d9af95ae2c781def6687ab",
       "mediaType": "application/vnd.dsse.envelope.v1+json",
-      "size": 5034
+      "size": 5658
     }
   ],
   "mediaType": "application/vnd.oci.image.manifest.v1+json",
@@ -51,14 +51,36 @@ A decision, from the first case of `src/iltero_schemas/vectors/admission/image/c
 
 ## How it decides
 
-The image is admitted only when all of these hold:
+You give admission your signing keys file, which lists the public keys the server signs with. The image is admitted
+only when all of these hold:
 
+- the run statement's signature holds against the keys in that file;
 - the attached record is the record its run statement lists as the one that counts;
-- the run statement's signature holds against the keys you trust;
+- the file lists the key that signed the assertion bundle Iltero Platform served the build;
+- the file does not list that key as revoked, whenever the build ran (a retired key is still accepted);
 - the record says the checks Iltero Platform required of the build were met, with its evidence whole;
-- the build meets what you expect, such as an allowed pipeline definition.
+- the build's run closed and left no required result or document missing;
+- the build ran on the server, for the organization and in a repository you expect, meets anything else you expect, such
+  as an allowed pipeline definition, and its record names this image.
 
 The first check that fails decides, and its `reason` names it. Any error means the image is not admitted.
+
+The reason `bundle_signing_key_not_held` means that your signing keys file does not list the key that signed the
+build's assertion bundle. Your file may be out of date: get the current one from the server that opened the build's
+run, then ask again. If the key is still not listed, do not run the image, and ask the server's operator about the key.
+If your file does not list the run statement's key either, the reason is `run_statement_not_verified`, and you do the
+same.
+
+## When a signing key is revoked
+
+Once your signing keys file lists a key as revoked, every image whose assertion bundle that key signed is refused, with
+the reason `bundle_signing_key_revoked`. So is every image whose attached run statement it signed, with the reason
+`run_statement_not_verified`, which is checked first. This includes an image that a running workload is started with
+again, and an older image you roll back to. The refusal does not show that an image is unsafe.
+
+Get the current signing keys file from the server. Before you give it to admission, list the images the key affects
+and build each one again in a new tracked run. Do this quickly: until admission has that file, it still trusts the
+revoked key.
 
 ## Functions and checks
 

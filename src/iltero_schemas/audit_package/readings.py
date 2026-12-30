@@ -12,13 +12,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Literal
 
 from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.runs import PackagedRun, RunProblem, packaged_runs
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS
 from iltero_schemas.models.common.verification import VerificationReport
+from iltero_schemas.models.common.verification_states import SIGNING_KEY_NOT_HELD
 from iltero_schemas.statement.verify import VerifiedRunStatement
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "NotCheckedBecause",
+    "REASONS_NOT_COUNTED_IN_A_PACKAGE",
     "RecordReading",
     "RunReading",
     "no_statement_reasons",
@@ -39,6 +41,11 @@ __all__ = [
 # ``cited_files_not_held`` is given only in a run that is relied on. A record reads ``check_did_not_finish`` exactly
 # when its run has the problem ``run_check_did_not_finish`` and the record could be read.
 NotCheckedBecause = Literal["record_not_read", "cited_files_not_held", "run_not_checked", "check_did_not_finish"]
+
+
+# The trust level reasons of a record a package's table and report state nothing of: those of a record with a problem,
+# and the one of a record whose served bundle names a signing key the reader does not hold.
+REASONS_NOT_COUNTED_IN_A_PACKAGE = WITH_A_PROBLEM_REASONS | {SIGNING_KEY_NOT_HELD[1]}
 
 
 @dataclass(frozen=True)
@@ -69,12 +76,14 @@ class RecordReading:
     def has_a_problem(self) -> str | None:
         """The trust level reason of the record when the reader checked it and the record failed a check or the server
         could not check it (``WITH_A_PROBLEM_REASONS``: its files do not hold together with its integrity, the server
-        refused it or could not check it, its run statement does not hold for it, or the records of its unit
+        refused it or could not check it, its run statement does not hold for it or names a key the reader does not
+        hold, or the records of its unit
         disagree, or a file given for another record the run statement accepts for its unit is not that record,
-        ``other_record_wrong_file``), otherwise None. A record whose runtime files were not given
+        ``other_record_wrong_file``), or the reader does not hold the key its served bundle names
+        (``signing_key_not_held``), otherwise None. A record whose runtime files were not given
         (``runtime_files_not_given``) or that is missing an accepted record of its unit (``other_records_not_given``)
         has no problem here: it is counted, and the trust level reason in its count key shows why it holds less."""
-        if self.report is None or self.report.trust_level.reason not in WITH_A_PROBLEM_REASONS:
+        if self.report is None or self.report.trust_level.reason not in REASONS_NOT_COUNTED_IN_A_PACKAGE:
             return None
         return self.report.trust_level.reason
 
@@ -104,7 +113,7 @@ class RunReading:
     """
 
     packaged: PackagedRun
-    statement: VerifiedRunStatement[Any] | None
+    statement: VerifiedRunStatement | None
     statement_refusal: str | None
     problems: tuple[RunProblem, ...]
     records: tuple[RecordReading, ...]

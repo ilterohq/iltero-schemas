@@ -3,21 +3,20 @@
 The refusals fall in two groups. ``NOT_A_RUN_STATEMENT``: the bytes are not a run statement: not an envelope as this
 contract writes one, or a payload that is not the canonical JSON of a run statement. ``RUN_STATEMENT_DOES_NOT_HOLD``:
 the bytes are a signed envelope that cannot be relied on: it carries more or fewer than one signature, its key is not
-trusted, of another purpose, revoked or of another server than the statement names, its signature does not verify,
-or the run ended before the key's status began or after it was retired. A re-issued statement is checked against the
-time it was re-issued instead of the run's end, and is refused when the key of the statement it replaces is not one
-the trust set holds for run statements of the same server, is not revoked, was retired or revoked before the run
-ended, or is its own key, or when it says it was re-issued before the run ended, outside its key's validity or before
-the replaced key was revoked. The key's purpose,
-trust and revocation and the signature are found before the payload is read. A signature carries no trusted time, so
-the checks of the key's dates are ones of consistency only.
+trusted, revoked or of another server than the statement names, its signature does not verify, or the run ended before
+the key's status began or after it was retired. A re-issued statement is checked against the time it was re-issued
+instead of the run's end, and is refused when the key of the statement it replaces is not one the trust set holds of the
+same server, is not revoked, was retired or revoked before the run ended, or is its own key, or when it says it was
+re-issued before the run ended, outside its key's validity or before the replaced key was revoked. The key's trust and
+revocation and the signature are found before the payload is read. A signature carries no trusted time, so the checks of
+the key's dates are ones of consistency only.
 
 ``REISSUE_DIFFERENCES`` are the ways a re-issued statement is not the statement it replaces re-issued
 (``reissue.reissue_differences``).
 
 ``RECORD_DIFFERENCES`` are the ways a statement that verified differs from a record it is read with
-(``differences.compare_record``), the statement of another run (``ANOTHER_RUN``) among them. ``RECORD_NOTES`` are what
-a comparison says that is not a difference.
+(``differences.compare_record``), the statement of another run (``ANOTHER_RUN``) among them. ``RECORD_NOTES`` are what a
+comparison says that is not a difference.
 """
 
 from __future__ import annotations
@@ -68,7 +67,6 @@ from iltero_schemas.signing.replaced_key import REISSUED_BEFORE_THE_REVOCATION a
 from iltero_schemas.signing.replaced_key import REISSUED_BY_THE_REPLACED_KEY as REISSUED_BY_THE_REPLACED_KEY
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_REVOKED as REPLACED_KEY_NOT_REVOKED
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_TRUSTED as REPLACED_KEY_NOT_TRUSTED
-from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_PURPOSE as REPLACED_KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_SERVER as REPLACED_KEY_OF_ANOTHER_SERVER
 
 __all__ = [
@@ -89,6 +87,7 @@ __all__ = [
     "AUTHOR_APPROVAL_THE_SETTINGS_REFUSE",
     "BUNDLE_DIFFERS",
     "BUNDLE_OF_ANOTHER_SERVER",
+    "BUNDLE_SIGNING_KEY_NOT_HELD",
     "CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER",
     "CI_JOB_DIFFERS",
     "DRIFT_READING_MADE_AFTER_THE_RUN_ENDED",
@@ -107,7 +106,6 @@ __all__ = [
     "KEY_NOT_TRUSTED",
     "KEY_NOT_VALID_AT_THE_REISSUE",
     "KEY_NOT_VALID_AT_THE_RUN_END",
-    "KEY_OF_ANOTHER_PURPOSE",
     "KEY_OF_ANOTHER_SERVER",
     "KEY_REVOKED",
     "NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR",
@@ -174,7 +172,6 @@ NOT_A_RUN_STATEMENT: Final = frozenset(
     }
 )
 
-KEY_OF_ANOTHER_PURPOSE: Final = "key_of_another_purpose"
 KEY_REVOKED: Final = "key_revoked"
 KEY_NOT_TRUSTED: Final = "key_not_trusted"
 KEY_OF_ANOTHER_SERVER: Final = "key_of_another_server"
@@ -189,7 +186,6 @@ RUN_STATEMENT_DOES_NOT_HOLD: Final = frozenset(
         ISSUED_BEFORE_THE_RUN_ENDED,
         KEY_NOT_VALID_AT_THE_REISSUE,
         REPLACED_KEY_NOT_TRUSTED,
-        REPLACED_KEY_OF_ANOTHER_PURPOSE,
         REPLACED_KEY_OF_ANOTHER_SERVER,
         REPLACED_KEY_NOT_REVOKED,
         REPLACED_KEY_RETIRED_BEFORE_THE_RUN_ENDED,
@@ -197,7 +193,6 @@ RUN_STATEMENT_DOES_NOT_HOLD: Final = frozenset(
         REISSUED_BEFORE_THE_REVOCATION,
         SIGNATURE_INVALID,
         NOT_EXACTLY_ONE_SIGNATURE,
-        KEY_OF_ANOTHER_PURPOSE,
         KEY_REVOKED,
         KEY_NOT_TRUSTED,
         KEY_OF_ANOTHER_SERVER,
@@ -226,6 +221,9 @@ ENFORCEMENT_MODE_DIFFERS: Final = "enforcement_mode_differs"
 CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER: Final = "checks_enforced_in_advisory_mode_differ"
 SCANNER_CHECK_MAPPING_DIFFERS: Final = "scanner_check_mapping_differs"
 BUNDLE_OF_ANOTHER_SERVER: Final = "bundle_of_another_server"
+# A stage loaded a bundle signed by a key the reader does not hold, so it cannot tell whose key it is. A verification
+# report gives the record undecided for this (``signing_key_not_held``); every other reader refuses it.
+BUNDLE_SIGNING_KEY_NOT_HELD: Final = "bundle_signing_key_not_held"
 STAGE_NOT_LISTED: Final = "stage_not_listed"
 SERVED_PART_DIFFERS: Final = "served_part_differs"
 CI_JOB_DIFFERS: Final = "ci_job_differs"
@@ -283,10 +281,12 @@ NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR: Final = "not_an_author_approval_by_an_autho
 # policy permitted.
 AUTHOR_APPROVAL_THE_SETTINGS_REFUSE: Final = "author_approval_the_settings_refuse"
 # Why a server refuses a record whose policy results it decided again (``AcceptedRecord.policy_results_decided_again``),
-# as it states in ``gaps.refused_records``: the results it got differ from the record's; an evaluation input is missing
-# or does not hold (it is not the evaluation's, the record's environment and change, or the server's own reply); the
-# assertion an evaluation names is not in the bundle the server served; the evaluation needed more time or memory than
-# the server allows itself (``opa.limits``).
+# as it states in ``gaps.refused_records``: the results it got differ from the record's, or the record states a process
+# failure where the server got ``fail`` or ``unknown``; an evaluation input is missing or does not hold (it is not about
+# the evaluation that names it, it differs from the record in a part ``kept_inputs`` compares, or it is not the server's
+# own reply); the assertion an evaluation names is not in the bundle the server served; the evaluations went
+# over the server's limit on time, memory or input size, or the server's own evaluator failed each time it tried one
+# (``opa.limits``).
 POLICY_RESULTS_DIFFER_FROM_THE_SERVER: Final = "policy_results_differ_from_the_server"
 EVALUATION_INPUT_DOES_NOT_HOLD: Final = "evaluation_input_does_not_hold"
 ASSERTION_NOT_IN_THE_SERVED_BUNDLE: Final = "assertion_not_in_the_served_bundle"
@@ -318,6 +318,7 @@ RECORD_DIFFERENCES: Final = frozenset(
         REFERENCE_TIME_DIFFERS,
         BUNDLE_DIFFERS,
         BUNDLE_OF_ANOTHER_SERVER,
+        BUNDLE_SIGNING_KEY_NOT_HELD,
         ENFORCEMENT_MODE_DIFFERS,
         CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER,
         SCANNER_CHECK_MAPPING_DIFFERS,

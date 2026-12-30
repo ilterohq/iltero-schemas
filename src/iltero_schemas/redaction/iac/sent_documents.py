@@ -53,19 +53,21 @@ def _report_anchors(document: Any) -> list[TreePath]:
 
 
 def document_reading(name: DocumentName, tool: IacTool | None, document: Any) -> Reading:
-    """The marks, anchors and names a stage redacted a document of kind ``name`` with, read from the document itself."""
+    """The marks, anchors, names and shown settings a stage redacted a document of kind ``name`` with, read from the
+    document itself."""
     if name == "redacted_plan":
         if tool is None:
             raise ValueError("a redacted plan is read with the IaC tool of its plan")
         return PLAN_MARK_READERS[tool](document)
     if name == "scanner_report":
-        return Reading([], _report_anchors(document), [])
-    return Reading([], [], [])
+        return Reading([], _report_anchors(document), [], {})
+    return Reading([], [], [], {})
 
 
 def _reading(car: CAR, name: DocumentName, document: Any) -> Reading:
-    """The marks, anchors and names of a document of kind ``name`` in ``car``'s run. A report and observations need no
-    IaC tool; the redacted plan is the one of a record of a change made with an IaC tool, which names the tool."""
+    """The marks, anchors, names and shown settings of a document of kind ``name`` in ``car``'s run. A report and
+    observations need no IaC tool; the redacted plan is the one of a record of a change made with an IaC tool, which
+    names the tool."""
     if name == "redacted_plan":
         if not isinstance(car.change, IacChange):
             raise ValueError("only a record of a change made with an IaC tool sends a redacted plan")
@@ -80,6 +82,7 @@ def _checked(car: CAR, document: Any, reading: Reading) -> RedactionProblems:
         marks=reading.marks,
         anchors=reading.anchors,
         names=reading.names,
+        shown_settings=reading.shown_settings,
     )
 
 

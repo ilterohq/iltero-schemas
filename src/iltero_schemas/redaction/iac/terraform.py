@@ -24,10 +24,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from iltero_schemas.models.iac.tools.terraform import configured_address, configured_modules
+from iltero_schemas.models.iac.tools.terraform_configuration import configured_address, configured_modules
 from iltero_schemas.redaction.common.apply import RedactionError
 from iltero_schemas.redaction.common.marks import Mark, MarkReason, Reading
 from iltero_schemas.redaction.common.paths import TreePath, dotted
+from iltero_schemas.redaction.common.shown_settings import shown_settings_in
 from iltero_schemas.redaction.common.value_change import is_hidden_at_or_above
 from iltero_schemas.redaction.iac.terraform_state_shape import refuse_a_state_of_another_shape
 
@@ -130,10 +131,10 @@ def _refuse_flags_of_another_shape(flags: Any, where: str) -> None:
             )
 
 
-def _values_marks(module: Any, prefix: TreePath, marks: list[Mark], anchors: list[TreePath]) -> None:
-    """Marks and anchors for a ``planned_values``, ``prior_state`` or state module tree, child modules included.
-    Raises ``RedactionError`` for a resource that names no ``sensitive_values``, or one that holds anything but objects,
-    lists and booleans."""
+def _values_marks(module: Any, prefix: TreePath, reading: Reading) -> None:
+    """Adds to ``reading`` the marks, anchors and shown settings of a ``planned_values``, ``prior_state`` or state
+    module tree, child modules included. Raises ``RedactionError`` for a resource that names no ``sensitive_values``, or
+    one that holds anything but objects, lists and booleans."""
     module = _mapping(module)
     for index, resource in enumerate(_list(module.get("resources"))):
         if isinstance(resource, dict):
@@ -145,10 +146,13 @@ def _values_marks(module: Any, prefix: TreePath, marks: list[Mark], anchors: lis
                 )
             _refuse_flags_of_another_shape(resource["sensitive_values"], dotted((*prefix, "resources", index)))
             values: TreePath = (*prefix, "resources", index, "values")
-            marks.extend(marks_from_flags(resource["sensitive_values"], values, SENSITIVE, declared_sensitive=True))
-            anchors.extend([values, (*prefix, "resources", index, "identity")])
+            reading.marks.extend(
+                marks_from_flags(resource["sensitive_values"], values, SENSITIVE, declared_sensitive=True)
+            )
+            reading.anchors.extend([values, (*prefix, "resources", index, "identity")])
+            reading.shown_settings.update(shown_settings_in(resource.get("type"), resource.get("values"), values))
     for index, child in enumerate(_list(module.get("child_modules"))):
-        _values_marks(child, (*prefix, "child_modules", index), marks, anchors)
+        _values_marks(child, (*prefix, "child_modules", index), reading)
 
 
 def _output_marks(outputs: Any, prefix: TreePath, marks: list[Mark], anchors: list[TreePath]) -> None:
@@ -367,35 +371,35 @@ def _action_invocation_marks(invocation: Any, config: TreePath) -> list[Mark]:
     )
 
 
-def _change_marks_and_anchors(change: dict[str, Any], prefix: TreePath) -> tuple[list[Mark], list[TreePath]]:
-    """The marks and anchors of one change listed at ``prefix``."""
-    marks = _flag_marks(change, prefix) + _generated_configuration_marks(change, prefix)
-    return marks, [(*prefix, "before"), (*prefix, "after"), *_identity_anchors(prefix)]
+def _read_change(entry: dict[str, Any], place: TreePath, reading: Reading) -> None:
+    """Adds to ``reading`` the marks, anchors and shown settings of the resource change listed at ``place``."""
+    change, prefix = _mapping(entry.get("change")), (*place, "change")
+    reading.marks.extend(_flag_marks(change, prefix) + _generated_configuration_marks(change, prefix))
+    reading.anchors.extend([(*prefix, "before"), (*prefix, "after"), *_identity_anchors(prefix)])
+    for side in ("before", "after"):
+        reading.shown_settings.update(shown_settings_in(entry.get("type"), change.get(side), (*prefix, side)))
 
 
 def plan_reading(document: Any) -> Reading:
     """Marks, anchors and names over a whole plan: every place the tool flags a value as sensitive or unknown, every
     setting hidden whatever it looks like, where each resource's values start, and the names an author chose in the
     configuration and in the declared root variables (a module's, a variable's, a root variable's, an output's, an
-    argument's), which are never tested as a credential's key."""
+    argument's), which are never tested as a credential's key; and the settings whose value is shown although their name
+    reads like a credential's."""
     document = _mapping(document)
     marks: list[Mark] = []
     anchors: list[TreePath] = []
+    reading = Reading(marks, anchors, [], {})
     changes: list[tuple[TreePath, Any]] = [
-        ((key, index, "change"), _mapping(entry).get("change"))
+        ((key, index), entry)
         for key in ("resource_changes", "resource_drift")
         for index, entry in enumerate(_list(document.get(key)))
     ] + [
-        (
-            ("deferred_changes", index, "resource_change", "change"),
-            _mapping(_mapping(entry).get("resource_change")).get("change"),
-        )
+        (("deferred_changes", index, "resource_change"), _mapping(entry).get("resource_change"))
         for index, entry in enumerate(_list(document.get("deferred_changes")))
     ]
-    for prefix, change in changes:
-        change_marks, change_anchors = _change_marks_and_anchors(_mapping(change), prefix)
-        marks += change_marks
-        anchors += change_anchors
+    for prefix, entry in changes:
+        _read_change(_mapping(entry), prefix, reading)
     invocations: list[tuple[TreePath, Any]] = [
         (("action_invocations", index, "config_values"), invocation)
         for index, invocation in enumerate(_list(document.get("action_invocations")))
@@ -420,7 +424,7 @@ def plan_reading(document: Any) -> Reading:
         values = _mapping(document.get(holder_key))
         if holder_key == "prior_state":
             values = _mapping(values.get("values"))
-        _values_marks(values.get("root_module"), (*base, "root_module"), marks, anchors)
+        _values_marks(values.get("root_module"), (*base, "root_module"), reading)
         _output_marks(values.get("outputs"), (*base, "outputs"), marks, anchors)
     _configuration_marks(document, _changes(document), marks, anchors)
     taken = {mark.path for mark in marks}
@@ -428,21 +432,20 @@ def plan_reading(document: Any) -> Reading:
     root = _mapping(_mapping(_mapping(document.get("configuration")).get("root_module")).get("variables"))
     names += [("variables", name) for name in _mapping(document.get("variables")) if name in root]
     marks += _fixed_value_marks(document, taken, fixed)
-    return Reading(marks, anchors, names)
+    return reading._replace(names=names)
 
 
 def state_reading(document: Any) -> Reading:
-    """Marks and anchors over a state as ``terraform show -json`` prints it: each resource's ``sensitive_values`` over
-    its ``values``, child modules and deposed objects included, and each output the tool declared sensitive. Raises
-    ``RedactionError`` for a state of another shape, with a resource that names no ``sensitive_values``, or nested
-    deeper than the reader's walk reads."""
+    """Marks, anchors and shown settings over a state as ``terraform show -json`` prints it: each resource's
+    ``sensitive_values`` over its ``values``, child modules and deposed objects included, and each output the tool
+    declared sensitive. Raises ``RedactionError`` for a state of another shape, with a resource that names no
+    ``sensitive_values``, or nested deeper than the reader's walk reads."""
     refuse_a_state_of_another_shape(document)
-    marks: list[Mark] = []
-    anchors: list[TreePath] = []
+    reading = Reading([], [], [], {})
     values = document.get("values", {})
     try:
-        _values_marks(values.get("root_module"), ("values", "root_module"), marks, anchors)
+        _values_marks(values.get("root_module"), ("values", "root_module"), reading)
     except RecursionError as error:
         raise RedactionError("the state nests deeper than its reader reads") from error
-    _output_marks(values.get("outputs"), ("values", "outputs"), marks, anchors)
-    return Reading(marks, anchors, [])
+    _output_marks(values.get("outputs"), ("values", "outputs"), reading.marks, reading.anchors)
+    return reading

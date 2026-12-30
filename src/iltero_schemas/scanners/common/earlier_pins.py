@@ -4,6 +4,12 @@
 a scanner pin that is neither the one this release of the contract ships (``SCANNER_PIN_DIGEST``) nor one of these is
 unknown: neither this release nor an earlier one shipped it. The list is empty until the first release. From the
 first release it is append-only: a release adds the digest of the pin it replaces and never removes one.
+
+A record under an earlier pin has its scanner release and run left uncompared, but its kept reports are still read by
+the same rules. A Grype report states its own settings, and one made with other settings than the reviewed ones
+(``scanners.image.grype_settings``) cannot be relied on, whatever pin its record names. So a release whose pin changes
+a reviewed Grype setting keeps accepting the values the earlier pins ran with, and one that changes Trivy's ignore file
+or a database publisher's locations keeps accepting the earlier ones.
 """
 
 from __future__ import annotations

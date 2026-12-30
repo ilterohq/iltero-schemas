@@ -76,7 +76,7 @@ KEPT_RUN_OPENED_NOTES = (
 )
 
 
-def test_iltero_is_named_only_as_a_key_holder_the_program_that_ran_a_scan_or_the_owner_of_a_namespace() -> None:
+def test_iltero_is_named_only_as_the_program_that_ran_a_scan_or_the_owner_of_a_namespace() -> None:
     named = sorted(path for path, text in TEXTS.items() if "Iltero" in text.replace(PROGRAM_NAME, ""))
     assert named == sorted(
         [
@@ -87,40 +87,41 @@ def test_iltero_is_named_only_as_a_key_holder_the_program_that_ran_a_scan_or_the
             "/assertion_origins/iltero/sentence",
             "/assertion_origins/iltero_namespace_served/label",
             "/assertion_origins/iltero_namespace_served/sentence",
-            "/audit_package/signed_by/iltero",
-            "/audit_package/signed_by/operator",
-            "/run_list/signed_by/iltero",
-            "/run_list/signed_by/operator",
-            "/signed_by/iltero",
-            "/signed_by/operator",
         ]
     )
 
 
-def test_a_run_statement_an_operator_signed_names_the_operators_server_and_says_iltero_did_not_sign_it() -> None:
+SIGNED = {
+    "The run statement": DISPLAY_WORDS.signed_by,
+    "The audit package": DISPLAY_WORDS.audit_package.signed_by,
+    "The run list": DISPLAY_WORDS.run_list.signed_by,
+}
+
+
+@pytest.mark.parametrize("what", SIGNED)
+def test_a_signer_is_named_by_its_server_and_the_signing_keys_file_that_lists_its_key(what: str) -> None:
     text = render(
-        DISPLAY_WORDS.signed_by["operator"],
-        {"operator": "Example Corp", "key_id": "example-1", "operator_file": "trust.json", "trust_data_digest": "d"},
+        SIGNED[what],
+        {
+            "operator": "Example Corp",
+            "server": "iltero.example",
+            "key_id": "example-1",
+            "issued_at": "2026-12-01T00:00:00Z",
+            "given_signing_keys_file_digest": "sha256:d",
+        },
     )
-    assert text.startswith("The run statement is signed by Example Corp's server")
-    assert text.endswith("Iltero did not sign it.")
+    assert text == (
+        f"{what} is signed by key example-1, which the signing keys file given to the verifier lists for the server "
+        "iltero.example. That file names Example Corp as the server's operator, was issued at 2026-12-01T00:00:00Z and "
+        "has the digest sha256:d. "
+        "Compare that digest with the file the server serves now. A key withdrawn after that time is not known here."
+    )
 
 
-def test_a_signer_signs_the_run_statement_never_the_record() -> None:
-    for sentence in DISPLAY_WORDS.signed_by.values():
-        assert sentence.text.startswith("The run statement is signed by")
-        assert "sign this record" not in sentence.text
-
-
-def test_a_signer_of_an_audit_package_signs_the_package_and_an_operators_key_is_not_iltero_signing() -> None:
-    for sentence in DISPLAY_WORDS.audit_package.signed_by.values():
-        assert sentence.text.startswith("The audit package is signed by")
-    assert DISPLAY_WORDS.audit_package.signed_by["operator"].text.endswith("Iltero did not sign it.")
-
-
-def test_the_signers_of_an_audit_package_and_of_a_run_statement_take_the_same_placeholders() -> None:
-    for listed_in, sentence in DISPLAY_WORDS.signed_by.items():
-        assert DISPLAY_WORDS.audit_package.signed_by[listed_in].placeholders == sentence.placeholders
+def test_an_expired_signing_keys_file_is_named_with_its_date_and_what_to_do() -> None:
+    text = render(DISPLAY_WORDS.signing_keys_file_expired, {"expires_at": "2027-09-01T00:00:00Z"})
+    assert "expired at 2027-09-01T00:00:00Z, before this verification" in text
+    assert "Get the current file from the server's operator." in text
 
 
 # Whose word a result the record claims rests on.

@@ -18,7 +18,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TypeVar
 
 from iltero_schemas.audit_package.layout import run_list_path
 from iltero_schemas.audit_package.read_package import ReadAuditPackage
@@ -49,20 +48,16 @@ from iltero_schemas.run_list.reasons import (
     RunListProblem,
 )
 from iltero_schemas.run_list.statements import listed_statement_problems
-from iltero_schemas.run_list.verify import ComparedRunList, Key, VerifiedRunList
+from iltero_schemas.run_list.verify import ComparedRunList, VerifiedRunList
 from iltero_schemas.statement.verify import VerifiedRunStatement
-from iltero_schemas.trust import SigningKey
 
 __all__ = [
     "MonthNotChecked",
     "PackagePopulation",
     "RunWithoutStatement",
     "RunsOpenAfterThePeriod",
-    "StatementKey",
     "package_population",
 ]
-
-StatementKey = TypeVar("StatementKey", bound=SigningKey)
 
 
 @dataclass(frozen=True)
@@ -128,14 +123,14 @@ def _months_of(period_start: str, period_end: str) -> list[str]:
 
 
 def _file_problems(
-    package: ReadAuditPackage, files: Mapping[str, VerifiedRunList[Key] | RunListError]
-) -> tuple[list[RunListProblem], list[VerifiedRunList[Key]]]:
+    package: ReadAuditPackage, files: Mapping[str, VerifiedRunList | RunListError]
+) -> tuple[list[RunListProblem], list[VerifiedRunList]]:
     """The problems of the run list files of the package, and the run lists that are verified and named for their
     month. ``ValueError`` when ``files`` are not exactly the package's run list files."""
     if set(files) != {file.name for file in run_list_files(package)}:
         raise ValueError("a package's run lists are read exactly for the run list files the package holds")
     problems: list[RunListProblem] = []
-    held: list[VerifiedRunList[Key]] = []
+    held: list[VerifiedRunList] = []
     predicate = package.statement.predicate
     for path, read in sorted(files.items()):
         if isinstance(read, RunListError):
@@ -159,8 +154,8 @@ def _file_problems(
 
 def _left_out(
     package: ReadAuditPackage,
-    given: Sequence[VerifiedRunList[Key]],
-    packaged: Sequence[VerifiedRunList[Key]],
+    given: Sequence[VerifiedRunList],
+    packaged: Sequence[VerifiedRunList],
     months: Sequence[str],
 ) -> list[RunListProblem]:
     """The run lists the reader was given for a month of the period that were issued before the package and are not in
@@ -179,7 +174,7 @@ def _left_out(
     ]
 
 
-def _issued_after(package: ReadAuditPackage, lists: Sequence[VerifiedRunList[Key]]) -> list[RunListProblem]:
+def _issued_after(package: ReadAuditPackage, lists: Sequence[VerifiedRunList]) -> list[RunListProblem]:
     """The run lists in the package for a month of the period that say they were issued after the package, so one of the
     two issue times is wrong. They are still used. A run list given beside the package is not checked this way: a
     run list issued after the package is the one to give for a month the package could not cover."""
@@ -282,7 +277,7 @@ def _listed_not_packaged(
 
 
 def _packaged_not_listed(
-    held: Mapping[str, RunListStatement], statements: Mapping[str, VerifiedRunStatement[StatementKey]]
+    held: Mapping[str, RunListStatement], statements: Mapping[str, VerifiedRunStatement]
 ) -> list[tuple[str, str]]:
     """The runs the package holds that a checked month does not list as ended, each as its id and when it ended."""
     found = []
@@ -296,7 +291,7 @@ def _packaged_not_listed(
 
 def _packaged_without_a_statement_not_listed(
     runs: Sequence[PackagedRun],
-    statements: Mapping[str, VerifiedRunStatement[StatementKey]],
+    statements: Mapping[str, VerifiedRunStatement],
     listed_ended: Sequence[ListedRun],
 ) -> list[str]:
     """The runs the package holds with no verified run statement that no checked month lists as ended in the period. It
@@ -308,10 +303,10 @@ def _packaged_without_a_statement_not_listed(
 def package_population(
     package: ReadAuditPackage,
     runs: Sequence[PackagedRun],
-    statements: Mapping[str, VerifiedRunStatement[StatementKey]],
-    packaged_lists: Mapping[str, VerifiedRunList[Key] | RunListError],
-    given_lists: Sequence[VerifiedRunList[Key]] = (),
-    compared_lists: Sequence[ComparedRunList[Key]] = (),
+    statements: Mapping[str, VerifiedRunStatement],
+    packaged_lists: Mapping[str, VerifiedRunList | RunListError],
+    given_lists: Sequence[VerifiedRunList] = (),
+    compared_lists: Sequence[ComparedRunList] = (),
 ) -> PackagePopulation:
     """What comparing the runs of the audit package ``package`` with its run lists and the run lists the reader
     was given beside it, ``given_lists``, found. ``compared_lists`` are run lists read only to compare with their

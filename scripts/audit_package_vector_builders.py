@@ -37,12 +37,8 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.vectors.earlier_records import earlier_records_by_digest
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
-from iltero_schemas.vectors.vector_run_statements import (
-    ANOTHER_ORGANIZATION_ID,
-    AUDIT_PACKAGE_KEY_ID,
-    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
-    VECTOR_ORGANIZATION_ID,
-)
+from iltero_schemas.vectors.vector_run_statements import ANOTHER_ORGANIZATION_ID, VECTOR_ORGANIZATION_ID
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID, SUCCESSOR_KEY_ID
 
 # The record of the one run, and the dummy files of the server's own.
 RUN_RECORD = "iac/tracked_run_post_verify.json"
@@ -128,13 +124,13 @@ def _predicate(issued_at: str, replaces: dict[str, str] | None, **fields: str) -
 
 
 class SamplePackage:
-    """The sample package's files and the keys that sign statements of it: ``signer`` holds ``AUDIT_PACKAGE_KEY_ID`` and
-    ``successor`` ``SUCCESSOR_AUDIT_PACKAGE_KEY_ID``."""
+    """The sample package's files and the keys that sign statements of it: ``signer`` holds ``SERVER_KEY_ID`` and
+    ``successor`` ``SUCCESSOR_KEY_ID``."""
 
     def __init__(self, content: Mapping[str, bytes], signer: Signer, successor: Signer) -> None:
         self.content = content
         self.signer, self.successor = signer, successor
-        self.valid = self.signed(self.signer, AUDIT_PACKAGE_KEY_ID, ISSUED_AT)
+        self.valid = self.signed(self.signer, SERVER_KEY_ID, ISSUED_AT)
         self.replaced_digest = digest(read_envelope(self.valid).payload)
 
     def signed(
@@ -154,32 +150,30 @@ class SamplePackage:
 
     def with_cited_files(self) -> bytes:
         """The envelope of the statement of a package that holds the run, its record and every file the record cites
-        (``content_with_cited_files``), signed by ``AUDIT_PACKAGE_KEY_ID``."""
-        return self.signed(self.signer, AUDIT_PACKAGE_KEY_ID, ISSUED_AT, content=content_with_cited_files(self.content))
+        (``content_with_cited_files``), signed by ``SERVER_KEY_ID``."""
+        return self.signed(self.signer, SERVER_KEY_ID, ISSUED_AT, content=content_with_cited_files(self.content))
 
-    def replacing(
-        self, reason: str, digest_replaced: str | None = None, key_id: str = AUDIT_PACKAGE_KEY_ID
-    ) -> dict[str, str]:
+    def replacing(self, reason: str, digest_replaced: str | None = None, key_id: str = SERVER_KEY_ID) -> dict[str, str]:
         """What a re-issue of ``valid`` names it replaces, for ``reason``: ``valid``'s digest and key, unless another
         is given."""
         return {"digest": digest_replaced or self.replaced_digest, "key_id": key_id, "reason": reason}
 
     def statements(self) -> dict[str, Any]:
-        """The envelopes of the statements of ``STATEMENTS``, by name: ``valid``, signed by ``AUDIT_PACKAGE_KEY_ID``;
-        the one ``SUCCESSOR_AUDIT_PACKAGE_KEY_ID`` signs for it once the first key is revoked; and the one the first key
+        """The envelopes of the statements of ``STATEMENTS``, by name: ``valid``, signed by ``SERVER_KEY_ID``;
+        the one ``SUCCESSOR_KEY_ID`` signs for it once the first key is revoked; and the one the first key
         signs for the same period again."""
         return {
             "valid": json.loads(self.valid),
             "reissued_signing_key_revoked": json.loads(
                 self.signed(
                     self.successor,
-                    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
+                    SUCCESSOR_KEY_ID,
                     REISSUED_AT,
                     self.replacing("signing_key_revoked"),
                 )
             ),
             "reissued_rebuilt": json.loads(
-                self.signed(self.signer, AUDIT_PACKAGE_KEY_ID, REBUILT_AT, self.replacing("rebuilt"))
+                self.signed(self.signer, SERVER_KEY_ID, REBUILT_AT, self.replacing("rebuilt"))
             ),
         }
 
@@ -191,7 +185,7 @@ class SamplePackage:
         other_id = "7f1b2c33-4d5e-4a6f-9b70-8c9d0e1f2a3b"
 
         def by_first(reason: dict[str, str], at: str, **keep: Any) -> dict[str, Any]:
-            signed: dict[str, Any] = json.loads(self.signed(self.signer, AUDIT_PACKAGE_KEY_ID, at, reason, **keep))
+            signed: dict[str, Any] = json.loads(self.signed(self.signer, SERVER_KEY_ID, at, reason, **keep))
             return signed
 
         statements = self.statements()
@@ -211,7 +205,7 @@ class SamplePackage:
             ),
             (
                 "reissue_naming_another_replaced_key",
-                by_first(self.replacing("rebuilt", key_id=SUCCESSOR_AUDIT_PACKAGE_KEY_ID), REBUILT_AT),
+                by_first(self.replacing("rebuilt", key_id=SUCCESSOR_KEY_ID), REBUILT_AT),
                 ["replaced_key_differs"],
             ),
             (

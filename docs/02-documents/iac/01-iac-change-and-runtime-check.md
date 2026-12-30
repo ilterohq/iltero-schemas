@@ -82,8 +82,8 @@ Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_post_verify.jso
       "checks": [
         {
           "assertion": {
-            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "digest": "sha256:64555ac218c074d3afa35e8ca41fbf7cc6b650f1bd08fb9a6590a9451d743f6a",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
           "outcomes": [
@@ -110,7 +110,7 @@ Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_post_verify.jso
       "files": [
         {
           "count": 2,
-          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d"
+          "digest": "sha256:ce07a50ed97712c33a6e85016477166f068192c1cfc9ee9449bb3bb8f1075af1"
         }
       ]
     },
@@ -123,19 +123,19 @@ Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_post_verify.jso
 Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_runtime_check.json`. The reading covers a whole
 environment, so each record keeps only the resources that belong to its own unit, by count, in numbered
 `RuntimeResolutions` files beside the record (`units/<unit>/runtime/resolutions/001.json`, `002.json`, …) that the
-register names and `resolutions.files` lists by digest. A file holds, for each resource in order of its cloud
-identity, the identity, the tool and the address in the unit's configuration. The resources that belong to no unit are
-listed once for the run, in an `UnresolvedResources` document.
+record's `evidence_refs` name and `resolutions.files` lists by digest. A file holds, for each resource in order of its
+cloud identity, the identity, the tool and the address in the unit's configuration. The resources that belong to no
+unit are listed once for the run, in an `UnresolvedResources` document.
 
 A runtime stage is never cut short: the files beside the record hold every resource of the reading that resolves to
 its unit.
 
-A runtime check's record lists no events, and `events` is `null` in the record and in its stage. Each evaluation is
-in a numbered `RuntimeEvaluations` file beside the record (`units/<unit>/runtime/evaluations/001.json`, `002.json`,
-…), which the register of the record names and `evaluations.files` lists by digest. `evaluations.checks` has one row
-for each check the stage evaluated, with how many evaluations came out as each status, so the rows give the full
-count. `evaluations.failed_or_undecided` lists the evaluations that failed or could not be decided, until it holds
-2,000 entries or 1 MiB.
+A runtime check's record lists no events, and `events` is `null` in the record and in its stage. Each evaluation is in
+a numbered `RuntimeEvaluations` file beside the record (`units/<unit>/runtime/evaluations/001.json`, `002.json`, …),
+which the record's `evidence_refs` name and `evaluations.files` lists by digest. `evaluations.checks` has one row for
+each check the stage evaluated, with how many evaluations came out as each status, so the rows give the full count.
+`evaluations.failed_or_undecided` lists the evaluations that failed or could not be decided, until it holds 2,000
+entries or 1 MiB.
 
 ## Models and checks
 

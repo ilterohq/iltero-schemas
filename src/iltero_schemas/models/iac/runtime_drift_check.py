@@ -127,9 +127,8 @@ def _reconciliation_problems(check: RuntimeDriftCheck, listed: set[str]) -> list
             "not in the applied identities"
         )
     read = (listed - not_read) | not_listed
-    drifted = {each.address for each in [*check.differences, *check.first_reading_only_differences]}
-    if not drifted <= read:
-        problems.append("names as drifted only resources the readings read")
+    if not check.addresses_that_differed() <= read:
+        problems.append("names as different only resources the readings read")
     return problems
 
 

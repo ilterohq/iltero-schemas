@@ -32,7 +32,7 @@ from iltero_schemas.models.iac.local_exceptions import LocalExceptions
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping, check_project_mapping
 from iltero_schemas.scanner_check_mappings.iac.served import served_mapping_problems
-from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys_file_digest
 from tests.conftest import CHANGE_TYPES, SPLIT_CASE_FOLDERS, VECTORS, documents
 from tests.json_pointer import change_at_pointer
 
@@ -47,6 +47,15 @@ def _split_cases(folder: str) -> list[dict[str, Any]]:
 
 
 RECORD_INVALID_CASES = _split_cases("records_invalid")
+# The cases of a rule that only an uploaded record follows. A packaged record, read without the integrity checks, cites
+# its files by their paths in the package and may cite one twice.
+RULES_OF_AN_UPLOADED_RECORD = {
+    "cited_path_of_the_record_itself",
+    "cited_path_of_the_run_statement",
+    "cited_path_under_another_unit",
+    "cited_path_with_no_folder_under_the_unit",
+    "evidence_register_lists_one_path_twice",
+}
 RECORD_VALID_CASES = _split_cases("records_valid")
 RECORD_INTEGRITY_FAILED_CASES = _split_cases("records_integrity_failed")
 SCANNER_CHECK_MAPPING_INVALID_CASES = json.loads(
@@ -128,6 +137,20 @@ def test_a_case_names_a_document_of_its_own_change_type(folder: str) -> None:
 def test_invalid_record_is_rejected(case: dict[str, Any]) -> None:
     with pytest.raises(ValidationError, match=re.escape(case["message"])):
         CAR.model_validate(_patched(case, "records"))
+
+
+@pytest.mark.parametrize("case", RECORD_INVALID_CASES, ids=[c["name"] for c in RECORD_INVALID_CASES])
+def test_a_reader_that_skips_the_integrity_checks_finds_the_fault_of_an_invalid_record_first(
+    case: dict[str, Any],
+) -> None:
+    """Such a reader refuses the record with the case's message, or accepts it and then finds the fault itself."""
+    try:
+        car = CAR.model_validate(_patched(case, "records"), context={SKIP_INTEGRITY_CHECKS: True})
+    except ValidationError as refused:
+        assert case["message"] in str(refused)
+    else:
+        found = any(case["message"] in " ".join(problem) for problem in integrity_problems(car))
+        assert found != (case["name"] in RULES_OF_AN_UPLOADED_RECORD)
 
 
 @pytest.mark.parametrize("case", RECORD_VALID_CASES, ids=[c["name"] for c in RECORD_VALID_CASES])
@@ -348,24 +371,26 @@ def test_a_record_vector_lists_the_shipped_assertion_files() -> None:
             assert (ref["digest"], ref["size_bytes"]) == expected, ref["ref_id"]
 
 
-TRUST_DATA_DIGEST = "trust_data_digest"
+SIGNING_KEYS_FILE_DIGEST = "signing_keys_file_digest"
 
 
-def _trust_data_digests(value: Any, key: str | None = None) -> list[object]:
-    """Every value ``value`` names a trust data digest by, under that key or a JSON Pointer that ends in it."""
+def _signing_keys_file_digests(value: Any, key: str | None = None) -> list[object]:
+    """Every value ``value`` names a signing keys file digest by, under that key or a JSON Pointer that ends in it."""
     if isinstance(value, list):
-        return [found for item in value for found in _trust_data_digests(item)]
+        return [found for item in value for found in _signing_keys_file_digests(item)]
     if not isinstance(value, dict):
-        return [value] if key is not None and key.rsplit("/", 1)[-1] == TRUST_DATA_DIGEST else []
-    return [found for name, item in value.items() for found in _trust_data_digests(item, name)]
+        return [value] if key is not None and key.rsplit("/", 1)[-1] == SIGNING_KEYS_FILE_DIGEST else []
+    return [found for name, item in value.items() for found in _signing_keys_file_digests(item, name)]
 
 
-TRUST_DATA_FILES = sorted({*VECTORS.rglob("*cases.json"), *documents("records")})
+FILES_THAT_MAY_NAME_A_SIGNING_KEYS_FILE = sorted({*VECTORS.rglob("*cases.json"), *documents("records")})
 
 
-@pytest.mark.parametrize("path", TRUST_DATA_FILES, ids=lambda path: path.relative_to(VECTORS).as_posix())
-def test_every_trust_data_digest_a_vector_names_is_the_development_trust_datas_or_null(path: Any) -> None:
+@pytest.mark.parametrize(
+    "path", FILES_THAT_MAY_NAME_A_SIGNING_KEYS_FILE, ids=lambda path: path.relative_to(VECTORS).as_posix()
+)
+def test_every_signing_keys_file_digest_a_vector_names_is_the_development_files_or_null(path: Any) -> None:
     """A vector's stage checked the server's bundle against the development keys alone, so a case or a record that
-    names trust data names the digest those keys give, or none."""
-    named = _trust_data_digests(_read(path))
-    assert [value for value in named if value not in (vector_trust_data_digest(), None)] == []
+    names a signing keys file names the development file's digest, or none."""
+    named = _signing_keys_file_digests(_read(path))
+    assert [value for value in named if value not in (vector_signing_keys_file_digest(), None)] == []

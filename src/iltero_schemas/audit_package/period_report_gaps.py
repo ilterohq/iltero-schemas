@@ -9,8 +9,8 @@ __all__ = ["NOT_ASSIGNED", "PERIOD_REPORT_GAPS"]
 
 # The gaps a period report counts, in display order: runs a run list names that the package lacks a statement or a
 # copy of, runs the package holds that no run list names, months and runs that were not checked, records that were not
-# checked, records that failed a check or that the server could not check, units with no accepted record, and the
-# problems of the run lists no other gap lists.
+# checked, records that failed a check, that the server could not check or whose signing key the reader does not hold,
+# units with no accepted record, and the problems of the run lists no other gap lists.
 PERIOD_REPORT_GAPS: Final[tuple[str, ...]] = (
     "runs_listed_without_a_statement",
     "runs_listed_not_in_package",

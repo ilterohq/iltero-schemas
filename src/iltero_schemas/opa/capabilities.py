@@ -2,10 +2,12 @@
 
 ``CAPABILITIES`` is the OPA capabilities file every evaluation runs under: the
 builtins a policy may call, enumerated from an empty set for the pinned
-release, with nothing that reaches the network, the clock, randomness or the
-host. A consumer passes the bytes to ``opa build --capabilities`` and
-``opa eval --capabilities`` and records ``CAPABILITIES_DIGEST`` with every
-evaluation. ``capabilities.json`` next to this module is the only place the
+release. None of them reaches the network, the clock, randomness or the host.
+Its ``allow_net`` list is empty, so the evaluator refuses a policy whose
+comments name a schema at a web address, and never fetches it. A consumer
+passes the bytes to ``opa build --capabilities`` and ``opa eval
+--capabilities`` and records ``CAPABILITIES_DIGEST`` with every evaluation.
+``capabilities.json`` next to this module is the only place the
 allowlist is written down.
 """
 

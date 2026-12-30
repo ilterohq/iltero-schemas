@@ -218,18 +218,18 @@ EVALUATOR_BINARY_RESULTS: frozenset[tuple[VerificationState, str | None]] = froz
         ("not_assessed", "no_opa_evaluation"),
     }
 )
-# The results a verifier gives the policy results (``models.common.evaluation_batches``): the evaluations of the
-# record that the Open Policy Agent (OPA) ran over an input, whatever their status. decided_again_by_the_server: a run
-# statement that holds for the record says the server decided each of them again from the inputs the record keeps and
-# got the same results. decided_by_the_pipeline: the record holds some, and no run statement relied on for this record
-# says the server decided them again (a statement that says ``not_decided_again`` for a record that holds some reads
-# this way too, and so does a statement that holds for a record whose unit's records disagree: it is not relied on for
-# that record). For a record that holds none, any entry but ``no_result_to_decide_again`` reads
-# no_result_to_decide_again, with a detail. server_could_not_evaluate: the statement says a fault of the server left one
-# undecided and it found no difference. entry_does_not_match_the_record: the statement says the record holds none, and
-# it holds some.
-# no_result_to_decide_again: the record holds none (or the statement says same_results for a record that holds none:
-# the detail names the mismatch). run_opened_locally: the tool opened the run, so no server decided anything again.
+# The results a verifier gives the policy results (``models.common.evaluation_batches``): the evaluations of the record
+# that the Open Policy Agent (OPA) ran over an input, whatever their status. decided_again_by_the_server: a run
+# statement that holds for the record says the server decided each of them again and got the same results, or a pass or
+# not-applicable answer where the record states that the evaluator's process failed. decided_by_the_pipeline: the record
+# holds some, and no run statement relied on for this record says the server decided them again (a statement that says
+# ``not_decided_again`` for a record that holds some reads this way too, and so does a statement that holds for a record
+# whose unit's records disagree: it is not relied on for that record). For a record that holds none, any entry but
+# ``no_result_to_decide_again`` reads no_result_to_decide_again, with a detail. server_could_not_evaluate: the statement
+# says a fault of the server left one undecided and it found no difference. entry_does_not_match_the_record: the
+# statement says the record holds none, and it holds some. no_result_to_decide_again: the record holds none (or the
+# statement says same_results for a record that holds none: the detail names the mismatch). run_opened_locally: the tool
+# opened the run, so no server decided anything again.
 # Each refusal of ``statement.reasons.POLICY_RESULTS_REFUSALS`` is a result of the record the statement lists as
 # refused for it.
 POLICY_RESULTS_RESULTS: frozenset[tuple[VerificationState, str | None]] = frozenset(
@@ -266,48 +266,45 @@ COMMIT_REVIEW_RESULTS: MappingProxyType[str, tuple[VerificationState, str]] = Ma
 # that of the CI job the run statement signs for a stage. verified_source_differs: an evaluation input of a stage names
 # another CI job identity than the one the run statement signs for that stage. approvals_listed: the record lists
 # approvals, its writer's claim. no_approval_served: the server opened the run and the stage keeps an empty list of
-# approvals.
-# served_part_differs: a stage's copy of a part the server served, or of the apply job's details, is not the one the run
-# statement signs. independent_approval_by_the_run_or_attempt_starter: an approval a stage keeps says its approver is
-# independent, but the run statement names that account as the run's starter or as the starter of the attempt the
-# approval is for. not_an_author_approval_by_an_author: an approval a stage keeps says its approver is not an author of
-# the change, but the stage's commit review lists that account as an author or committer of the change's commits, or the
-# author of its pull request. author_approval_the_settings_refuse: the run statement signs that an approval by an
-# author of the change is not counted, but a stage keeps one the policy permitted. The ``exceptions`` and
-# ``scanner_reports`` results are described where they are listed.
-# bundle_signature_checked: every stage that names the server's bundle kept its tarball, and it read back under a key of
-# the reader's trust set, its signature verified; its detail names each key, its stages, the trust file that lists it
-# and the server that file lists it for. local_assertions: the checks were the project's own.
-# trust_data_differs: a stage names other trust data than the reader holds, so it checked its bundle against other keys.
-# bundle_of_another_server: a stage's bundle is signed by a key that is not one of the server the run statement names.
-# server_bundle_named: a stage names the server's bundle, and no run statement says the run was held to it.
-# served_and_named_by_every_accepted_result: the run statement says the server held the run to the bundle every stage
-# names; that the evaluator ran from it stays the record's word. bundle_differs: a stage names another bundle than the
-# run statement's settings. expected_stages: every stage the record expects reported. stages_pending: the run is still
-# in progress. stage_not_reported: the record is finished and a stage it expects was never reported. With a run
-# statement, for the unit's subject that reports every stage it expects: run_statement when the run left no result it
-# required of the unit unanswered and the server accepted every document its stages were to send beside their records;
-# run_abandoned when the run was abandoned and left one unanswered; required_results_unanswered when the run closed and
-# left one; documents_never_accepted when it left none and the server never accepted such a document.
-# required_results_left_out_not_listed when a stage of the record left out required assertions the statement does not
-# list as unanswered. later_record_holds_the_later_stages for a record a later record replaced, which holds none of the
-# later stages. expected_stages_differ, stage_not_listed and required_assertions_differ when the record's expected
-# stages, a stage it holds, or a stage's required assertions are not those the statement signs. Of scanner_reports,
-# scanner_check_mapping_differs: a stage applied another served scanner check mapping than the run statement's settings.
-# scanner_report_written_before_token_issued: an image build's scanner report was written before the stage's token was
-# issued. scanner_report_written_after_run_ended: one was written after the run ended.
-# another_build: an image deploy names another accepted build than the run statement. another_applied_identities,
-# another_cloud_account, another_unresolved_resources: a runtime check was resolved against other applied identities
-# documents than the run statement signs, covered an account its settings do not expect, or keeps another document of
-# unresolved resources.
-# scanner_requirements_differ, vulnerability_database_differs, vulnerability_database_age_limit_differs,
-# scanner_pin_differs: a stage names other scanner groups, a vulnerability database, age limit or scanner pin than the
-# run statement's settings. reference_time_differs: a stage took its time from the server, and it is not the signed
-# time; reply_issued_before_token_issued: a stage's reply came before its token. no_post_deploy_stage: no stage compared
-# the applied plan. plan_digests_compared: the record
-# compared the digests it names of the evaluated plan and the applied plan. redacted_plan_only: in a run the tool opened
-# that names no saved plan file, the record compared only the digests of the redacted plans, so hidden values were not
-# compared; of a comparison that held, a verifier gives it exactly when the tool opened the run and
+# approvals. served_part_differs: a stage's copy of a part the server served, or of the apply job's details, is not the
+# one the run statement signs. independent_approval_by_the_run_or_attempt_starter: an approval a stage keeps says its
+# approver is independent, but the run statement names that account as the run's starter or as the starter of the
+# attempt the approval is for. not_an_author_approval_by_an_author: an approval a stage keeps says its approver is not
+# an author of the change, but the stage's commit review lists that account as an author or committer of the change's
+# commits, or the author of its pull request. author_approval_the_settings_refuse: the run statement signs that an
+# approval by an author of the change is not counted, but a stage keeps one the policy permitted. The ``exceptions`` and
+# ``scanner_reports`` results are described where they are listed. bundle_signature_checked: every stage that names the
+# server's bundle kept its tarball, and it read back under a key of the reader's trust set, its signature verified; its
+# detail names each key and its stages, and each stage that names another signing keys file than the reader holds.
+# local_assertions: the checks were the project's own. bundle_of_another_server: a stage's bundle is signed by a key
+# that is not one of the server the run statement names. server_bundle_named: a stage names the server's bundle, and
+# no run statement says the run was held to it. served_and_named_by_every_accepted_result: the run statement says the
+# server held the run to the bundle every stage names; that the evaluator ran from it stays the record's word.
+# bundle_differs: a stage names another bundle than the run statement's settings. expected_stages: every stage the
+# record expects reported. stages_pending: the run is still in progress. stage_not_reported: the record is finished and
+# a stage it expects was never reported. With a run statement, for the unit's subject that reports every stage it
+# expects: run_statement when the run left no result it required of the unit unanswered and the server accepted every
+# document its stages were to send beside their records; run_abandoned when the run was abandoned and left one
+# unanswered; required_results_unanswered when the run closed and left one; documents_never_accepted when it left none
+# and the server never accepted such a document. required_results_left_out_not_listed when a stage of the record left
+# out required assertions the statement does not list as unanswered. later_record_holds_the_later_stages for a record a
+# later record replaced, which holds none of the later stages. expected_stages_differ, stage_not_listed and
+# required_assertions_differ when the record's expected stages, a stage it holds, or a stage's required assertions are
+# not those the statement signs. assertions_outside_the_activity_differ when a stage's assertions its activity does not
+# evaluate are not those the statement signs. Of scanner_reports, scanner_check_mapping_differs: a stage applied another
+# served scanner check mapping than the run statement's settings. scanner_report_written_before_token_issued: an image
+# build's scanner report was written before the stage's token was issued. scanner_report_written_after_run_ended: one
+# was written after the run ended. another_build: an image deploy names another accepted build than the run statement.
+# another_applied_identities, another_cloud_account, another_unresolved_resources: a runtime check was resolved against
+# other applied identities documents than the run statement signs, covered an account its settings do not expect, or
+# keeps another document of unresolved resources. scanner_requirements_differ, vulnerability_database_differs,
+# vulnerability_database_age_limit_differs, scanner_pin_differs: a stage names other scanner groups, a vulnerability
+# database, age limit or scanner pin than the run statement's settings. reference_time_differs: a stage took its time
+# from the server, and it is not the signed time; reply_issued_before_token_issued: a stage's reply came before its
+# token. no_post_deploy_stage: no stage compared the applied plan. plan_digests_compared: the record compared the
+# digests it names of the evaluated plan and the applied plan. redacted_plan_only: in a run the tool opened that names
+# no saved plan file, the record compared only the digests of the redacted plans, so hidden values were not compared; of
+# a comparison that held, a verifier gives it exactly when the tool opened the run and
 # change.plan.artifact_digest_source is not_provided, and plan_digests_compared otherwise. A comparison that failed
 # gives plan_digests_compared: redacted plans that differ already show the plans differ. binding_undecided: the record
 # could not compare them. pinned_and_named_by_accepted_record: the run statement signs the details that say the plan the
@@ -348,7 +345,6 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
             {
                 BUNDLE_SIGNATURE_CHECKED,
                 ("not_performed", "local_assertions"),
-                ("failed", "trust_data_differs"),
                 ("failed", "bundle_of_another_server"),
             }
         ),
@@ -373,6 +369,7 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
                 ("failed", "expected_stages_differ"),
                 ("failed", "stage_not_listed"),
                 ("failed", "required_assertions_differ"),
+                ("failed", "assertions_outside_the_activity_differ"),
                 LATER_RECORD_HOLDS_THE_LATER_STAGES,
             }
         ),

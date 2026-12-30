@@ -14,10 +14,10 @@ from iltero_schemas.change_types import PlanRecord
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import (
     CAR,
-    LOCAL_BUNDLE_WITH_TRUST_DATA,
+    LOCAL_BUNDLE_WITH_SIGNING_KEYS_FILE,
     PATH_OF_TWO_DIGESTS,
     PATH_OF_TWO_FILES,
-    SERVER_BUNDLE_WITHOUT_TRUST_DATA,
+    SERVER_BUNDLE_WITHOUT_SIGNING_KEYS_FILE,
     SKIP_INTEGRITY_CHECKS,
     Execution,
     ExecutionBundle,
@@ -27,7 +27,7 @@ from iltero_schemas.models.common.coverage import Coverage, stage_outcome
 from iltero_schemas.models.common.fields import MAX_PATH_COMPONENTS, RAW_TEXT_MAX_BYTES, MemberPath
 from iltero_schemas.models.common.redaction import MAX_REPORTED_PATHS
 from iltero_schemas.models.common.stages import integrity_problems
-from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
+from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys_file_digest
 from tests.conftest import POST_DEPLOY, VECTORS, binding, change, identity_record, removed
 from tests.records import (
     PROJECT_CONFIG,
@@ -198,25 +198,27 @@ def test_an_execution_may_name_its_bundle_and_no_evaluator_when_it_says_why() ->
     assert execution.evaluator is None and execution.bundle is not None
 
 
-def test_a_stage_that_loads_its_projects_own_assertions_names_no_trust_data() -> None:
+def test_a_stage_that_loads_its_projects_own_assertions_names_no_signing_keys_file() -> None:
     bundle = CAR.model_validate(RECORD).stages[Stage.PLAN].execution.bundle
-    assert bundle is not None and bundle.trust_data_digest is None
-    with pytest.raises(ValidationError, match=LOCAL_BUNDLE_WITH_TRUST_DATA):
-        CAR.model_validate(_record(**{"stages.plan.execution.bundle.trust_data_digest": "sha256:" + "1" * 64}))
+    assert bundle is not None and bundle.signing_keys_file_digest is None
+    with pytest.raises(ValidationError, match=LOCAL_BUNDLE_WITH_SIGNING_KEYS_FILE):
+        CAR.model_validate(_record(**{"stages.plan.execution.bundle.signing_keys_file_digest": "sha256:" + "1" * 64}))
 
 
 @pytest.mark.parametrize(
-    ("trust_data_digest", "message"),
-    [(None, SERVER_BUNDLE_WITHOUT_TRUST_DATA), ("sha256:nope", "String should match")],
+    ("signing_keys_file_digest", "message"),
+    [(None, SERVER_BUNDLE_WITHOUT_SIGNING_KEYS_FILE), ("sha256:nope", "String should match")],
     ids=["none", "not a digest"],
 )
-def test_a_stage_that_loads_the_servers_bundle_names_the_trust_data_it_checked_it_against(
-    trust_data_digest: str | None, message: str
+def test_a_stage_that_loads_the_servers_bundle_names_the_signing_keys_file_it_checked_it_against(
+    signing_keys_file_digest: str | None, message: str
 ) -> None:
     bundle = ExecutionBundle.model_validate(SERVED_EXECUTION_BUNDLE)
-    assert bundle.trust_data_digest == vector_trust_data_digest()
+    assert bundle.signing_keys_file_digest == vector_signing_keys_file_digest()
     with pytest.raises(ValidationError, match=message):
-        ExecutionBundle.model_validate({**SERVED_EXECUTION_BUNDLE, "trust_data_digest": trust_data_digest})
+        ExecutionBundle.model_validate(
+            {**SERVED_EXECUTION_BUNDLE, "signing_keys_file_digest": signing_keys_file_digest}
+        )
 
 
 @pytest.mark.parametrize(

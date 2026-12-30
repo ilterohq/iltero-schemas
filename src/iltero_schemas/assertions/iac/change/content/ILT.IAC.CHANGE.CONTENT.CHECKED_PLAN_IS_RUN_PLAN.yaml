@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN
   version: "1.0.0"
-  title: The plan checked before the apply is the plan Iltero recorded for this run
+  title: The plan checked before the apply is the plan recorded for this run
   description: >-
     The plan this stage checked has the same digest, a fingerprint of its content, as the plan Iltero recorded for
     this run. A re-run of the pipeline that re-plans replaces the recorded plan: the earlier plan stays readable but

@@ -42,6 +42,7 @@ __all__ = [
     "AssertionKey",
     "AssertionRef",
     "BoundedObject",
+    "CITED_FILE_STORE_KEY_MAX_BYTES",
     "Commit",
     "Count",
     "DIGEST_PATTERN",
@@ -66,6 +67,7 @@ __all__ = [
     "MAX_PATH_LENGTH",
     "MAX_SCOPE_KEYS",
     "MAX_SUBJECT_IDENTITIES",
+    "MEMBER_PATH_MAX_BYTES",
     "MOST_STAGES_OF_AN_ACTIVITY",
     "MemberPath",
     "NANOSECONDS_PER_SECOND",
@@ -264,14 +266,19 @@ STORE_KEY_MAX_BYTES = 1024
 STORE_PREFIX_MAX_BYTES = 512
 # The 64 lowercase hex digits of a sha256 digest.
 STORE_KEY_DIGEST_HEX_LENGTH = 64
+# The longest path inside a record's directory (a ``MemberPath``), in bytes (its names are ASCII): what fits a ustar
+# name under the longest run folder.
+MEMBER_PATH_MAX_BYTES: Final = USTAR_PREFIX_BYTES - len(LONGEST_RUN_FOLDER_PATH) + 1 + USTAR_NAME_BYTES
+# The longest store key of a cited file, ``<run id>/<hex>/<path>``, in bytes, without the store prefix.
+CITED_FILE_STORE_KEY_MAX_BYTES: Final = RUN_ID_LENGTH + 1 + STORE_KEY_DIGEST_HEX_LENGTH + 1 + MEMBER_PATH_MAX_BYTES
 
 
 def _member_path(value: str) -> str:
     """A path inside the record's directory: relative, of plain names, bounded, none a name Windows reserves for a
     device or ending in a dot, and one that fits a ustar name once placed in an audit package.
 
-    The ustar rule keeps a path to at most 214 bytes, so a store key made of a 512-byte prefix, the longest run id, the
-    digest's hex and the path stays within ``STORE_KEY_MAX_BYTES``."""
+    The ustar rule keeps a path to at most ``MEMBER_PATH_MAX_BYTES`` bytes, so a store key made of a 512-byte prefix,
+    the longest run id, the digest's hex and the path stays within ``STORE_KEY_MAX_BYTES``."""
     parts = value.split("/")
     if len(parts) > MAX_PATH_COMPONENTS:
         raise ValueError(f"must be at most {MAX_PATH_COMPONENTS} components deep")

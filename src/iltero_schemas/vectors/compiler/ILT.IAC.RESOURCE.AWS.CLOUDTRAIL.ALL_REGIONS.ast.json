@@ -1,13 +1,15 @@
 {
-  "assert": null,
+  "assert": {
+    "predicate": {
+      "literal": true,
+      "op": "equal",
+      "path": "resource.after.is_multi_region_trail"
+    }
+  },
   "ast_version": 1,
   "change_type": "iac_change",
-  "evidence": {
-    "stages": [
-      "plan"
-    ]
-  },
   "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+  "stage": "plan",
   "target": {
     "kind": "resource",
     "resources": [

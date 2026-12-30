@@ -38,7 +38,7 @@ LAYER_REASONS = set(get_args(AttachedLayersReason))
 
 
 def _check(record: bytes, statement: bytes, trust: Mapping[str, SigningKey]) -> AttachedLayers:
-    return check_attached_layers(record, statement, iltero=trust, operator=None, signature_check=verify_es256)
+    return check_attached_layers(record, statement, keys=trust, signature_check=verify_es256)
 
 
 def _layers(name: str) -> tuple[bytes, bytes, Mapping[str, SigningKey]]:
@@ -71,7 +71,7 @@ def test_a_statement_no_trusted_key_signed_does_not_verify() -> None:
     record, statement, _trust = _layers("admitted_by_the_index_digest")
     reason, sentence = _refusal(record, statement, {})
     assert reason == "run_statement_not_verified"
-    assert sentence.startswith("the run statement does not verify: ")
+    assert sentence.startswith("the run statement could not be verified: ")
 
 
 def test_the_statement_of_another_run_does_not_hold_for_the_record() -> None:
@@ -94,8 +94,7 @@ def test_the_layers_get_the_answer_image_admission_gives_them(name: str) -> None
         record,
         statement,
         expectations_of(case["expectations"]),
-        iltero=TRUST_SETS[case["trust_set"]],
-        operator=None,
+        keys=TRUST_SETS[case["trust_set"]],
         signature_check=verify_es256,
     )
     try:
@@ -128,7 +127,7 @@ def test_layers_larger_than_a_reader_reads_are_refused_before_they_are_hashed() 
     reason, sentence = _refusal(record, b" " * (MAX_RUN_STATEMENT_BYTES + 1), trust)
     assert (reason, sentence) == (
         "run_statement_not_verified",
-        "the run statement does not verify: it is larger than a run statement may be",
+        "the run statement could not be verified: it is larger than a run statement may be",
     )
 
 

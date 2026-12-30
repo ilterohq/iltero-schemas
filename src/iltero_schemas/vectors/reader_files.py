@@ -15,6 +15,7 @@ from typing import Any
 
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical.common.encoding import digest_of
+from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
@@ -65,7 +66,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         if PurePosixPath(path).parent.name == "assertions" and path.endswith((".yaml", ".policy.json"))
     ]
     if scanners is None:
-        # A stage that read no scanner report keeps the plan only for the checks it postponed.
+        # A plan stage keeps the plan whether or not it read a scanner report.
         plans = {
             ref.digest: json.loads(kept[ref.digest])
             for ref in record.evidence_refs
@@ -87,6 +88,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
             platform_manifests={},
             package_counts={},
             vulnerability_database_metadata={},
+            plan_readings={},
             image_indexes={},
             evaluation_files=NO_EVALUATION_FILES,
             resolution_files=NO_RESOLUTION_FILES,
@@ -132,6 +134,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
+        plan_readings={},
         image_indexes={},
         evaluation_files=NO_EVALUATION_FILES,
         resolution_files=NO_RESOLUTION_FILES,
@@ -188,6 +191,13 @@ def image_scan_files(record: CAR, kept: Mapping[str, bytes]) -> dict[str, dict[s
     }
 
 
+def _plan_readings(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
+    """The plan stage's reading of the plan, among the kept files ``kept`` (by register digest), by its digest; empty
+    for a record of no change made with an IaC tool, or one that kept no such file."""
+    named = record.change.plan.context_digest if isinstance(record.change, IacChange) else None
+    return {} if named is None or named not in kept else {named: kept[named]}
+
+
 def _evaluation_inputs(record: CAR) -> set[str]:
     """The digests the record's evaluations name their inputs by, of the policy evaluator only."""
     return {
@@ -225,6 +235,7 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
     return dataclasses.replace(
         _scanner_files(record, by_path, kept),
         **image_scan_files(record, kept),
+        plan_readings=_plan_readings(record, kept),
         served_exceptions={served: kept[served] for served in _served(record) if served in kept},
         # Only the inputs the record keeps: a hand-made record keeps none (``paths.HAND_MADE_RECORDS``).
         inputs={named: kept[named] for named in _evaluation_inputs(record) if named in kept},

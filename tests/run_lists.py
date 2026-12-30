@@ -24,8 +24,9 @@ from iltero_schemas.run_list import (
 )
 from iltero_schemas.signing.envelope import dsse_signing_input
 from iltero_schemas.statement import verify_run_statement
-from iltero_schemas.vectors.vector_run_lists import RUN_LIST_KEY_ID, RUN_LISTS
+from iltero_schemas.vectors.vector_run_lists import RUN_LISTS
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
+from iltero_schemas.vectors.vector_signing_keys import SERVER_KEY_ID
 from iltero_schemas.vectors.vector_trust_sets import (
     AUDIT_PACKAGE_TRUST_SETS,
     RUN_LIST_TRUST_SETS,
@@ -108,7 +109,7 @@ def statement(value: dict[str, Any]) -> RunListStatement:
     return RunListStatement.model_validate(value)
 
 
-def verified(value: dict[str, Any], key_id: str = RUN_LIST_KEY_ID) -> VerifiedRunList[Any]:
+def verified(value: dict[str, Any], key_id: str = SERVER_KEY_ID) -> VerifiedRunList:
     """The run list ``value`` as the verifier gives it, signed by the vector key ``key_id`` without a signature being
     made: for the checks that read verified run lists."""
     made = statement(value)
@@ -116,7 +117,7 @@ def verified(value: dict[str, Any], key_id: str = RUN_LIST_KEY_ID) -> VerifiedRu
     return VerifiedRunList(made, payload, digest(payload), KEYS[key_id])
 
 
-def compared(value: dict[str, Any], key_id: str = RUN_LIST_KEY_ID) -> ComparedRunList[Any]:
+def compared(value: dict[str, Any], key_id: str = SERVER_KEY_ID) -> ComparedRunList:
     """The run list ``value`` as read to be compared with its re-issue."""
     made = verified(value, key_id)
     return ComparedRunList(made.statement, made.payload, made.digest, made.key)
@@ -149,7 +150,7 @@ def population_of(case: dict[str, Any]) -> PackagePopulation:
         for each in runs
         if each.statement_path is not None
     }
-    packaged: dict[str, VerifiedRunList[Any] | RunListError] = {}
+    packaged: dict[str, VerifiedRunList | RunListError] = {}
     for path in sorted(path for path in case["files"] if path.startswith("run-lists/")):
         try:
             packaged[path] = verify_run_list(json.dumps(case["files"][path]).encode(), list_keys, verify_es256)

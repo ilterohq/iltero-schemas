@@ -4,8 +4,7 @@ or payload (``run_lists_invalid/signed_cases.json``), and the cases of ``run_lis
 (``run_list_reissues/cases.json``).
 
 ``RunListVectors`` holds the keys that sign: the first key signs the chain, the successor re-issues the run list of
-``REISSUED_MONTH`` once the first key is revoked, the operator's key signs a run list of another server, and the run
-statement key signs what a run list key must not.
+``REISSUED_MONTH`` once the first key is revoked, and the operator's key signs a run list of another server.
 """
 
 from __future__ import annotations
@@ -36,16 +35,8 @@ from iltero_schemas.run_list import (
     verify_run_list,
 )
 from iltero_schemas.trust import SigningKey
-from iltero_schemas.vectors.vector_run_lists import (
-    BEFORE_THE_REVOCATION,
-    CHAIN_MONTHS,
-    OPERATOR_RUN_LIST_KEY_ID,
-    REISSUED_AT,
-    REISSUED_MONTH,
-    RUN_LIST_KEY_ID,
-    SUCCESSOR_RUN_LIST_KEY_ID,
-)
-from iltero_schemas.vectors.vector_run_statements import RUN_STATEMENT_KEY_ID
+from iltero_schemas.vectors.vector_run_lists import BEFORE_THE_REVOCATION, CHAIN_MONTHS, REISSUED_AT, REISSUED_MONTH
+from iltero_schemas.vectors.vector_signing_keys import OPERATOR_KEY_ID, SERVER_KEY_ID, SUCCESSOR_KEY_ID
 
 TrustSets = Mapping[str, Mapping[str, SigningKey]]
 # The re-issue after the first key was revoked is checked under this trust set.
@@ -69,33 +60,28 @@ def refusal(signed: Mapping[str, Any], trust_sets: TrustSets, trust_set: str) ->
 class RunListVectors:
     """The sample chain of run lists, signed, and the keys that sign others."""
 
-    def __init__(
-        self, run_list: Signer, successor: Signer, operator: Signer, run_statement: Signer, statements: Statements
-    ) -> None:
+    def __init__(self, signer: Signer, successor: Signer, operator: Signer, statements: Statements) -> None:
         self.signers = {
-            RUN_LIST_KEY_ID: run_list,
-            SUCCESSOR_RUN_LIST_KEY_ID: successor,
-            OPERATOR_RUN_LIST_KEY_ID: operator,
-            RUN_STATEMENT_KEY_ID: run_statement,
+            SERVER_KEY_ID: signer,
+            SUCCESSOR_KEY_ID: successor,
+            OPERATOR_KEY_ID: operator,
         }
         self.statements = statements
         self.documents = chain_documents(statements)
         self.chain = {month: self.sign(document) for month, document in self.documents.items()}
         self.original = self.chain[REISSUED_MONTH]
 
-    def sign(
-        self, document: Mapping[str, Any], key_id: str = RUN_LIST_KEY_ID, *, checked: bool = True
-    ) -> dict[str, Any]:
+    def sign(self, document: Mapping[str, Any], key_id: str = SERVER_KEY_ID, *, checked: bool = True) -> dict[str, Any]:
         """The envelope of ``document``, signed by the signer of ``key_id``."""
         return sign_run_list(self.signers[key_id], document, key_id=key_id, checked=checked)
 
     def reissue_of(self, month: str = REISSUED_MONTH, **fields: Any) -> dict[str, Any]:
-        """The statement of the re-issue of the run list of ``month`` that ``SUCCESSOR_RUN_LIST_KEY_ID`` signs once the
+        """The statement of the re-issue of the run list of ``month`` that ``SUCCESSOR_KEY_ID`` signs once the
         first key is revoked: the same content, issued at ``REISSUED_AT``, naming the run list it replaces; ``fields``
         change the predicate."""
         replaces = {
             "digest": payload_digest(self.chain[month]),
-            "key_id": RUN_LIST_KEY_ID,
+            "key_id": SERVER_KEY_ID,
             "reason": "signing_key_revoked",
         }
         return edited(
@@ -107,11 +93,11 @@ class RunListVectors:
         replaces."""
         document = self.reissue_of()
         document["predicate"]["replaces"]["key_id"] = key_id
-        return self.sign(document, SUCCESSOR_RUN_LIST_KEY_ID)
+        return self.sign(document, SUCCESSOR_KEY_ID)
 
     def reissued(self) -> dict[str, Any]:
         """The envelope of the re-issue of the run list of ``REISSUED_MONTH``."""
-        return self.sign(self.reissue_of(), SUCCESSOR_RUN_LIST_KEY_ID)
+        return self.sign(self.reissue_of(), SUCCESSOR_KEY_ID)
 
     def files(self) -> dict[str, dict[str, Any]]:
         """The envelopes under ``run_lists/``, by file name: the chain by month, and the re-issue."""
@@ -165,10 +151,10 @@ class RunListVectors:
         listed: list[tuple[str, dict[str, Any], str, str]] = [
             ("run_list_signed_with_a_key_not_held", self.original, "run_list_key_not_held", "key_not_trusted"),
             (
-                "run_list_signed_with_a_run_statement_key",
-                self.sign(document, RUN_STATEMENT_KEY_ID),
+                "run_statement_given_as_the_run_list",
+                self.statements.envelopes["sample"],
                 "development",
-                "key_of_another_purpose",
+                "payload_not_a_run_list",
             ),
             ("run_list_signed_with_a_revoked_key", self.original, REVOKED, "key_revoked"),
             ("run_list_whose_signature_does_not_verify", tampered, "development", "signature_invalid"),
@@ -201,8 +187,8 @@ class RunListVectors:
                 json.loads(
                     envelope(
                         bad_payload,
-                        key_id=RUN_LIST_KEY_ID,
-                        signature=self.signers[RUN_LIST_KEY_ID].signature(bad_payload),
+                        key_id=SERVER_KEY_ID,
+                        signature=self.signers[SERVER_KEY_ID].signature(bad_payload),
                     )
                 ),
                 "development",
@@ -210,7 +196,7 @@ class RunListVectors:
             ),
             (
                 "reissue_signed_with_the_key_it_replaces",
-                self.reissued_naming(SUCCESSOR_RUN_LIST_KEY_ID),
+                self.reissued_naming(SUCCESSOR_KEY_ID),
                 REVOKED,
                 "reissued_by_the_replaced_key",
             ),
@@ -219,12 +205,6 @@ class RunListVectors:
                 self.reissued_naming("dev-key-not-listed"),
                 REVOKED,
                 "replaced_key_not_trusted",
-            ),
-            (
-                "reissue_of_a_run_statement_key",
-                self.reissued_naming(RUN_STATEMENT_KEY_ID),
-                REVOKED,
-                "replaced_key_of_another_purpose",
             ),
             (
                 "reissue_of_a_key_of_another_server",
@@ -241,7 +221,7 @@ class RunListVectors:
             ),
             (
                 "reissue_before_the_key_it_replaces_was_revoked",
-                self.sign(self.reissue_of(issued_at=BEFORE_THE_REVOCATION), SUCCESSOR_RUN_LIST_KEY_ID),
+                self.sign(self.reissue_of(issued_at=BEFORE_THE_REVOCATION), SUCCESSOR_KEY_ID),
                 REVOKED,
                 "reissued_before_the_revocation",
             ),
@@ -282,7 +262,7 @@ class RunListVectors:
             ),
             (
                 "reissue_naming_another_replaced_key",
-                edited(base, named(key_id=SUCCESSOR_RUN_LIST_KEY_ID)),
+                edited(base, named(key_id=SUCCESSOR_KEY_ID)),
                 ["replaced_key_differs"],
             ),
             ("reissue_with_another_ledger_head", edited(base, other_content), ["content_differs"]),
@@ -319,7 +299,7 @@ class RunListVectors:
                 {
                     "name": name,
                     "replaced": replaced,
-                    "reissued": self.sign(reissued_document, SUCCESSOR_RUN_LIST_KEY_ID),
+                    "reissued": self.sign(reissued_document, SUCCESSOR_KEY_ID),
                     "differences": codes,
                     "problems": [difference.problem for difference in found],
                 }

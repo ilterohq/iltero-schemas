@@ -40,7 +40,6 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.run_statement import RecordListing, RunStatement
 from iltero_schemas.statement import RecordComparison, VerifiedRunStatement, read_run_statement
 from iltero_schemas.statement import read_envelope as read_run_statement_envelope
-from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.earlier_records import NOT_A_RECORD, earlier_records_by_digest
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
@@ -72,7 +71,7 @@ RUN_ID = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
 RUN_FOLDER = f"runs/{RUN_ID}"
 
 
-def sample_package_statement() -> VerifiedAuditPackageStatement[SigningKey]:
+def sample_package_statement() -> VerifiedAuditPackageStatement:
     """The sample package's signed statement, read without checking its signature: the cases check the functions that
     read a statement already verified."""
     data = (SAMPLE / "statements" / "valid.json").read_bytes()
@@ -103,7 +102,7 @@ def package_statement_with_cited_files() -> ReadAuditPackage:
     )
 
 
-def sample_run_statement() -> VerifiedRunStatement[SigningKey]:
+def sample_run_statement() -> VerifiedRunStatement:
     """The run statement of the sample package, read without checking its signature."""
     data = (SAMPLE / "files" / RUN_FOLDER / "run-statement.json").read_bytes()
     envelope = read_run_statement_envelope(data)

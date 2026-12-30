@@ -20,8 +20,9 @@ from typing import TYPE_CHECKING, Final, Literal
 
 from pydantic import ValidationError
 
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
-from iltero_schemas.kinds.iac.tables import kind_of
+from iltero_schemas.categories.common.shipped import categories_of_digest
+from iltero_schemas.categories.common.table import CategoryTable
+from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.models.common.assertion import Stage, Target, ToolSelector
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.coverage_gaps import count_of
@@ -32,13 +33,12 @@ from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
 from iltero_schemas.models.iac.applied_identities_count import AppliedIdentitiesTally, applied_identities_count
 from iltero_schemas.models.iac.identity_resolution import (
     ACCOUNT_AND_REGION_OF_IDENTITY,
-    KIND_OF_IDENTITY,
+    CATEGORY_OF_IDENTITY,
     AppliedDocument,
     AppliedIndex,
     AppliedIndexBuilder,
     MatchedByIdentifier,
     ReadIdentity,
-    kind_an_identifier_tells,
 )
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
@@ -92,7 +92,7 @@ READ_DOCUMENT_LIMITS: Final[Mapping[ReadDocument, SentDocumentLimits]] = Mapping
         "unresolved_resources": SentDocumentLimits(max_bytes=16 * MEBIBYTE, max_values=400_000),
     }
 )
-# The status and reason of an evaluation the stage could not make for want of a subject: of a resource of a kind its
+# The status and reason of an evaluation the stage could not make for want of a subject: of a resource in a category its
 # assertion selects in a run that resolves no resource, or of one the unit's document names that its checks could not
 # see.
 SUBJECT_UNRESOLVED: Final = ("not_evaluated", "subject_unresolved")
@@ -193,19 +193,27 @@ def resolved_evaluation_check(
     return of_an_evaluation
 
 
-def named_of_a_selected_type(target: Target, reading: ProwlerReading) -> list[str]:
-    """The identifiers the reading names of a kind ``target`` selects, whether or not they resolve. A type
-    the kind table does not hold has no kind, and neither has a kind its provider's identifiers have no rule for: an
-    identifier whose kind the contract does not know is then taken for one of it, so the stage is never taken for
-    complete for want of knowing."""
-    kinds = {
-        kind_an_identifier_tells(selector.provider, kind_of(selector.tool, selector.provider, resource_type))
+def named_of_a_selected_type(target: Target, reading: ProwlerReading, categories: CategoryTable) -> list[str]:
+    """The identifiers the reading names in a category ``target`` selects, whether or not they resolve, by
+    ``categories``, the resource categories the record names. A type they do not hold counts as having no
+    category, and so does a type whose category the provider's identifiers have no rule for. An identifier whose
+    category the contract does not know is then taken for a match, so the stage is never called complete when
+    something is not known."""
+    selected = {
+        categories.category_an_identifier_tells(
+            selector.provider, categories.category_of(selector.tool, selector.provider, resource_type)
+        )
         for selector in target.resources or []
         if isinstance(selector, ToolSelector)
         for resource_type in selector.resource_types
     }
-    kind_of_identity = KIND_OF_IDENTITY[reading.covers.provider]
-    return [arn for arn in reading.resource_arns if kind_of_identity(arn) in kinds]
+    provider = reading.covers.provider
+    category_of_identity = CATEGORY_OF_IDENTITY[provider]
+    return [
+        arn
+        for arn in reading.resource_arns
+        if categories.category_an_identifier_tells(provider, category_of_identity(arn)) in selected
+    ]
 
 
 def read_kept_document(
@@ -297,7 +305,7 @@ def _read_applied(
     over ``MAX_APPLIED_IDENTITIES_CHARACTERS``, and reads no other after it; a document that passes either limit is a
     problem and leaves nothing kept (see ``KeptApplied``)."""
     problems: list[tuple[str, str]] = []
-    builder = AppliedIndexBuilder()
+    builder = AppliedIndexBuilder(categories_of_digest(change.resource_categories_digest))
     unit_document: AppliedDocument | None = None
     given = True
     tally = AppliedIdentitiesTally()

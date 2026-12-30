@@ -22,7 +22,7 @@ from tests.statements import Signer, payload_of, statement_document, statement_p
 
 PAYLOAD = payload_of()
 SIGNER = Signer()
-KEY_ID = "dev-run-statements"
+KEY_ID = "dev-server-signing-key"
 ENVELOPE = SIGNER.envelope(PAYLOAD, key_id=KEY_ID)
 OTHER = "sha256:" + "0" * 63 + "1"
 REISSUED_AT = "2026-11-27T12:00:00Z"

@@ -4,7 +4,7 @@ settings say to do when it could not.
 An organization connects the storage its runs' kept files go to. The server checks it, which this contract calls
 attesting it: the check shows that, when the run opened, the storage this run's kept files go to kept files where
 they cannot be deleted before the retention period ends. It does not show this run's files were written there, and it
-does not show they are genuine: a copy of a kept file can still be checked against the digest its signed record names. A
+does not show they are genuine: a copy of a kept file can still be checked against the digest its record names. A
 run statement states the storage's state as the server froze it when the run opened, and the setting, from the
 environment's policy (the build policy for a run of no environment), that decided whether a run is refused or opens when
 the storage is not attested or no storage is connected.

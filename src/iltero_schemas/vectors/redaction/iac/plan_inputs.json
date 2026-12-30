@@ -1974,6 +1974,176 @@
           }
         }
       }
+    },
+    {
+      "name": "terraform_plan_with_settings_named_like_a_credential",
+      "description": "A virtual machine's http_tokens and an API method's authorization hold one of their public words, so each is shown. A value that is not one of the words is hidden, and so is authorization on a resource type that has no such setting.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "planned_values": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_instance.this",
+                "mode": "managed",
+                "type": "aws_instance",
+                "name": "this",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "schema_version": 0,
+                "values": {
+                  "instance_type": "t3.micro",
+                  "metadata_options": [
+                    {
+                      "http_endpoint": "enabled",
+                      "http_tokens": "required"
+                    }
+                  ]
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "aws_launch_template.this",
+                "mode": "managed",
+                "type": "aws_launch_template",
+                "name": "this",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "schema_version": 0,
+                "values": {
+                  "metadata_options": [
+                    {
+                      "http_tokens": "not a listed word"
+                    }
+                  ]
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "aws_api_gateway_method.this",
+                "mode": "managed",
+                "type": "aws_api_gateway_method",
+                "name": "this",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "schema_version": 0,
+                "values": {
+                  "http_method": "GET",
+                  "authorization": "NONE"
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "aws_api_gateway_integration.this",
+                "mode": "managed",
+                "type": "aws_api_gateway_integration",
+                "name": "this",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "schema_version": 0,
+                "values": {
+                  "authorization": "NONE"
+                },
+                "sensitive_values": {}
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "aws_instance.this",
+            "mode": "managed",
+            "type": "aws_instance",
+            "name": "this",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "instance_type": "t3.micro",
+                "metadata_options": [
+                  {
+                    "http_endpoint": "enabled",
+                    "http_tokens": "required"
+                  }
+                ]
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "aws_launch_template.this",
+            "mode": "managed",
+            "type": "aws_launch_template",
+            "name": "this",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "metadata_options": [
+                  {
+                    "http_tokens": "not a listed word"
+                  }
+                ]
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "aws_api_gateway_method.this",
+            "mode": "managed",
+            "type": "aws_api_gateway_method",
+            "name": "this",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "http_method": "GET",
+                "authorization": "NONE"
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "aws_api_gateway_integration.this",
+            "mode": "managed",
+            "type": "aws_api_gateway_integration",
+            "name": "this",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "authorization": "NONE"
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          }
+        ],
+        "configuration": {}
+      }
     }
   ]
 }

@@ -33,11 +33,7 @@ from iltero_schemas.models.common.checked_content import CheckedImage
 from iltero_schemas.models.common.server_held_parts import AttestationNotSent, VerifiedAttestation
 from iltero_schemas.vectors import kept_files_of
 from tests.conftest import VECTORS
-from tests.records import (
-    RECORD,
-    in_event_order,
-    keep_events_files,
-)
+from tests.records import RECORD, in_event_order, keep_events_files, leaving_no_check_to_a_server
 from tests.server_runs import (
     SERVED_REPOSITORY,
     from_the_servers_bundle,
@@ -162,11 +158,13 @@ def test_a_build_has_no_change_digest_and_nothing_to_approve() -> None:
     assert car.stages[Stage.PLAN].approvals is None
 
 
-def test_a_local_build_is_undecided_until_a_server_verifies_its_commit() -> None:
+def test_a_local_build_is_met_with_its_commit_check_left_open_and_counted() -> None:
     car = CAR.model_validate(BUILD)
     statuses = {event.assertion.id: event.evaluation.status for event in car.events_if_listed}
     assert statuses["ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT"] == "unknown"
-    assert car.verdict.value == "undecided" and car.all_expected_stages_reported
+    assert (car.verdict.value, car.evidence_status.value) == ("met", "has_gaps")
+    assert car.evidence_status.leading_reason == "value_only_a_server_supplies"
+    assert car.all_expected_stages_reported
 
 
 def test_a_build_that_names_no_vulnerability_scan_fails_its_coverage_check_and_leaves_its_findings_unknown() -> None:
@@ -222,6 +220,7 @@ def _opened_by_server(record: dict[str, Any]) -> dict[str, Any]:
         coverage["assertions_required"]["origin"] = "server_pinned"
     for event in record["events"]:
         event["provenance"]["served_by"] = "server"
+    leaving_no_check_to_a_server(record)
     from_the_servers_bundle(record)
     keep_events_files(record)
     return record
@@ -357,3 +356,16 @@ def test_a_record_of_an_image_build_lists_no_substituted_input() -> None:
         ValidationError, match="the plan stage lists a substituted input, which a record of image_build"
     ):
         CAR.model_validate(document)
+
+
+def test_a_tracked_build_that_names_no_commit_stays_undecided_when_the_server_gave_no_verified_commit() -> None:
+    record = json.loads((VECTORS / "records" / "image" / "tracked_run_build_naming_no_commit.json").read_text("utf-8"))
+    assert record["change"]["build_commit"] is None
+    event = next(each for each in record["events"] if each["assertion"]["id"] == BUILT_FROM_RUN_COMMIT_ID)
+    missing = {"path": "verified_source.commit", "reason": "not_supplied_by_the_server"}
+    event["evaluation"].update(status_reason=missing["reason"], policy_reason=f"{missing['path']}: {missing['reason']}")
+    event["evaluation"]["observations"]["unknown"] = missing
+    keep_events_files(record)
+    plan = CAR.model_validate(record).stages[Stage.PLAN]
+    assert plan.verdict.value == "undecided"
+    assert [gap.kind for gap in plan.coverage.gaps if gap.kind == "value_only_a_server_supplies"] == []

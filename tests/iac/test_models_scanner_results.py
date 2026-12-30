@@ -111,6 +111,7 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
         "vulnerability_database_metadata": {},
         "evaluation_files": {},
         "resolution_files": {},
+        "plan_readings": {},
         "image_indexes": {},
     }
 
@@ -133,8 +134,9 @@ def test_the_scanned_record_holds_one_evaluation_per_tool_beside_the_assertions_
     assert by_subject[
         next(k for k in by_subject if k[0] == "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED" and k[2] == "trivy")
     ] == ("not_evaluated")
-    # Only scanners decide the starter, so OPA gives no evaluation of it.
+    # Iltero decides the starter itself, and each scanner's evaluation stands beside its own.
     assert {k[2] for k in by_subject if k[0] == "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"} == {
+        "opa",
         "checkov",
         "trivy",
     }
@@ -219,7 +221,7 @@ def test_the_stage_counts_one_combined_verdict_per_assertion_and_subject() -> No
         scanner_requirements=stage_scanner_requirements(plan),
     )
     assert car.stages[next(iter(car.stages))].coverage.evaluations == len(verdicts) == 5
-    assert (plan.events.count if plan.events is not None else None) == len(car.events_if_listed) == 9
+    assert (plan.events.count if plan.events is not None else None) == len(car.events_if_listed) == 10
 
 
 REQUIRED: dict[str, Any] = json.loads(
@@ -404,19 +406,17 @@ def test_a_checkov_in_a_scanner_requirement_whose_report_holds_no_result_at_all_
 
 def test_an_optional_checkov_whose_report_holds_no_result_at_all_leaves_the_passes_and_is_listed() -> None:
     """A scanner the run does not require cancels nothing: the passes stand, and the stage lists the evaluations
-    Checkov could not decide. The one check only scanners decide, which no other scanner read, is not evaluated, so the
-    evidence has that gap and no other."""
+    Checkov could not decide."""
     optional = CAR.model_validate(
         valid_case_record("iac", "iac_record_whose_optional_checkov_report_holds_no_result_at_all")
     )
     assert _checkov_reasons(optional) == {"no_result_in_the_report"}
     plan = optional.stages[Stage.PLAN].coverage
-    assert plan.status_counts["pass"] == 1
-    assert optional.evidence_status.value == "has_gaps"
-    assert {gap.reason for gap in optional.evidence_status.reasons} == {"required_checks_not_evaluated"}
+    assert (plan.status_counts["pass"], plan.status_counts["not_evaluated"]) == (2, 0)
+    assert (optional.evidence_status.value, optional.evidence_status.reasons) == ("whole", [])
     assert [(gap.engine, gap.reason, gap.count) for gap in plan.gaps if isinstance(gap, EvaluatorDidNotDecideGap)] == [
-        ("checkov", "no_result_in_the_report", 2),
-        ("trivy", "no_result_of_the_mapped_checks", 1),
+        ("checkov", "no_result_in_the_report", 3),
+        ("trivy", "no_result_of_the_mapped_checks", 2),
     ]
 
 

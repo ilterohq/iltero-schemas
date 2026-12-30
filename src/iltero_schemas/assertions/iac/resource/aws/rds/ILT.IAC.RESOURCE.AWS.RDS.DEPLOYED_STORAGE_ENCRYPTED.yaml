@@ -1,0 +1,30 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.RDS.DEPLOYED_STORAGE_ENCRYPTED
+  version: "1.0.0"
+  title: A deployed RDS instance has storage encryption turned on
+  description: >-
+    A deployed RDS instance passes this assertion when its storage encryption is on, whatever the plan says. Iltero
+    does not check this itself; a scanner check mapped to it decides it. The scanner's report is the one a runtime
+    check reads. In a tracked run, an instance Iltero recorded as deployed that the report does not name is listed
+    as not read. Other instances the report misses are not listed. ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED checks
+    the plan before a deployment. This check does not show which key encrypts the storage or how the instance was
+    set at any other time, and it does not cover Aurora clusters or their instances.
+  remediation: >-
+    Do not turn on storage_encrypted on this instance: Terraform would delete the database. Instead, stop writes,
+    take a snapshot, copy it with encryption turned on, and restore a new instance from the copy with
+    storage_encrypted set to true.
+spec:
+  change_type: iac_change
+  evidence:
+    stages: [runtime]
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  # Iltero does not check this itself. A scanner such as Prowler does, and the
+  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
+  assert: null

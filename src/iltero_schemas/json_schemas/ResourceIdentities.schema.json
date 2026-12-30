@@ -40,7 +40,7 @@
           "type": "string"
         },
         "resource_type": {
-          "description": "The kind of Amazon Web Services (AWS) resource, such as `s3_bucket` or `iam_role`.",
+          "description": "The category of the Amazon Web Services (AWS) resource, such as `s3_bucket` or `iam_role`.",
           "enum": [
             "s3_bucket",
             "rds_instance",

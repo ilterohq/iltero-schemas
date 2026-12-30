@@ -4,10 +4,12 @@ checked before they are used, and no test reaches the network."""
 from __future__ import annotations
 
 import copy
+import http.client
 import importlib.util
 import io
 import json
 import sys
+import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from contextlib import AbstractContextManager
@@ -79,7 +81,7 @@ class Upstream:
         return io.BytesIO(self._answer(request.full_url))
 
 
-def _run(script: ModuleType, upstream: Upstream, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[int, str]:
+def _run(script: ModuleType, upstream: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[int, str]:
     monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
     target = tmp_path / "report.md"
     code = script.main(["check_pinned_releases.py", "--report", str(target)], open_url=upstream, now=NOW)
@@ -227,7 +229,7 @@ def test_the_report_holds_only_checked_versions_and_times(
         {"tag_name": "v9.9.9\n[click here](https://example.com)", "published_at": LONG_AGO}
     ).encode()
     code, written = _run(script, upstream, tmp_path, monkeypatch)
-    assert code == 1 and written == ""
+    assert code == 4 and "example.com" not in written and "| grype |" not in written
     clean, text = _run(script, Upstream(script), tmp_path, monkeypatch)
     assert clean == 0 and "example.com" not in text
 
@@ -246,16 +248,77 @@ def test_a_missing_token_is_an_error_and_nothing_is_requested(
     assert code == 1 and upstream.requests == [] and not target.exists()
 
 
-def test_a_failed_request_is_an_error_and_no_report_is_written(
-    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("error", [OSError("no route"), http.client.IncompleteRead(b"")])
+def test_a_failed_request_is_named_for_each_tool_and_exits_four(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     def failing(request: urllib.request.Request) -> AbstractContextManager[IO[bytes]]:
-        raise OSError("no route")
+        raise error
 
     monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
     target = tmp_path / "report.md"
     code = script.main(["check_pinned_releases.py", "--report", str(target)], open_url=failing, now=NOW)
-    assert code == 1 and not target.exists()
+    written = target.read_text(encoding="utf-8")
+    assert code == 4
+    for name in ("opa", "grype", "trivy", "checkov"):
+        assert f"{name}: its newest release could not be read, see the run." in written
+
+
+def _refusing(upstream: Upstream, refused: str, code: int, *, without_a_token_too: bool = False) -> Any:
+    def open_url(request: urllib.request.Request) -> AbstractContextManager[IO[bytes]]:
+        if refused in request.full_url and (without_a_token_too or request.unredirected_hdrs):
+            upstream.requests.append(request)
+            raise urllib.error.HTTPError(request.full_url, code, "refused", request.headers, None)  # type: ignore[arg-type]
+        return upstream(request)
+
+    return open_url
+
+
+def test_a_request_github_refuses_with_its_token_is_made_once_more_without_it(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    upstream = Upstream(script)
+    code, _ = _run(script, _refusing(upstream, "aquasecurity/trivy", 403), tmp_path, monkeypatch)
+    assert code == 0
+    trivy = [request for request in upstream.requests if "aquasecurity/trivy" in request.full_url]
+    assert [bool(request.unredirected_hdrs) for request in trivy] == [True, False]
+    assert TOKEN not in str(trivy[1].header_items())
+
+
+@pytest.mark.parametrize(("status", "requests"), [(403, 2), (404, 1), (500, 1)])
+def test_a_refused_request_names_its_http_status(
+    script: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    status: int,
+    requests: int,
+) -> None:
+    upstream = Upstream(script)
+    refusing = _refusing(upstream, "aquasecurity/trivy", status, without_a_token_too=True)
+    code, _ = _run(script, refusing, tmp_path, monkeypatch)
+    assert code == 4
+    assert f"the request failed with HTTP status {status}" in capsys.readouterr().err
+    assert sum("aquasecurity/trivy" in request.full_url for request in upstream.requests) == requests
+
+
+def test_a_tool_whose_release_cannot_be_read_does_not_hide_the_others(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    refusing = _refusing(Upstream(script, {"grype": "99.0.0"}), "aquasecurity/trivy", 500)
+    code, written = _run(script, refusing, tmp_path, monkeypatch)
+    assert code == 4
+    assert "grype: a newer release exists than the pin." in written and "| checkov |" in written
+    assert "| trivy |" not in written and "trivy: its newest release could not be read" in written
+
+
+def test_only_a_request_to_github_is_made_again_without_the_token(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    upstream = Upstream(script)
+    code, _ = _run(script, _refusing(upstream, "pypi.org", 403, without_a_token_too=True), tmp_path, monkeypatch)
+    assert code == 4
+    assert sum("pypi.org" in request.full_url for request in upstream.requests) == 1
 
 
 def test_a_usage_error_exits_two(script: ModuleType, tmp_path: Path) -> None:

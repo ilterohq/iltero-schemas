@@ -1,8 +1,8 @@
 # Internal-only material: design, plans, reviews, decision records, agent
 # instructions. Never tracked, never linked from a tracked file.
-implementation_docs/
+# Only the folder at the top of the repository: a folder of the package may have this name.
+/design/
 docs/adr/
-docs/business_values/
 CLAUDE.md
 AGENTS.md
 .claude/

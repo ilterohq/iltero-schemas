@@ -1,12 +1,16 @@
 """Write the text of the issue the scheduled check opens: the pinned releases, the known vulnerabilities and the run.
 
 Usage: python scripts/scheduled_check_report.py --releases PATH --releases-code N --audits FOLDER --run-url URL
-           --output PATH
+           --output PATH --result PATH
 
 ``--releases`` is the table ``check_pinned_releases.py`` wrote and ``--releases-code`` is its exit code. ``--audits`` is
 a folder with two files for each audited list: ``NAME.json``, what ``pip-audit --format json`` found, and ``NAME.code``,
 its exit code. The folder also holds an empty file ``finished`` when every list was audited. Anything unexpected in
 these files counts as an audit that did not finish. The output file is empty when there is nothing to report.
+
+The ``--result`` file holds one word. ``clean`` means that the whole check finished and found nothing. ``findings``
+means that the whole check finished and found something. ``unfinished`` means that a tool could not be compared or an
+audit did not finish; the text then holds what the rest of the check found.
 
 The last line of the text is a hidden marker, a digest of the findings. It stays the same from week to week until a
 finding changes, so the workflow comments on the open issue only when there is something new. The marker leaves out the
@@ -27,8 +31,15 @@ from typing import Final
 
 # The exit codes of check_pinned_releases.py: every pin is the newest release, and the two with a table to show.
 EVERY_PIN_IS_THE_NEWEST: Final = 0
-CODES_WITH_A_TABLE: Final = frozenset({3, 4})
+NOT_THE_NEWEST: Final = 3
+NOT_EVERY_TOOL_COMPARED: Final = 4
+CODES_WITH_A_TABLE: Final = frozenset({NOT_THE_NEWEST, NOT_EVERY_TOOL_COMPARED})
+# The exit codes with which every tool was compared.
+CODES_WITH_EVERY_TOOL_COMPARED: Final = frozenset({EVERY_PIN_IS_THE_NEWEST, NOT_THE_NEWEST})
 FINISHED_FILE: Final = "finished"
+CLEAN: Final = "clean"
+FINDINGS: Final = "findings"
+UNFINISHED: Final = "unfinished"
 # What a package, its version and the id of a known vulnerability may look like. No other text is copied.
 _PACKAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 _LOCKED_VERSION = re.compile(r"[0-9][A-Za-z0-9.+!_-]{0,49}")
@@ -41,8 +52,7 @@ RELEASES_INTRO: Final = (
 RELEASES_NOT_COMPARED: Final = "The pinned tools could not be compared with their newest releases: see the run."
 AUDIT_INTRO: Final = "Locked packages with a known vulnerability."
 AUDIT_NOT_FINISHED: Final = (
-    "Part of the dependency audit did not finish, so a vulnerability may be missing: see the run. If this issue "
-    "listed other vulnerabilities before, see its edit history: they may still apply."
+    "Part of the dependency audit did not finish, so some vulnerabilities may not be listed: see the run."
 )
 
 
@@ -65,8 +75,8 @@ def _is_expected(values: tuple[object, object, object]) -> bool:
     return all(isinstance(v, str) and p.fullmatch(v) is not None for v, p in zip(values, patterns, strict=True))
 
 
-def audit_text(audits: Path) -> str:
-    """The vulnerabilities of every audited list, each once, and whether an audit did not finish."""
+def audit_text(audits: Path) -> tuple[str, bool]:
+    """The vulnerabilities of every audited list, each once, as Markdown, and whether every audit finished."""
     rows: set[str] = set()
     finished = (audits / FINISHED_FILE).is_file()
     for code in sorted(audits.glob("*.code")):
@@ -79,7 +89,7 @@ def audit_text(audits: Path) -> str:
         parts.append(f"{AUDIT_INTRO}\n\n{table}")
     if not finished:
         parts.append(AUDIT_NOT_FINISHED)
-    return "\n\n".join(parts)
+    return "\n\n".join(parts), finished
 
 
 def findings_text(releases: str, releases_code: int, audit: str) -> str:
@@ -92,6 +102,13 @@ def findings_text(releases: str, releases_code: int, audit: str) -> str:
     if audit:
         parts.append(f"## Locked dependencies\n\n{audit}")
     return "\n\n".join(parts)
+
+
+def result_name(findings: str, releases_code: int, audits_finished: bool) -> str:
+    """The word for the ``--result`` file."""
+    if not audits_finished or releases_code not in CODES_WITH_EVERY_TOOL_COMPARED:
+        return UNFINISHED
+    return FINDINGS if findings else CLEAN
 
 
 def marker(findings: str) -> str:
@@ -107,11 +124,14 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--audits", type=Path, required=True, help="the folder with what pip-audit found")
     parser.add_argument("--run-url", required=True, help="the address of the workflow run")
     parser.add_argument("--output", type=Path, required=True, help="where to write the text")
+    parser.add_argument("--result", type=Path, required=True, help="where to write clean, findings or unfinished")
     given = parser.parse_args(argv[1:])
     releases = given.releases.read_text(encoding="utf-8") if given.releases_code in CODES_WITH_A_TABLE else ""
-    findings = findings_text(releases, given.releases_code, audit_text(given.audits))
+    audit, audits_finished = audit_text(given.audits)
+    findings = findings_text(releases, given.releases_code, audit)
     text = f"{findings}\n\nRun: {given.run_url}\n\n{marker(findings)}\n" if findings else ""
     given.output.write_text(text, encoding="utf-8")
+    given.result.write_text(f"{result_name(findings, given.releases_code, audits_finished)}\n", encoding="utf-8")
     return 0
 
 

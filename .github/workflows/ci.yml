@@ -48,11 +48,13 @@ jobs:
       - run: pdm run lint
       - run: pdm run format
       - run: pdm run typecheck
-      # A change may not lower the version or remove a value a release shipped. The
-      # base is the pull request's target, the previous main commit on a push, or the parent.
-      # The first push to a new repository has no previous commit (GitHub sends
-      # forty zeros), so it is compared with itself.
-      - name: Version and shipped values
+      # A change may not lower the version, or remove a value, assertion or scanner check mapping
+      # that a release shipped. An edited assertion or mapping needs a higher version of its own.
+      # Shipped values and documents are compared with the newest release tag, so the check
+      # fails when there is none. The version is compared with the base: the pull request's
+      # target, the previous main commit on a push, or the parent. A push with no previous
+      # commit sends forty zeros, and its version is compared with itself.
+      - name: Version, shipped values and shipped documents
         env:
           BASE: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || (github.event_name == 'push' && 'HEAD') || 'HEAD~1' }}
         run: pdm run python scripts/check_release.py --change "$BASE"

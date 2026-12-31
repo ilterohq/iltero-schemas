@@ -2,7 +2,7 @@
 statement or admission decision carries, collected from the code, and the file that pins what a release shipped.
 
 A value that a release shipped stays readable in every later version, so ``tests/common/shipped_vocabularies.json``
-only grows. This module collects the lists five ways:
+only grows. This module collects the lists six ways:
 
 1. every module-level ``Literal`` whose name contains ``Reason``;
 2. every ``Literal`` or enumeration reachable from a field of the stored documents' models, keyed
@@ -11,11 +11,11 @@ only grows. This module collects the lists five ways:
    modules that hold the codes of a refusal (``CODE_MODULES``);
 4. every module-level constant whose name contains ``REASON``;
 5. the digest of each table of resource categories a reader accepts: the one the code ships and each earlier one it
-   keeps (``CATEGORY_TABLES_KEY``).
+   keeps (``CATEGORY_TABLES_KEY``);
+6. the words that name a change type in an assertion id, such as ``IAC`` (``CHANGE_TYPE_SEGMENTS_KEY``).
 
 Run ``python -m tests.shipped_vocabularies`` to write the collected lists into the file; it never removes a
-pinned value. Before the first release a renamed value means editing the file by hand; from the first release a
-renamed value adds the new spelling and keeps the old.
+pinned value. A renamed value adds the new spelling and keeps the old.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ from pydantic import BaseModel
 
 import iltero_schemas
 from iltero_schemas.categories.common.shipped import EARLIER_CATEGORY_TABLES, RESOURCE_CATEGORIES_DIGEST
+from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT
 
 PIN_FILE: Final = Path(__file__).resolve().parent / "common" / "shipped_vocabularies.json"
 # The modules whose names are not collected: the sample documents and their builders are not part of a stored document.
@@ -83,6 +84,9 @@ NAMED: Final = (
     ("iltero_schemas.models.common.fields", "EnforcementMode"),
     ("iltero_schemas.models.common.fields", "Status"),
     ("iltero_schemas.models.common.change_type", "ActivityName"),
+    ("iltero_schemas.models.common.change_type", "ChangeTypeName"),
+    ("iltero_schemas.models.common.assertion_id", "ASSERTION_AREAS"),
+    ("iltero_schemas.assertions.paths", "SHIPPED_IDS"),
     ("iltero_schemas.change_types.common.activity", "RunType"),
     ("iltero_schemas.models.common.assertion", "TargetKind"),
     ("iltero_schemas.models.common.setting_sources", "SettingSource"),
@@ -111,6 +115,8 @@ SINGLE_REASONS_KEY: Final = "iltero_schemas.reason_constants"
 # The key of the digests of the tables of resource categories. A release that replaces the table must keep the one it
 # replaces in ``EARLIER_CATEGORIES.json``, or a record that names it could no longer be read.
 CATEGORY_TABLES_KEY: Final = "iltero_schemas.categories.common.shipped.digests_of_readable_tables"
+# The key of the words that name a change type, or every change type, as the second part of an assertion id.
+CHANGE_TYPE_SEGMENTS_KEY: Final = "iltero_schemas.models.common.change_type.assertion_id_segments"
 # Fields named ``reason`` or ``reasons`` that hold an open string, each with the key of the list its values come from
 # (a pinned key, or the start of one), ``FREE_TEXT`` for a sentence a person writes, or ``SERVER_CODE`` for a code the
 # server gives, or ``TOOL_VALUE`` for one the infrastructure tool gives, which the contract does not close. A new open
@@ -375,6 +381,7 @@ def collect() -> dict[str, list[Value]]:
     )
     found[CAPS_KEY] = _sorted(caps)
     found[CATEGORY_TABLES_KEY] = _sorted([RESOURCE_CATEGORIES_DIGEST, *EARLIER_CATEGORY_TABLES])
+    found[CHANGE_TYPE_SEGMENTS_KEY] = _sorted([*CHANGE_TYPE_SEGMENT.values(), COMMON_SEGMENT])
     for module_name, name in NAMED:
         value = getattr(importlib.import_module(module_name), name)
         values = _from_literal(value)

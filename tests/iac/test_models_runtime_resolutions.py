@@ -238,7 +238,7 @@ def test_a_selected_type_the_category_table_does_not_hold_takes_every_identifier
     reading = ProwlerReading(
         read_at=READ_AT,
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
-        resource_arns=[database, queue],
+        resource_identifiers=[database, queue],
     )
     assert named_of_a_selected_type(unknown.spec.target, reading, SHIPPED_CATEGORY_TABLE) == [queue]
     assert named_of_a_selected_type(ASSERTION.spec.target, reading, SHIPPED_CATEGORY_TABLE) == [database]
@@ -250,7 +250,7 @@ def test_a_selected_type_is_in_the_category_the_records_table_gives_it(monkeypat
     reading = ProwlerReading(
         read_at=READ_AT,
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
-        resource_arns=[database, queue],
+        resource_identifiers=[database, queue],
     )
     earlier = categories_of_digest(ship_earlier(monkeypatch, "aws_db_instance"))
     assert named_of_a_selected_type(ASSERTION.spec.target, reading, earlier) == [queue]
@@ -276,7 +276,7 @@ def test_a_selected_category_with_no_identifier_rule_takes_every_identifier_of_a
     reading = ProwlerReading(
         read_at=READ_AT,
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
-        resource_arns=[database, queue],
+        resource_identifiers=[database, queue],
     )
     found = named_of_a_selected_type(target, reading, SHIPPED_CATEGORY_TABLE)
     assert sorted(arn.rsplit(":", 1)[1] for arn in found) == named

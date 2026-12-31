@@ -519,7 +519,7 @@ def test_a_name_in_the_reading_that_is_no_identifier_of_its_provider_is_listed()
         {
             "read_at": document["change"]["read_at"],
             "covers": document["change"]["reading_covers"][0],
-            "resource_arns": ["not an identifier"],
+            "resource_identifiers": ["not an identifier"],
         }
     )
     kept = reader_kept_files(document, dict(kept_files_of(TRACKED)))

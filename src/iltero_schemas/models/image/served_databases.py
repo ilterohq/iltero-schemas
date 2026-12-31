@@ -36,7 +36,8 @@ from iltero_schemas.models.common.fields import Address, Count, Digest, Identifi
 from iltero_schemas.models.common.setting_sources import SettingSource, names_its_policy_version
 from iltero_schemas.models.image.cited_scans import cited_scans
 from iltero_schemas.models.image.deploy import AcceptedImageScans
-from iltero_schemas.models.image.scanner_tools import GRYPE, TRIVY, ImageScannerTool
+from iltero_schemas.models.image.scanner_tools import ImageScannerTool
+from iltero_schemas.models.image.scanner_traits import IMAGE_SCANNER_TRAITS
 from iltero_schemas.models.image.vulnerability_scans import (
     DATABASES_OF,
     JAVA_DATABASE,
@@ -70,7 +71,9 @@ MAX_SERVED_VULNERABILITY_DATABASES = sum(len(roles) for roles in DATABASES_OF.va
 DatabaseDeclaredBy = Literal["iltero", "organization"]
 # Each scanner and each database role in words, as a difference of a record from its run statement names them: the
 # sentences of those differences are contract text, like a refusal's.
-SCANNER_WORDS: Mapping[str, str] = MappingProxyType({GRYPE: "Grype", TRIVY: "Trivy"})
+SCANNER_WORDS: Mapping[str, str] = MappingProxyType(
+    {tool: traits.display_name for tool, traits in IMAGE_SCANNER_TRAITS.items()}
+)
 ROLE_WORDS: Mapping[str, str] = MappingProxyType(
     {VULNERABILITY_DATABASE: "vulnerability database", JAVA_DATABASE: "Java database"}
 )
@@ -133,7 +136,7 @@ class ServedVulnerabilityDatabase(StrictModel):
     def _role_of_its_scanner(self) -> ServedVulnerabilityDatabase:
         if self.database not in DATABASES_OF[self.tool]:
             raise ValueError("a served database is one its scanner matches against: Grype has no Java database")
-        if (self.manifest_digest is not None) != (self.tool == TRIVY):
+        if (self.manifest_digest is not None) != IMAGE_SCANNER_TRAITS[self.tool].downloads_databases_by_manifest:
             raise ValueError(
                 "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads "
                 "a database by its manifest, Grype an archive by its address"

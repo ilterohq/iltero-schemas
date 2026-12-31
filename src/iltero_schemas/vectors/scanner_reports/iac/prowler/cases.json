@@ -33,7 +33,7 @@
         "accounts": [],
         "regions": []
       },
-      "resource_arns": []
+      "resource_identifiers": []
     },
     "reading_refused": null
   },
@@ -110,7 +110,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -442,7 +442,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -522,7 +522,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -602,7 +602,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -632,7 +632,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -759,7 +759,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -839,7 +839,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -919,7 +919,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -999,7 +999,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1079,7 +1079,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1122,7 +1122,7 @@
         "accounts": [],
         "regions": []
       },
-      "resource_arns": []
+      "resource_identifiers": []
     },
     "reading_refused": null
   },
@@ -1199,7 +1199,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1292,7 +1292,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -1401,7 +1401,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -1588,7 +1588,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -1689,7 +1689,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1776,7 +1776,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1863,7 +1863,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -1944,7 +1944,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2026,7 +2026,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2116,7 +2116,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-other-region",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
       ]
@@ -2204,7 +2204,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:iam::111122223333:role/runtime-check-vector",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
       ]
@@ -2292,7 +2292,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:s3:::runtime-check-vector-bucket"
       ]
@@ -2377,7 +2377,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2463,7 +2463,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2549,7 +2549,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2630,7 +2630,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2711,7 +2711,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2794,7 +2794,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
       ]
@@ -2932,7 +2932,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
         "arn:aws:s3:us-east-1:111122223333:account/bucket"
@@ -3026,7 +3026,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:iam::111122223333:role/ci",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -3120,7 +3120,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:logs:us-east-1:111122223333:log-group:/app",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
@@ -3218,7 +3218,7 @@
           "us-east-1"
         ]
       },
-      "resource_arns": [
+      "resource_identifiers": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"

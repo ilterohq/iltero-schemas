@@ -72,46 +72,32 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from iltero_schemas.models.common.fields import (
-    NANOSECONDS_PER_SECOND,
-    RUNNER_CLOCK_ALLOWANCE_SECONDS,
-    nanoseconds_between,
-)
-from iltero_schemas.models.image.database_age import database_age_reasons
-from iltero_schemas.models.image.distributions import DISTRIBUTIONS
-from iltero_schemas.models.image.package_counts import (
-    LANGUAGE_PACKAGE_TYPES,
-    PackageCounts,
-    PackageCountsError,
-    check_counts_cover_report,
-)
+from iltero_schemas.models.image.package_counts import PackageCounts
 from iltero_schemas.models.image.platform_manifest import PlatformManifest
 from iltero_schemas.models.image.report_matches_platform import report_matches_platform_image
-from iltero_schemas.models.image.scanner_reports.grype import DISTRIBUTION_END_OF_LIFE_ALERT, GrypeReport
-from iltero_schemas.models.image.scanner_reports.trivy import OPERATING_SYSTEM_CLASS, TrivyReport
+from iltero_schemas.models.image.scanner_reports.variants import KeptImageReport
+from iltero_schemas.models.image.scanner_rules.common import JAVA_PACKAGE_URL_TYPE, ScanCriteria
+from iltero_schemas.models.image.scanner_rules.grype import (
+    END_OF_LIFE_ALERTS_SECTION,
+    END_OF_LIFE_ALERTS_SETTING,
+    END_OF_LIFE_PROVIDER,
+)
+from iltero_schemas.models.image.scanner_rules.trivy import (
+    TRIVY_JAVA_RESULT_TYPES,
+    TRIVY_NO_FAMILY,
+    found_java_packages,
+)
+from iltero_schemas.models.image.scanner_rules.variants import IMAGE_SCANNER_RULES
 from iltero_schemas.models.image.scanner_tools import ImageScannerTool
+from iltero_schemas.models.image.scanner_traits import IMAGE_SCANNER_TRAITS
 from iltero_schemas.models.image.vulnerability_findings import VulnerabilityFinding, vulnerability_findings_of
 from iltero_schemas.models.image.vulnerability_markers import (
-    FINDINGS_HIDDEN_BY_SCANNER_IGNORE_RULES,
-    JAVA_PACKAGES_NOT_CHECKED,
-    NO_PACKAGES_READ,
-    OPERATING_SYSTEM_END_OF_LIFE,
-    OPERATING_SYSTEM_END_OF_LIFE_NOT_CHECKED,
-    OPERATING_SYSTEM_PACKAGES_NOT_READ,
-    OPERATING_SYSTEM_READ_AS_ANOTHER_DISTRIBUTION,
-    PACKAGE_LIST_DOES_NOT_MATCH_REPORT,
-    PACKAGE_LIST_NOT_SUPPLIED,
-    PACKAGE_LIST_REFUSED,
     PLATFORM_IMAGE_NOT_SCANNED,
     REASON_ORDER,
     SCAN_NAMES_ANOTHER_IMAGE,
     SCANNED_IMAGE_NOT_CONFIRMED,
     SCANNER_REPORT_REFUSED,
-    SCANNER_REPORT_TIME_AFTER_REFERENCE_TIME,
-    SCANNER_RUN_WITH_OTHER_SETTINGS,
-    VULNERABILITY_DATABASE_BUILD_TIME_AFTER_REPORT_TIME,
 )
-from iltero_schemas.scanners.image.grype_settings import holds_an_ignore_rule_of_its_own, runs_with_the_cli_settings
 
 __all__ = [
     "END_OF_LIFE_ALERTS_SECTION",
@@ -126,16 +112,6 @@ __all__ = [
     "scan_outcome",
 ]
 
-# The types of Trivy's results of Java packages, and the package URL type a package list gives Java packages.
-TRIVY_JAVA_RESULT_TYPES = frozenset({"gradle", "jar", "pom", "sbt"})
-JAVA_PACKAGE_URL_TYPE = "maven"
-# The families Trivy gives when it names no system.
-TRIVY_NO_FAMILY = frozenset({"", "none"})
-# The setting that turns Grype's end-of-life alerts on, and the provider of its database's end-of-life data.
-END_OF_LIFE_ALERTS_SECTION = "alerts"
-END_OF_LIFE_ALERTS_SETTING = "enable-eol-distro-warnings"
-END_OF_LIFE_PROVIDER = "eol"
-
 
 @dataclass(frozen=True)
 class ToolScan:
@@ -147,7 +123,7 @@ class ToolScan:
     scan states none."""
 
     tool: ImageScannerTool
-    report: TrivyReport | GrypeReport | None
+    report: KeptImageReport | None
     platform_manifest: PlatformManifest | None
     package_counts: PackageCounts | None
     vulnerability_database_built: str | None
@@ -158,15 +134,16 @@ class ToolScan:
     def __post_init__(self) -> None:
         if self.report_refused and self.report is not None:
             raise ValueError("a scan whose report the reader refused has no report")
+        traits = IMAGE_SCANNER_TRAITS[self.tool]
         if self.package_counts_refused and (
-            self.tool != "grype" or self.report is None or self.package_counts is not None
+            not traits.stage_keeps_package_counts or self.report is None or self.package_counts is not None
         ):
             raise ValueError("only a Grype scan with a report and no package list had its package list refused")
         if self.report is not None and self.report.tool != self.tool:
             raise ValueError("a scan's kept report is a report of the scan's own scanner")
-        if self.tool == "grype" and (self.vulnerability_database_built or self.java_database_built):
+        if traits.report_names_its_database and (self.vulnerability_database_built or self.java_database_built):
             raise ValueError("a Grype scan states no database build time: its report names its database's")
-        if self.tool == "trivy" and self.package_counts is not None:
+        if not traits.stage_keeps_package_counts and self.package_counts is not None:
             raise ValueError("only a Grype scan has a package list")
 
 
@@ -186,174 +163,9 @@ class ScanOutcome:
     operating_system_read: bool
 
 
-def _outcome(scan_read: bool, reasons: list[str], findings: list[VulnerabilityFinding], read: bool) -> ScanOutcome:
+def _outcome(scan_read: bool, reasons: Sequence[str], findings: list[VulnerabilityFinding], read: bool) -> ScanOutcome:
     ordered = tuple(reason for reason in REASON_ORDER if reason in reasons)
     return ScanOutcome(scan_read, ordered, tuple(findings), read)
-
-
-def found_java_packages(report: TrivyReport) -> bool:
-    """Whether the Trivy report ``report`` holds a result of Java packages, so its Java database counts in its age."""
-    return any(result.type in TRIVY_JAVA_RESULT_TYPES for result in report.results)
-
-
-def _trivy_gaps(scan: ToolScan, report: TrivyReport, group_counts: PackageCounts | None) -> list[str]:
-    """Rows 5, 8, 9, 10 and 11 of a Trivy member."""
-    system = report.operating_system
-    reasons = []
-    if system is not None and system.end_of_support:
-        reasons.append(OPERATING_SYSTEM_END_OF_LIFE)
-    named = group_counts.operating_system if group_counts is not None else None
-    distribution = DISTRIBUTIONS.get(named.id) if named is not None else None
-    if (
-        named is not None
-        and distribution is not None
-        and system is not None
-        and system.family not in TRIVY_NO_FAMILY
-        and system.family != distribution.trivy_family
-    ):
-        reasons.append(OPERATING_SYSTEM_READ_AS_ANOTHER_DISTRIBUTION)
-    if found_java_packages(report) and scan.java_database_built is None:
-        reasons.append(JAVA_PACKAGES_NOT_CHECKED)
-    if (
-        not found_java_packages(report)
-        and group_counts is not None
-        and group_counts.count_of(JAVA_PACKAGE_URL_TYPE) > 0
-    ):
-        reasons.append(JAVA_PACKAGES_NOT_CHECKED)
-    if report.suppressed_findings:
-        reasons.append(FINDINGS_HIDDEN_BY_SCANNER_IGNORE_RULES)
-    return reasons
-
-
-def _trivy_reads_operating_system(report: TrivyReport) -> bool:
-    system = report.operating_system
-    if system is None or system.family in TRIVY_NO_FAMILY:
-        return False
-    listed = any(
-        result.result_class == OPERATING_SYSTEM_CLASS
-        and result.type == system.family
-        and (result.package_count or 0) > 0
-        for result in report.results
-    )
-    return listed or any(finding.package_type == system.family for finding in report.findings)
-
-
-def _report_time_gaps(
-    report_time: str, build_times: Sequence[str | None], reference_time: str, *, reference_time_after_the_scans: bool
-) -> list[str]:
-    """Rows 15 and 16: the report's own time ``report_time`` is more than ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` after
-    ``reference_time`` (only when the reference time was taken after the scans ran), and a database of ``build_times``
-    (None for one whose build time is not stated) was built more than that after the report's own time."""
-    allowance = RUNNER_CLOCK_ALLOWANCE_SECONDS * NANOSECONDS_PER_SECOND
-    reasons = []
-    if reference_time_after_the_scans and nanoseconds_between(reference_time, report_time) > allowance:
-        reasons.append(SCANNER_REPORT_TIME_AFTER_REFERENCE_TIME)
-    if any(built is not None and nanoseconds_between(report_time, built) > allowance for built in build_times):
-        reasons.append(VULNERABILITY_DATABASE_BUILD_TIME_AFTER_REPORT_TIME)
-    return reasons
-
-
-def _trivy_outcome(
-    scan: ToolScan,
-    report: TrivyReport,
-    group_counts: PackageCounts | None,
-    reference_time: str,
-    limit: int | None,
-    *,
-    reference_time_after_the_scans: bool,
-) -> ScanOutcome:
-    findings = vulnerability_findings_of(report)
-    # The Java database counts only when Trivy found Java packages, and only with a stated build time: without one,
-    # row 9 gives the Java packages' own reason.
-    java = [scan.java_database_built] if found_java_packages(report) and scan.java_database_built is not None else []
-    databases = [scan.vulnerability_database_built, *java]
-    reasons = (
-        _trivy_gaps(scan, report, group_counts)
-        + database_age_reasons(
-            databases, reference_time, limit, reference_time_after_the_scans=reference_time_after_the_scans
-        )
-        + _report_time_gaps(
-            report.report_time, databases, reference_time, reference_time_after_the_scans=reference_time_after_the_scans
-        )
-    )
-    if not findings and not any((result.package_count or 0) > 0 for result in report.results):
-        return _outcome(False, [*reasons, NO_PACKAGES_READ], findings, False)
-    if not _trivy_reads_operating_system(report):
-        return _outcome(True, [*reasons, OPERATING_SYSTEM_PACKAGES_NOT_READ], findings, False)
-    return _outcome(True, reasons, findings, True)
-
-
-def _grype_gaps(report: GrypeReport) -> list[str]:
-    """Rows 6, 7, 11 and 12 of a Grype member."""
-    reasons = []
-    if any(alert.type == DISTRIBUTION_END_OF_LIFE_ALERT for alert in report.alerts):
-        reasons.append(OPERATING_SYSTEM_END_OF_LIFE)
-    alerts = report.configuration.get(END_OF_LIFE_ALERTS_SECTION)
-    alerts_on = isinstance(alerts, dict) and alerts.get(END_OF_LIFE_ALERTS_SETTING) is True
-    if not alerts_on or END_OF_LIFE_PROVIDER not in {provider.name for provider in report.database.providers}:
-        reasons.append(OPERATING_SYSTEM_END_OF_LIFE_NOT_CHECKED)
-    if holds_an_ignore_rule_of_its_own(report.configuration):
-        reasons.append(FINDINGS_HIDDEN_BY_SCANNER_IGNORE_RULES)
-    if not runs_with_the_cli_settings(report.configuration, report.unknown_configuration_keys):
-        reasons.append(SCANNER_RUN_WITH_OTHER_SETTINGS)
-    return reasons
-
-
-def _grype_reads_operating_system(report: GrypeReport, counts: PackageCounts) -> bool:
-    named = counts.operating_system
-    distribution = DISTRIBUTIONS.get(named.id) if named is not None else None
-    return (
-        distribution is not None
-        and report.distribution.name == distribution.grype_name
-        and distribution.grype_provider in {provider.name for provider in report.database.providers}
-        and counts.count_of(distribution.package_url_type) > 0
-    )
-
-
-def _nothing_to_read(counts: PackageCounts) -> bool:
-    return counts.operating_system is None and all(
-        entry.package_url_type in LANGUAGE_PACKAGE_TYPES for entry in counts.counts
-    )
-
-
-def _grype_outcome(
-    report: GrypeReport,
-    counts: PackageCounts,
-    reference_time: str,
-    limit: int | None,
-    *,
-    reference_time_after_the_scans: bool,
-) -> ScanOutcome:
-    findings = vulnerability_findings_of(report)
-    built = [report.database.built]
-    reasons = (
-        _grype_gaps(report)
-        + database_age_reasons(
-            built, reference_time, limit, reference_time_after_the_scans=reference_time_after_the_scans
-        )
-        + _report_time_gaps(
-            report.report_time, built, reference_time, reference_time_after_the_scans=reference_time_after_the_scans
-        )
-    )
-    if not counts.counts:
-        return _outcome(False, [*reasons, NO_PACKAGES_READ], findings, False)
-    if _grype_reads_operating_system(report, counts) or _nothing_to_read(counts):
-        return _outcome(True, reasons, findings, True)
-    return _outcome(True, [*reasons, OPERATING_SYSTEM_PACKAGES_NOT_READ], findings, False)
-
-
-def _counts_every_kind_matched(counts: PackageCounts, report: GrypeReport) -> bool:
-    """Whether ``counts`` count a package of every kind ``report`` found a vulnerability in; their subject is already
-    the report's image."""
-    try:
-        check_counts_cover_report(
-            counts,
-            manifest_digest=report.manifest_digest,
-            package_types=[finding.package_type for finding in report.findings],
-        )
-    except PackageCountsError:
-        return False
-    return True
 
 
 def scan_outcome(
@@ -380,20 +192,8 @@ def scan_outcome(
         return _outcome(False, [SCAN_NAMES_ANOTHER_IMAGE], [], False)
     if match == "not_confirmed":
         return _outcome(False, [SCANNED_IMAGE_NOT_CONFIRMED], [], False)
-    if isinstance(report, TrivyReport):
-        return _trivy_outcome(
-            scan,
-            report,
-            group_counts,
-            reference_time,
-            age_limit_days,
-            reference_time_after_the_scans=reference_time_after_the_scans,
-        )
-    if counts is None:
-        reason = PACKAGE_LIST_REFUSED if scan.package_counts_refused else PACKAGE_LIST_NOT_SUPPLIED
-        return _outcome(False, [reason], vulnerability_findings_of(report), False)
-    if not _counts_every_kind_matched(counts, report):
-        return _outcome(False, [PACKAGE_LIST_DOES_NOT_MATCH_REPORT], vulnerability_findings_of(report), False)
-    return _grype_outcome(
-        report, counts, reference_time, age_limit_days, reference_time_after_the_scans=reference_time_after_the_scans
+    criteria = ScanCriteria(group_counts, reference_time, reference_time_after_the_scans, age_limit_days)
+    reading = IMAGE_SCANNER_RULES[report.tool].outcome(scan, report, criteria)
+    return _outcome(
+        reading.scan_read, reading.reasons, vulnerability_findings_of(report), reading.operating_system_read
     )

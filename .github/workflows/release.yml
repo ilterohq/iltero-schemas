@@ -1,6 +1,7 @@
 name: Release
 
-# Pushing a tag vX.Y.Z on main is the release. Nothing is published by hand.
+# Pushing a tag vX.Y.Z on main publishes a release; vX.Y.ZrcN publishes a release candidate, a trial version.
+# Nothing is published by hand.
 on:
   push:
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
@@ -41,8 +42,8 @@ jobs:
       - run: pdm lock --check
       # --no-isolation: the project's own editable install uses the hash-pinned hatchling and editables too.
       - run: pdm install -G dev --no-isolation
-      # The tag is on main, is the declared and dated version, is higher than
-      # every earlier release, and keeps every value the earlier release shipped.
+      # The tag is on main, is the declared version, has its changelog section, is higher than every
+      # earlier version, and keeps every value the newest earlier release shipped.
       - name: Release rules
         env:
           TAG: ${{ github.ref_name }}
@@ -202,6 +203,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
+          # A candidate is marked as a pre-release, so GitHub never shows it as the latest release.
+          kind=()
+          : > notes.md
+          if [[ "$TAG" == *rc* ]]; then
+            kind=(--prerelease)
+            echo "This is a release candidate, for trials only. What it adds may still change, and a later version may" \
+              "not read records written with it." > notes.md
+            echo >> notes.md
+          fi
           {
             echo "SHA-256 of each distribution, as published to PyPI, and of each JSON Schema file:"
             echo
@@ -214,10 +224,10 @@ jobs:
             echo '```text'
             cat CONTRACT_DIGEST
             echo '```'
-          } > notes.md
+          } >> notes.md
           # SHA256SUMS names each file without its folder, so check the files side by side.
           mkdir checked
           cp dist/* schemas/* checked/
           (cd checked && sha256sum --strict -c ../SHA256SUMS)
-          gh release create "$TAG" dist/* schemas/* SHA256SUMS provenance.sigstore.json \
+          gh release create "$TAG" "${kind[@]}" dist/* schemas/* SHA256SUMS provenance.sigstore.json \
             --title "$TAG" --notes-file notes.md --verify-tag

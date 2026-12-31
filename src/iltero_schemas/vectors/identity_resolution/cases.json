@@ -911,6 +911,70 @@
       }
     },
     {
+      "name": "identifier_beside_an_unresolved_resource_of_the_awscc_provider",
+      "identity_parts": [
+        "arn",
+        "aws",
+        "rds",
+        "eu-west-1",
+        "$account",
+        "db:payments"
+      ],
+      "read_at": "2026-11-27T10:00:00.000Z",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [],
+          "unresolved": [
+            {
+              "address": "awscc_rds_db_instance.main",
+              "reason": "no_resolver"
+            }
+          ],
+          "removed": []
+        }
+      ],
+      "expected": {
+        "outcome": "unresolved",
+        "reason": "possibly_managed_identity_unknown"
+      }
+    },
+    {
+      "name": "identifier_beside_an_unresolved_resource_of_another_provider_whose_name_starts_with_aws",
+      "identity_parts": [
+        "arn",
+        "aws",
+        "rds",
+        "eu-west-1",
+        "$account",
+        "db:payments"
+      ],
+      "read_at": "2026-11-27T10:00:00.000Z",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [],
+          "unresolved": [
+            {
+              "address": "awsx_rds_db_instance.main",
+              "reason": "no_resolver"
+            }
+          ],
+          "removed": []
+        }
+      ],
+      "expected": {
+        "outcome": "unresolved",
+        "reason": "not_in_any_applied_identities_served"
+      }
+    },
+    {
       "name": "identifier_beside_an_unresolved_resource_in_a_module_with_an_instance_key",
       "identity_parts": [
         "arn",

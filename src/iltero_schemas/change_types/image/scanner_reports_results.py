@@ -32,7 +32,7 @@ from iltero_schemas.models.common.scanners import PIPELINE
 from iltero_schemas.models.common.verification_states import first_problem_detail
 from iltero_schemas.models.image.cited_scans import PlatformImageScans
 from iltero_schemas.models.image.deploy import accepted_image_scans
-from iltero_schemas.models.image.scanner_tools import TRIVY
+from iltero_schemas.models.image.scanner_traits import IMAGE_SCANNER_TRAITS
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
@@ -100,7 +100,10 @@ def build_scanner_reports_results(
         holding[REQUIREMENT_NOT_MET] = unmet
     ran = [scan.run_details for scan in scans.scans if scan.run_details is not None]
     databases_stated = bool(ran) and car.run.opened_by != OPENED_BY_THE_SERVER
-    if any(details.tool == TRIVY and details.ran_by == PIPELINE for details in ran):
+    if any(
+        not IMAGE_SCANNER_TRAITS[details.tool].report_shows_its_settings and details.ran_by == PIPELINE
+        for details in ran
+    ):
         # This result comes first, so it names the databases the record states too.
         holding[("claimed_by_record", "scanner_filters_stated_by_record")] = (
             DATABASES_STATED_TOO if databases_stated else None

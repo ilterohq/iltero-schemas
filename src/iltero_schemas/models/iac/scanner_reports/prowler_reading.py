@@ -29,7 +29,7 @@ class ProwlerReading(StrictModel):
     covers: AwsAccountsRead
     """The cloud accounts and regions the report's findings of mapped checks are about, not what Prowler was asked to
     read; each list sorted, each once."""
-    resource_arns: Annotated[list[Address], Field(max_length=MAX_FINDINGS)]
+    resource_identifiers: Annotated[list[Address], Field(max_length=MAX_FINDINGS)]
     """The Amazon Resource Names (ARNs) of the resources the report's findings of mapped checks are about, as plain
     text; sorted, each once. A finding about an account or a region as a whole names no resource."""
 
@@ -56,5 +56,5 @@ def prowler_reading(report: object, mapped_checks: list[str]) -> ProwlerReading:
     return ProwlerReading(
         read_at=None if time is None else time_as_timestamp(time),
         covers=AwsAccountsRead(provider="aws", accounts=sorted(accounts), regions=sorted(regions)),
-        resource_arns=sorted(arns),
+        resource_identifiers=sorted(arns),
     )

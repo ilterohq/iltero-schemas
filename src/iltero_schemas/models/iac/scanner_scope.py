@@ -11,11 +11,10 @@ from typing import Any
 from iltero_schemas.models.common.coverage_gaps import IDENTITY_REASONS
 from iltero_schemas.models.common.coverage_parts import Excluded
 from iltero_schemas.models.iac.plan_exclusions import NamedTypes, exclusion_reason, leaves_scope
-from iltero_schemas.models.iac.plan_relations import plan_configures
-from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths
 from iltero_schemas.models.iac.tool_names import IacTool
+from iltero_schemas.models.iac.tools.variants import PLAN_READERS
 
-__all__ = ["PlanScope", "exclusion_holds", "left_out_of_scope", "plan_scope"]
+__all__ = ["PlanScope", "exclusion_holds", "left_out_of_scope", "plan_scope", "plan_scope_of_tool"]
 
 
 @dataclass(frozen=True)
@@ -40,22 +39,18 @@ def left_out_of_scope(excluded: Iterable[Excluded]) -> frozenset[int]:
 
 
 def plan_scope(plan: dict[str, Any], left_out: frozenset[int]) -> PlanScope:
-    """What ``plan`` gives the stage's scanner verdicts. A resource at a position in ``left_out`` (the stage excluded
-    it for its identity, so its address may be redacted, or as one that creates no object outside the tool) gives
-    nothing: it is in no assertion's scope. A deposed
-    object, an old copy the plan sets aside while it replaces a resource, shares the live resource's address, so only
-    the live resource gives its unknown paths."""
-    unknown: dict[str, list[str]] = {}
-    in_scope: dict[str, list[str]] = {}
-    for index, change in enumerate(plan["resource_changes"]):
-        if not isinstance(change, dict) or change.get("mode") != "managed" or index in left_out:
-            continue
-        body = change["change"]
-        if change.get("deposed") is None:
-            unknown[change["address"]] = plan_unknown_paths(body.get("after_unknown"))
-        if not leaves_scope(change):
-            in_scope.setdefault(change["type"], []).append(change["address"])
-    return PlanScope(unknown, plan_configures(plan), in_scope)
+    """What ``plan``, a Terraform plan, gives the stage's scanner verdicts (``plan_scope_of_tool``)."""
+    return plan_scope_of_tool("terraform", plan, left_out)
+
+
+def plan_scope_of_tool(tool: IacTool, plan: dict[str, Any], left_out: frozenset[int]) -> PlanScope:
+    """What ``plan``, a plan of ``tool``, gives the stage's scanner verdicts. A resource at a position in ``left_out``
+    (the stage excluded it for its identity, so its address may be redacted, or as one that creates no object outside
+    the tool) gives nothing: it is in no assertion's scope. A deposed object, an old copy the plan sets aside while it
+    replaces a resource, shares the live resource's address, so only the live resource gives its unknown paths."""
+    reader = PLAN_READERS[tool]
+    unknown, in_scope = reader.scope(plan, left_out, leaves_scope)
+    return PlanScope(unknown, reader.configuring_resources(plan), in_scope)
 
 
 def exclusion_holds(

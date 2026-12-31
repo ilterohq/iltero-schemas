@@ -372,7 +372,7 @@ def test_a_finding_about_an_account_form_of_another_account_is_refused() -> None
 def test_a_resource_that_is_not_an_arn_in_plain_text_of_a_valid_length_is_malformed_and_never_named(name: str) -> None:
     case = BY_NAME[name]
     assert case["observations"]["malformed_results"] == 1
-    assert len(case["reading"]["resource_arns"]) == 2
+    assert len(case["reading"]["resource_identifiers"]) == 2
 
 
 def _listed(name: str) -> list[tuple[str, str, str | None]]:

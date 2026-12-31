@@ -27,7 +27,7 @@ LISTS = Path(__file__).parent
 # package statement is one: its case would hold a payload of more than 23 MB. The newest are the evidence
 # sentences of a check no scanner decided and of a check whose own condition was not evaluated, which valid records
 # hold.
-FROZEN_ENTRIES = 1553
+FROZEN_ENTRIES = 1552
 # How many messages the list of not reachable messages holds. A new entry is a reviewed change to this number. The
 # newest are those of a plan, or of a reading of a plan, that cannot be read, for which the recount gives its own.
 FROZEN_NOT_REACHABLE_ENTRIES = 244

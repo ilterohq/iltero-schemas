@@ -33,9 +33,20 @@ from iltero_schemas.models.iac.scanner_evidence_reading import (
     subject_problem,
 )
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
-from iltero_schemas.models.iac.scanner_report_evidence import UNREADABLE, digest_or_none, observations_problem
+from iltero_schemas.models.iac.scanner_report_evidence import (
+    UNREADABLE,
+    digest_or_none,
+    observations_problem,
+    observations_problem_of_tool,
+)
 from iltero_schemas.models.iac.scanner_results_not_required import miscounted_from_the_kept_mappings
-from iltero_schemas.models.iac.scanner_scope import PlanScope, exclusion_holds, left_out_of_scope, plan_scope
+from iltero_schemas.models.iac.scanner_scope import (
+    PlanScope,
+    exclusion_holds,
+    left_out_of_scope,
+    plan_scope,
+    plan_scope_of_tool,
+)
 from iltero_schemas.models.iac.scanner_verdicts import ScannerVerdict, scanner_verdicts
 from iltero_schemas.models.iac.stage_assertions import stage_targets
 from iltero_schemas.models.iac.stage_files import redacted_plan_entry
@@ -44,6 +55,7 @@ from iltero_schemas.models.iac.tools.variants import PLAN_NAMING
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.iac.stage_scanners import Scanners
+    from iltero_schemas.models.iac.tool_names import IacTool
 
 __all__ = ["IndexedEvents", "scanner_evidence_problems"]
 
@@ -67,7 +79,7 @@ class _StageReading:
 
 
 def _read_reports(
-    scanners: Scanners, files: KeptFiles, kept_plan_digest: str, where: str, problems: Problems
+    tool: IacTool | None, scanners: Scanners, files: KeptFiles, kept_plan_digest: str, where: str, problems: Problems
 ) -> tuple[dict[str, ScannerObservations], dict[str, dict[str, Any]]] | None:
     """The observations of each report the stage kept, by tool, and the plans they were read against, by digest; a
     report whose observations do not hold is a problem. None when the reports were read against more than one plan, or
@@ -75,7 +87,13 @@ def _read_reports(
     observations: dict[str, ScannerObservations] = {}
     plans: dict[str, dict[str, Any]] = {}
     for number, report in enumerate(scanners.reports):
-        observed, plan, problem = observations_problem(report, files, frozenset({kept_plan_digest}))
+        register = frozenset({kept_plan_digest})
+        # When the record names no tool for its plan, the plan is read as a Terraform plan.
+        observed, plan, problem = (
+            observations_problem(report, files, register)
+            if tool is None
+            else observations_problem_of_tool(tool, report, files, register)
+        )
         if observed is None or plan is None or observed.kept_plan_digest is None:
             problems.append((f"{where}.reports.{number}", problem or ""))
             continue
@@ -99,16 +117,24 @@ def _read_reports(
 
 
 def _scope(
-    car: CAR, stage: Stage, plans: Mapping[str, dict[str, Any]], files: KeptFiles, where: str, problems: Problems
+    car: CAR,
+    tool: IacTool | None,
+    stage: Stage,
+    plans: Mapping[str, dict[str, Any]],
+    files: KeptFiles,
+    where: str,
+    problems: Problems,
 ) -> tuple[PlanScope | None, frozenset[int]] | None:
     """What the kept plan keeps in scope, and the events whose assertion document is not given, after checking the
     stage's exclusions and plan coverage against the plan. None when the plan cannot be read."""
-    content = next((e.provenance.checked_content for e in car.listed_events if e.evaluation.stage is stage), None)
     excluded = car.stages[stage].coverage.subjects_in_scope.excluded
     try:
         plan = next(iter(plans.values())) if plans else None
-        kept = plan_scope(plan, left_out_of_scope(excluded)) if plan is not None else None
-        tool = content.tool if isinstance(content, CheckedPlan) else None
+        kept = None
+        if plan is not None:
+            # A plan that cannot be read is a problem of its own, listed before a tool that is not named.
+            left_out = left_out_of_scope(excluded)
+            kept = plan_scope(plan, left_out) if tool is None else plan_scope_of_tool(tool, plan, left_out)
         if tool is None:
             problems.append((where, "keeps no one plan its scanner reports can be read against"))
             return None
@@ -278,11 +304,13 @@ def _stage_problems(car: CAR, stage: Stage, scanners: Scanners, files: KeptFiles
     if kept_plan is None:
         problems.append((where, "keeps no one plan its scanner reports can be read against"))
         return
-    read = _read_reports(scanners, files, kept_plan.digest, where, problems)
+    content = next((e.provenance.checked_content for e in car.listed_events if e.evaluation.stage is stage), None)
+    tool = content.tool if isinstance(content, CheckedPlan) else None
+    read = _read_reports(tool, scanners, files, kept_plan.digest, where, problems)
     if read is None:
         return
     observations, plans = read
-    scope = _scope(car, stage, plans, files, where, problems)
+    scope = _scope(car, tool, stage, plans, files, where, problems)
     if scope is None:
         return
     kept, not_given = scope

@@ -56,7 +56,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, assert_never
+from typing import assert_never
 
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.iac.identity_resolution import ACCOUNT_AND_REGION_OF_IDENTITY, ReadIdentity, identity_key
@@ -74,6 +74,7 @@ from iltero_schemas.models.iac.scanner_evaluator import (
     TOOL_REPORTS_ONLY_FAILURES,
 )
 from iltero_schemas.models.iac.scanner_observations import AccountOrRegionFailure, ScannerObservations, ScannerResult
+from iltero_schemas.models.iac.tools.terraform_plan import plan_unknown_paths
 
 __all__ = [
     "REPORTS_ONLY_FAILURES",
@@ -112,25 +113,6 @@ class ScannerVerdict:
     # The mapped checks that failed for the subject, and those that decided nothing about it, sorted.
     failed_rule_ids: tuple[str, ...]
     undecided_rule_ids: tuple[str, ...]
-
-
-def plan_unknown_paths(after_unknown: Any) -> list[str]:
-    """Every path a Terraform plan's ``after_unknown`` marks known only after the deployment, sorted, with ``/``
-    between attribute names and list positions (``ingress/0/cidr_blocks``)."""
-    found: list[str] = []
-
-    def walk(node: Any, prefix: tuple[str, ...]) -> None:
-        if node is True:
-            found.append("/".join(prefix))
-        elif isinstance(node, dict):
-            for key, value in node.items():
-                walk(value, (*prefix, str(key)))
-        elif isinstance(node, list):
-            for index, value in enumerate(node):
-                walk(value, (*prefix, str(index)))
-
-    walk(after_unknown, ())
-    return sorted(path for path in found if path)
 
 
 def key_segments(key: str) -> list[str]:

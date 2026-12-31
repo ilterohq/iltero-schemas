@@ -24,6 +24,7 @@ from iltero_schemas.models.iac.tools import (
     terraform_argument_references,
     terraform_arguments,
     terraform_configuration,
+    terraform_plan,
     terraform_planned_resources,
     terraform_settings,
 )
@@ -43,7 +44,9 @@ __all__ = [
     "KEPT_PLANNED_RESOURCE_READERS",
     "PLANNED_RESOURCE_READERS",
     "PLAN_NAMING",
+    "PLAN_READERS",
     "PlanNaming",
+    "PlanReader",
     "RelatedToolData",
     "ResourceToolData",
     "ToolKeyed",
@@ -85,6 +88,37 @@ PLAN_NAMING: Mapping[IacTool, PlanNaming] = MappingProxyType(
             terraform.provider_short_name,
             terraform_configuration.configured_provisioners,
             terraform.makes_no_outside_object,
+        )
+    }
+)
+
+
+@dataclass(frozen=True)
+class PlanReader:
+    """What the contract reads from one IaC tool's plan for a stage's scanner reports."""
+
+    resource_addresses: Callable[[object], list[str]]
+    """The address of every managed resource."""
+    configuring_resources: Callable[[object], Mapping[str, list[str]]]
+    """For each resource, the resources that configure it."""
+    unknown_paths: Callable[[Any], list[str]]
+    """The paths one resource's planned values leave unknown until the deployment."""
+    scope: Callable[
+        [dict[str, Any], frozenset[int], Callable[[Mapping[str, Any]], bool]],
+        tuple[dict[str, list[str]], dict[str, list[str]]],
+    ]
+    """The unknown paths of each resource, and the addresses in scope by type. Takes the plan, the positions of the
+    resources the stage left out, and the rule that says a resource leaves the scope."""
+
+
+# Each tool's reader of its plan.
+PLAN_READERS: Mapping[IacTool, PlanReader] = MappingProxyType(
+    {
+        "terraform": PlanReader(
+            terraform_plan.plan_resource_addresses,
+            terraform_plan.plan_configures,
+            terraform_plan.plan_unknown_paths,
+            terraform_plan.plan_scope_entries,
         )
     }
 )

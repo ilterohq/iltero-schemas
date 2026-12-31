@@ -51,7 +51,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.iac.resolved_resources import ResolvedResources
     from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluation
-    from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
+    from iltero_schemas.models.iac.scanner_reports.deployed_resources_reading import DeployedResourcesReading
 
 __all__ = [
     "KeptApplied",
@@ -193,7 +193,7 @@ def resolved_evaluation_check(
     return of_an_evaluation
 
 
-def named_of_a_selected_type(target: Target, reading: ProwlerReading, categories: CategoryTable) -> list[str]:
+def named_of_a_selected_type(target: Target, reading: DeployedResourcesReading, categories: CategoryTable) -> list[str]:
     """The identifiers the reading names in a category ``target`` selects, whether or not they resolve, by
     ``categories``, the resource categories the record names. A type they do not hold counts as having no
     category, and so does a type whose category the provider's identifiers have no rule for. An identifier whose
@@ -210,9 +210,9 @@ def named_of_a_selected_type(target: Target, reading: ProwlerReading, categories
     provider = reading.covers.provider
     category_of_identity = CATEGORY_OF_IDENTITY[provider]
     return [
-        arn
-        for arn in reading.resource_arns
-        if categories.category_an_identifier_tells(provider, category_of_identity(arn)) in selected
+        identifier
+        for identifier in reading.resource_identifiers
+        if categories.category_an_identifier_tells(provider, category_of_identity(identifier)) in selected
     ]
 
 

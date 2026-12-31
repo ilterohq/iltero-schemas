@@ -13,10 +13,10 @@ from iltero_schemas.canonical.iac.plan import redacted_plan_digest_of_kept
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.redaction import redacted_value_counts
 from iltero_schemas.models.common.scanners import ILTERO_CLI
-from iltero_schemas.models.iac.scanner_addresses import plan_resource_addresses
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_reports.common import Source
 from iltero_schemas.models.iac.scanner_reports.readers import SCANNER_REPORT_READERS
+from iltero_schemas.models.iac.tools.variants import PLAN_READERS
 
 if TYPE_CHECKING:
     # Only for the type: the record's model imports the module that imports this one.
@@ -27,6 +27,7 @@ __all__ = [
     "UNREADABLE",
     "digest_or_none",
     "observations_problem",
+    "observations_problem_of_tool",
     "redacted_plan_digest_or_none",
     "runtime_observations_problem",
 ]
@@ -148,7 +149,14 @@ def _read_again(
 def observations_problem(
     report: ScannerReport, files: KeptFiles, register: frozenset[str]
 ) -> tuple[ScannerObservations | None, dict[str, Any] | None, str | None]:
-    """The report's kept observations and the plan they were read against, or what is wrong with them."""
+    """The report's kept observations and the Terraform plan they were read against, or what is wrong with them."""
+    return observations_problem_of_tool("terraform", report, files, register)
+
+
+def observations_problem_of_tool(
+    tool: IacTool, report: ScannerReport, files: KeptFiles, register: frozenset[str]
+) -> tuple[ScannerObservations | None, dict[str, Any] | None, str | None]:
+    """The report's kept observations and the plan of ``tool`` they were read against, or what is wrong with them."""
     observed, problem = _named_observations(report, files)
     if observed is None:
         return None, None, problem
@@ -166,7 +174,7 @@ def observations_problem(
     document, problem = _kept_report(report, files, [])
     if problem is not None:
         return None, None, problem
-    problem = _read_again(observed, document, plan_resource_addresses(plan), of_the_plan=True)
+    problem = _read_again(observed, document, PLAN_READERS[tool].resource_addresses(plan), of_the_plan=True)
     return (None, None, problem) if problem is not None else (observed, plan, None)
 
 

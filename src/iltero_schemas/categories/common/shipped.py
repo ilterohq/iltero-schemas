@@ -31,7 +31,7 @@ from iltero_schemas.categories.common.vocabulary import RESOURCE_CATEGORIES
 from iltero_schemas.categories.iac.tables import REVIEWED_PROVIDER_SOURCES, TOOL_CATEGORIES, UNCATEGORIZED_TYPES
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.models.providers.aws import ARN_SHAPES
+from iltero_schemas.models.providers.registry import CLOUD_PROVIDERS
 
 __all__ = [
     "EARLIER_CATEGORY_TABLES",
@@ -56,7 +56,9 @@ SHIPPED_CATEGORY_TABLE = CategoryTable(
     categories_of_types=TOOL_CATEGORIES,
     uncategorized_types=UNCATEGORIZED_TYPES,
     reviewed_provider_sources=REVIEWED_PROVIDER_SOURCES,
-    identified_categories=MappingProxyType({"aws": frozenset(ARN_SHAPES)}),
+    identified_categories=MappingProxyType(
+        {name: provider.identified_categories for name, provider in CLOUD_PROVIDERS.items()}
+    ),
 )
 RESOURCE_CATEGORIES_DIGEST: str = SHIPPED_CATEGORY_TABLE.digest()
 

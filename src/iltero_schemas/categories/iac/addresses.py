@@ -13,7 +13,12 @@ from types import MappingProxyType
 from iltero_schemas.categories.common.table import CategoryTable
 from iltero_schemas.models.iac.tool_names import IacTool
 
-__all__ = ["RESOURCE_TYPE_OF_ADDRESS", "TYPE_BELONGS_TO_PROVIDER", "type_could_be_of_category"]
+__all__ = [
+    "FIRST_WORDS_OF_TERRAFORM_TYPES",
+    "RESOURCE_TYPE_OF_ADDRESS",
+    "TYPE_BELONGS_TO_PROVIDER",
+    "type_could_be_of_category",
+]
 
 
 def _terraform_segments(address: str) -> list[str] | None:
@@ -67,10 +72,19 @@ def _terraform_resource_type(address: str) -> str | None:
 RESOURCE_TYPE_OF_ADDRESS: Mapping[IacTool, Callable[[str], str | None]] = MappingProxyType(
     {"terraform": _terraform_resource_type}
 )
-# Per tool: whether a resource type belongs to a cloud provider, for a type no table holds. Terraform names a type with
-# its provider's name first (``aws_lambda_function``).
+# For each cloud provider, the first word of the resource types of each Terraform provider that manages it. The word is
+# what comes before the first underscore: ``aws`` in ``aws_lambda_function``. AWS has two such Terraform providers,
+# ``aws`` and ``awscc``. A type with any other first word does not count as this cloud's, even when it creates a
+# resource there. A record does not name the words it was written with, so adding or removing one can make a kept record
+# fail its integrity check. Put a later change in the category table, whose digest each record names.
+FIRST_WORDS_OF_TERRAFORM_TYPES: Mapping[str, frozenset[str]] = MappingProxyType({"aws": frozenset({"aws", "awscc"})})
+# Per tool: whether a resource type belongs to a cloud provider, for a type no table holds.
 TYPE_BELONGS_TO_PROVIDER: Mapping[IacTool, Callable[[str, str], bool]] = MappingProxyType(
-    {"terraform": lambda resource_type, provider: resource_type.partition("_")[0] == provider}
+    {
+        "terraform": lambda resource_type, provider: (
+            resource_type.partition("_")[0] in FIRST_WORDS_OF_TERRAFORM_TYPES[provider]
+        )
+    }
 )
 
 

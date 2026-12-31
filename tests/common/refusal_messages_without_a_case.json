@@ -768,7 +768,7 @@
   "folder": "records_integrity_failed/image"
  },
  {
-  "message": "change_types/image/vulnerability_scan_problems.py: manual import",
+  "message": "models/image/scanner_rules/grype.py: manual import",
   "folder": "records_integrity_failed/image"
  },
  {
@@ -2508,12 +2508,8 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/plan_relations.py: is not a Terraform plan",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/iac/plan_relations.py: is not a Terraform plan with a list of resource changes",
-  "folder": "records_invalid/iac"
+  "message": "models/iac/tools/terraform_plan.py: is not a Terraform plan",
+  "folder": "scanner_evidence/iac"
  },
  {
   "message": "models/iac/planned_resources.py: a plan lists at most … resources it acts on",
@@ -2968,15 +2964,15 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/scanner_addresses.py: is not a Terraform managed resource address",
+  "message": "models/iac/tools/terraform_plan.py: is not a Terraform managed resource address",
   "folder": "scanner_evidence/iac"
  },
  {
-  "message": "models/iac/scanner_addresses.py: is not a Terraform plan with a list of resource changes",
+  "message": "models/iac/tools/terraform_plan.py: is not a Terraform plan with a list of resource changes",
   "folder": "scanner_evidence/iac"
  },
  {
-  "message": "models/iac/scanner_addresses.py: is not a Terraform resource address",
+  "message": "models/iac/tools/terraform_plan.py: is not a Terraform resource address",
   "folder": "scanner_evidence/iac"
  },
  {

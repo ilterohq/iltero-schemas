@@ -15,7 +15,6 @@ The platform a report or an index names (``linux/arm64``) is the record's claim 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
 
 from iltero_schemas.models.image.naming import (
     check_platform_name,
@@ -24,8 +23,9 @@ from iltero_schemas.models.image.naming import (
     platform_digests_in_index,
 )
 from iltero_schemas.models.image.platform_manifest import PlatformManifest
-from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
-from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
+from iltero_schemas.models.image.scanner_reports.variants import KeptImageReport
+from iltero_schemas.models.image.scanner_rules.common import ReportMatch
+from iltero_schemas.models.image.scanner_rules.variants import IMAGE_SCANNER_RULES
 
 __all__ = [
     "PlatformImage",
@@ -35,25 +35,17 @@ __all__ = [
     "report_matches_platform_image",
 ]
 
-# The report matches; the report or the manifest names another image; or no manifest was kept to check a Trivy report.
-ReportMatch = Literal["matches", "names_another_image", "not_confirmed"]
 # The parts of an index entry's platform, in the order they are written: ``linux/arm64/v8``.
 _PLATFORM_PARTS = ("os", "architecture", "variant")
 _PLATFORM_SEPARATOR = "/"
 
 
 def report_matches_platform_image(
-    report: TrivyReport | GrypeReport, platform_digest: str, manifest: PlatformManifest | None
+    report: KeptImageReport, platform_digest: str, manifest: PlatformManifest | None
 ) -> ReportMatch:
     """Whether ``report`` is about the platform image of ``platform_digest``, whose kept manifest, read, is
     ``manifest`` (None when none was kept). A Grype report needs no manifest: it holds the one it read."""
-    if isinstance(report, GrypeReport):
-        return "matches" if report.manifest_digest == platform_digest else "names_another_image"
-    if manifest is None:
-        return "not_confirmed"
-    if manifest.digest != platform_digest or manifest.configuration_digest != report.configuration_digest:
-        return "names_another_image"
-    return "matches"
+    return IMAGE_SCANNER_RULES[report.tool].matches_platform_image(report, platform_digest, manifest)
 
 
 @dataclass(frozen=True)

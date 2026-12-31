@@ -32,12 +32,12 @@ def test_the_captured_report_reads_into_the_reading_vector() -> None:
     assert prowler_reading(REPORT, MAPPED_CHECKS) == READING
     assert READING.read_at == "2026-12-04T21:06:49Z"
     assert (READING.covers.provider, READING.covers.regions) == ("aws", ["us-east-1"])
-    assert READING.resource_arns == sorted(finding["resources"][0]["uid"] for finding in REPORT)
+    assert READING.resource_identifiers == sorted(finding["resources"][0]["uid"] for finding in REPORT)
 
 
 def test_a_report_with_no_finding_reads_at_no_time_and_covers_nothing() -> None:
     reading = prowler_reading([], MAPPED_CHECKS)
-    assert (reading.read_at, reading.covers.accounts, reading.covers.regions, reading.resource_arns) == (
+    assert (reading.read_at, reading.covers.accounts, reading.covers.regions, reading.resource_identifiers) == (
         None,
         [],
         [],
@@ -48,18 +48,18 @@ def test_a_report_with_no_finding_reads_at_no_time_and_covers_nothing() -> None:
 def test_a_finding_about_an_account_covers_it_and_names_no_resource() -> None:
     reading = prowler_reading(case_report(CASES["a_finding_about_an_account"]), MAPPED_CHECKS)
     assert reading.covers == READING.covers
-    assert len(reading.resource_arns) == 2
+    assert len(reading.resource_identifiers) == 2
 
 
 def test_a_finding_that_names_no_account_adds_nothing_to_what_is_covered_or_named() -> None:
     reading = prowler_reading(case_report(CASES["a_finding_that_names_no_account"]), MAPPED_CHECKS)
-    assert len(reading.resource_arns) == 2 and reading.covers == READING.covers
+    assert len(reading.resource_identifiers) == 2 and reading.covers == READING.covers
 
 
 def test_a_finding_of_a_check_the_mapping_does_not_name_names_no_resource_and_covers_nothing() -> None:
     reading = prowler_reading(case_report(CASES["a_finding_of_a_check_the_mapping_does_not_name"]), MAPPED_CHECKS)
-    assert reading.resource_arns == [arn for arn in READING.resource_arns if not arn.endswith("passes")]
-    assert prowler_reading(REPORT, []).covers.accounts == [] and prowler_reading(REPORT, []).resource_arns == []
+    assert reading.resource_identifiers == [arn for arn in READING.resource_identifiers if not arn.endswith("passes")]
+    assert prowler_reading(REPORT, []).covers.accounts == [] and prowler_reading(REPORT, []).resource_identifiers == []
 
 
 # The reports whose observations are refused and whose reading is not: no finding names no version, and one check
@@ -127,4 +127,4 @@ def test_a_report_naming_more_than_the_most_accounts_and_regions_a_reading_holds
 
 def test_a_finding_of_another_cloud_adds_nothing_to_what_is_covered_or_named() -> None:
     reading = prowler_reading(case_report(CASES["a_finding_of_another_cloud"]), MAPPED_CHECKS)
-    assert reading.resource_arns == [arn for arn in READING.resource_arns if not arn.endswith("passes")]
+    assert reading.resource_identifiers == [arn for arn in READING.resource_identifiers if not arn.endswith("passes")]

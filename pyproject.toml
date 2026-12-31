@@ -1,6 +1,6 @@
 [project]
 name = "iltero-schemas"
-version = "0.1.0"
+version = "0.2.0rc1"
 description = "Shared contract for Iltero: schemas, canonicalization, assertion compiler and the pinned OPA evaluator"
 authors = [{name = "Iltero Team"}]
 requires-python = ">=3.11"

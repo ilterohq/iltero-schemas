@@ -511,6 +511,8 @@ MOVED_TESTS = {
     "test_a_record_always_expects_its_post_deploy_stage": STAGE_SCOPE_TESTS,
     "test_a_stage_left_out_says_why_in_a_way_that_holds": STAGE_SCOPE_TESTS,
     "test_the_file_that_leaves_a_stage_out_is_inside_the_project": STAGE_SCOPE_TESTS,
+    # Checked for every scanner, tool and cloud provider, not only for the tools.
+    "test_no_neutral_model_imports_one_tools_module": "tests/common/test_product_modules.py",
 }
 RENAMED_TESTS = {
     # A record package keeps each file by its digest, so two entries of one digest may name one path.
@@ -571,6 +573,7 @@ RENAMED_TESTS = {
     ),
     "test_a_binding_set_must_say_where_it_came_from": "test_a_scanner_check_mapping_must_say_where_it_came_from",
     "test_a_binding_set_read_from_a_file_names_it": "test_a_scanner_check_mapping_read_from_a_file_names_it",
+    "test_no_neutral_model_imports_one_tools_module": "test_no_shared_module_imports_one_products_module",
 }
 REMOVED_TESTS = {
     # A record names neither its trust level nor who wrote it: a verifier says how far a record can be trusted.

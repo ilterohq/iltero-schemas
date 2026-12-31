@@ -39,7 +39,7 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.assertion import Stage, TargetKind
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import ActivityName
-from iltero_schemas.models.common.checked_content import content_digest
+from iltero_schemas.models.common.checked_content import CheckedPlan, content_digest
 from iltero_schemas.models.common.coverage_gaps import CHECKED_AFTER_DEPLOYMENT, postponed_count
 from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
 from iltero_schemas.models.common.fields import AssertionRef, Digest, PlanDigest
@@ -49,6 +49,7 @@ from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.subjects import local_identity
 from iltero_schemas.models.iac.scanner_evaluator import POSTPONED_REASON
 from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths
+from iltero_schemas.models.iac.tools.variants import PLAN_READERS
 from iltero_schemas.profiles import profile_for
 
 if TYPE_CHECKING:
@@ -252,11 +253,21 @@ def postponed_check_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]
     plan = _kept_plan(car, files)
     if plan is None:
         return [("stages.plan.postponed_checks", "names checks of a plan the record does not keep")]
+    tool = next(
+        (
+            e.provenance.checked_content.tool
+            for e in car.events_if_listed
+            if e.evaluation.stage is Stage.PLAN and isinstance(e.provenance.checked_content, CheckedPlan)
+        ),
+        None,
+    )
+    # When the record names no tool for its plan, the plan is read as a Terraform plan.
+    unknown_paths = plan_unknown_paths if tool is None else PLAN_READERS[tool].unknown_paths
     unknown: dict[str, list[str]] = {}
     for change in plan["resource_changes"]:
         body = change.get("change") if isinstance(change, dict) else None
         if isinstance(body, dict) and change.get("mode") == "managed" and isinstance(change.get("address"), str):
-            unknown[change["address"]] = plan_unknown_paths(body.get("after_unknown"))
+            unknown[change["address"]] = unknown_paths(body.get("after_unknown"))
     subjects = {
         e.subject.key: local_identity(e.subject.kind, e.subject.identities).value
         for e in car.events_if_listed

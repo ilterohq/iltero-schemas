@@ -1,19 +1,16 @@
 """The cloud accounts a runtime check's environment expects its readings to cover, and the accounts a reading covered.
 
-Each cloud provider's shape is one variant, chosen by ``provider`` (``models.providers``); this module holds what holds
-for all of them: at most one entry for each provider, sorted, and which accounts a reading covered that the run's
-environment does not expect.
+Each cloud provider's shape is one variant, chosen by ``provider`` (``models.providers.registry``); this module holds
+what holds for all of them: at most one entry for each provider, sorted, and which accounts a reading covered that the
+run's environment does not expect.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Annotated, TypeAlias
-
-from pydantic import Field
 
 from iltero_schemas.models.common.base import sorted_unique
-from iltero_schemas.models.providers.aws import AwsAccounts, AwsAccountsRead
+from iltero_schemas.models.providers.registry import AccountsRead, ExpectedAccounts
 
 __all__ = [
     "AccountsRead",
@@ -25,10 +22,6 @@ __all__ = [
 
 # More cloud providers than one environment is ever read from.
 MAX_CLOUD_PROVIDERS = 16
-# The accounts one provider's readings are expected to cover. One variant per provider.
-ExpectedAccounts: TypeAlias = Annotated[AwsAccounts, Field(discriminator="provider")]
-# The accounts and regions a reading of one provider covered. One variant per provider.
-AccountsRead: TypeAlias = Annotated[AwsAccountsRead, Field(discriminator="provider")]
 
 
 def check_one_entry_per_provider(entries: Sequence[ExpectedAccounts], name: str) -> None:

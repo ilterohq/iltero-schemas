@@ -7,11 +7,13 @@ import importlib
 
 import pytest
 
+from iltero_schemas.assertions.paths import SHIPPED_IDS
 from iltero_schemas.categories.common.shipped import RESOURCE_CATEGORIES_DIGEST
 from tests import shipped_vocabularies
 from tests.shipped_vocabularies import (
     CAPS_KEY,
     CATEGORY_TABLES_KEY,
+    CHANGE_TYPE_SEGMENTS_KEY,
     FREE_TEXT,
     NAMED,
     NOT_PINNED,
@@ -93,6 +95,25 @@ def test_the_named_vocabularies_are_pinned(module: str, name: str) -> None:
 
 def test_the_names_of_the_audit_package_caps_are_pinned() -> None:
     assert "MAX_AUDIT_PACKAGE_FILES" in PINNED[CAPS_KEY]
+
+
+def test_the_parts_of_an_assertion_id_are_pinned() -> None:
+    """A shipped assertion id is kept in stored records, so the closed lists its parts come from only grow."""
+    ids = "iltero_schemas.models.common"
+    assert {"IAC", "IMAGE", "COMMON"} <= set(PINNED[CHANGE_TYPE_SEGMENTS_KEY])
+    assert {"iac_change", "image_release"} <= set(PINNED[f"{ids}.change_type.ChangeTypeName"])
+    assert {"APPROVAL", "DRIFT", "TIMING"} <= set(PINNED[f"{ids}.assertion_id.ASSERTION_AREAS"])
+    assert {"resource", "change", "deployment", "artifact", "assurance"} <= set(PINNED[f"{ids}.assertion.TargetKind"])
+
+
+def test_a_shipped_assertion_id_is_never_renamed_or_removed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stored records name a shipped assertion by its id, so an id that leaves the package fails the comparison with the
+    pinned list."""
+    key = "iltero_schemas.assertions.paths.SHIPPED_IDS"
+    assert set(PINNED[key]) == SHIPPED_IDS
+    renamed = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
+    monkeypatch.setattr("iltero_schemas.assertions.paths.SHIPPED_IDS", SHIPPED_IDS - {renamed})
+    assert set(PINNED[key]) - set(collect()[key]) == {renamed}
 
 
 def test_the_table_of_resource_categories_and_each_earlier_one_are_pinned(monkeypatch: pytest.MonkeyPatch) -> None:

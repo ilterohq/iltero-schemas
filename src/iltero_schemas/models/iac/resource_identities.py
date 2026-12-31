@@ -22,7 +22,7 @@ rules in ``models.providers.aws``.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Annotated, Literal, TypeAlias
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -36,7 +36,7 @@ from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.deployment import Removal, StateSource
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import IdentityToolData, check_tool_data
-from iltero_schemas.models.providers.aws import AwsCloudSide, AwsResolver
+from iltero_schemas.models.providers.registry import CloudSide, Resolver
 
 __all__ = [
     "CloudSide",
@@ -73,10 +73,6 @@ UnresolvedReason = Literal[
     "identifier_missing",
     "identifier_ambiguous",
 ]
-# The resource in the cloud, by the one identifier its provider guarantees is unique. One variant per provider.
-CloudSide: TypeAlias = Annotated[AwsCloudSide, Field(discriminator="provider")]
-# The resolver of one cloud provider: its version, and the resource types verified for it at the time.
-Resolver: TypeAlias = Annotated[AwsResolver, Field(discriminator="provider")]
 
 
 class IacSide(StrictModel):

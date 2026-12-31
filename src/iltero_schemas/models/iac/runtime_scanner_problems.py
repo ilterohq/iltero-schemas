@@ -86,7 +86,7 @@ from iltero_schemas.models.iac.scanner_evidence_reading import (
 )
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_report_evidence import runtime_observations_problem
-from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
+from iltero_schemas.models.iac.scanner_reports.deployed_resources_reading import DeployedResourcesReading
 from iltero_schemas.models.iac.scanner_reports.readers import TOOL_READINGS
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdict_of
 from iltero_schemas.models.iac.unread_resources import UnreadEntry
@@ -107,7 +107,7 @@ __all__ = [
 ]
 
 
-def _reading_problems(change: IacRuntimeCheck, reading: ProwlerReading) -> Problems:
+def _reading_problems(change: IacRuntimeCheck, reading: DeployedResourcesReading) -> Problems:
     """How the time and the accounts and regions the record names differ from what its kept report gives."""
     problems: Problems = []
     if change.read_at != reading.read_at:
@@ -128,7 +128,7 @@ class _SharedFacts:
 
     car: CAR
     change: IacRuntimeCheck
-    reading: ProwlerReading
+    reading: DeployedResourcesReading
     files: KeptFiles
     by_digest: Mapping[str, tuple[AssertionMapping, ScannerChecks]]
     observed: ScannerObservations
@@ -312,13 +312,13 @@ def reading_resource_problems(
     change: IacRuntimeCheck,
     unresolved: UnresolvedResources | None,
     applied: KeptApplied | None,
-    reading: ProwlerReading,
+    reading: DeployedResourcesReading,
     resolutions: Sequence[RuntimeResolution],
 ) -> Problems:
     """What the record lists that is not what the reading names, and each name that is no identifier of its provider;
     ``unresolved`` is what the files hold as the unresolved resources document."""
     try:
-        named = [read_identity_named(reading.covers.provider, arn) for arn in reading.resource_arns]
+        named = [read_identity_named(reading.covers.provider, name) for name in reading.resource_identifiers]
     except ValidationError:
         return [("the reading", "names a resource that is no identifier of its cloud provider")]
     return reading_names_problems(car, change, unresolved, applied, named, resolutions)

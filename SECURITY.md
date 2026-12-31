@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-Only the most recent release receives security fixes.
+Only the most recent release receives security fixes. Each fix ships in a new, higher version. Release candidates
+(`X.Y.ZrcN`) are for trials only.
 
 ## Reporting a vulnerability
 

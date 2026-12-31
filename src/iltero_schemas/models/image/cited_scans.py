@@ -27,7 +27,8 @@ from iltero_schemas.models.common.fields import Count, Digest, Identifier
 from iltero_schemas.models.common.scanners import ILTERO_CLI
 from iltero_schemas.models.image.platform_manifest import MANIFEST_MEDIA_TYPES
 from iltero_schemas.models.image.scanner_run_details import ImageScannerRunDetails
-from iltero_schemas.models.image.scanner_tools import GRYPE, IMAGE_SCANNER_TOOLS, TRIVY, ImageScannerTool
+from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS, ImageScannerTool
+from iltero_schemas.models.image.scanner_traits import IMAGE_SCANNER_TRAITS
 from iltero_schemas.models.image.vulnerability_markers import (
     PLATFORM_IMAGE_NOT_SCANNED,
     REASON_ORDER,
@@ -35,7 +36,7 @@ from iltero_schemas.models.image.vulnerability_markers import (
     PlatformImageReason,
 )
 from iltero_schemas.models.image.vulnerability_scans import (
-    DATABASES_OF,
+    MAX_DATABASES_OF_A_SCAN,
     REFUSED_IN_A_TRACKED_RUN,
     VulnerabilityDatabase,
     check_databases,
@@ -82,7 +83,7 @@ class CitedScan(StrictModel):
     digest is the platform image's own."""
     package_counts: CitedFile | None
     """The package counts document the build kept of a Grype scan; null exactly when the scan is not Grype's."""
-    databases: Annotated[list[VulnerabilityDatabase], Field(min_length=1, max_length=len(DATABASES_OF[TRIVY]))]
+    databases: Annotated[list[VulnerabilityDatabase], Field(min_length=1, max_length=MAX_DATABASES_OF_A_SCAN)]
     """The databases the scan matched against: the scanner's vulnerability database, then, for Trivy only, its Java
     database when it named one; each named by its registry, digest, size, schema version and build time."""
     scan_read: bool
@@ -97,7 +98,7 @@ class CitedScan(StrictModel):
             raise ValueError("a cited scan's run details are of the scan's own scanner")
         if self.run_details.ran_by != ILTERO_CLI:
             raise ValueError("a cited scan is one the Iltero CLI ran in a tracked run")
-        if (self.package_counts is not None) != (self.tool == GRYPE):
+        if (self.package_counts is not None) != IMAGE_SCANNER_TRAITS[self.tool].stage_keeps_package_counts:
             raise ValueError("a cited scan cites a package counts document exactly when it is a Grype scan")
         if self.platform_manifest.media_type not in MANIFEST_MEDIA_TYPES:
             raise ValueError(

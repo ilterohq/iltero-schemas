@@ -6,7 +6,12 @@ from __future__ import annotations
 import pytest
 
 from iltero_schemas.categories.common.shipped import SHIPPED_CATEGORY_TABLE
-from iltero_schemas.categories.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, type_could_be_of_category
+from iltero_schemas.categories.iac.addresses import (
+    FIRST_WORDS_OF_TERRAFORM_TYPES,
+    RESOURCE_TYPE_OF_ADDRESS,
+    type_could_be_of_category,
+)
+from iltero_schemas.models.providers.registry import CLOUD_PROVIDERS
 
 TYPE_OF = RESOURCE_TYPE_OF_ADDRESS["terraform"]
 
@@ -44,6 +49,10 @@ def test_the_resource_type_of_a_terraform_address(address: str, resource_type: s
         ("aws_rds_cluster.main", None, True),
         ("aws_lambda_function.worker", None, True),
         ("google_sql_database_instance.main", "rds_instance", False),
+        ("awscc_rds_db_instance.main", "rds_instance", True),
+        ("awscc_s3_bucket.main", "rds_instance", True),
+        ("awscc_s3_bucket.main", None, True),
+        ("awsx_s3_bucket.main", None, False),
         ("data.aws_caller_identity.current", "rds_instance", True),
         ("aws_kms_key.main", None, True),
         ("aws_placement_group.main", "rds_instance", False),
@@ -54,3 +63,9 @@ def test_an_address_could_be_in_a_category_unless_its_own_category_or_provider_s
     address: str, category: str | None, could_be: bool
 ) -> None:
     assert type_could_be_of_category(SHIPPED_CATEGORY_TABLE, "terraform", "aws", TYPE_OF(address), category) is could_be
+
+
+def test_the_first_words_of_terraform_types_are_fixed_for_every_cloud_provider() -> None:
+    """Changing a word changes how kept records are read."""
+    assert FIRST_WORDS_OF_TERRAFORM_TYPES == {"aws": {"aws", "awscc"}}
+    assert FIRST_WORDS_OF_TERRAFORM_TYPES.keys() == CLOUD_PROVIDERS.keys()

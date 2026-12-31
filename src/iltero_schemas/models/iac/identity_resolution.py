@@ -32,12 +32,7 @@ from iltero_schemas.models.common.fields import Address, Timestamp, UnitName, Uu
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.resource_identities import ResolvedIdentity, ResourceIdentities
 from iltero_schemas.models.iac.tool_names import IacTool
-from iltero_schemas.models.providers.aws import (
-    SCHEME_AWS_ARN,
-    AwsReadIdentity,
-    account_and_region_of_arn,
-    resource_type_of_arn,
-)
+from iltero_schemas.models.providers.registry import CLOUD_PROVIDERS, ReadIdentity
 
 __all__ = [
     "ACCOUNT_AND_REGION_OF_IDENTITY",
@@ -65,12 +60,14 @@ __all__ = [
     "unresolved_types_of",
 ]
 
-# The identity of a resource a reading names, whatever its category. One variant per provider.
-ReadIdentity: TypeAlias = Annotated[AwsReadIdentity, Field(discriminator="provider")]
-# The read identity of each provider. One entry per provider.
-READ_IDENTITY_OF_PROVIDER: Mapping[str, type[AwsReadIdentity]] = MappingProxyType({"aws": AwsReadIdentity})
-# The scheme each provider's read identity is written in. One entry per provider.
-READ_IDENTITY_SCHEME_OF_PROVIDER: Mapping[str, str] = MappingProxyType({"aws": SCHEME_AWS_ARN})
+# The model of each provider's read identity.
+READ_IDENTITY_OF_PROVIDER: Mapping[str, type[ReadIdentity]] = MappingProxyType(
+    {name: provider.read_identity for name, provider in CLOUD_PROVIDERS.items()}
+)
+# The scheme each provider's read identity is written in.
+READ_IDENTITY_SCHEME_OF_PROVIDER: Mapping[str, str] = MappingProxyType(
+    {name: provider.identity_scheme for name, provider in CLOUD_PROVIDERS.items()}
+)
 # Why a read identity resolves to no unit.
 UnresolvedReasonAtRuntime = Literal[
     "no_applied_identities_served",
@@ -81,11 +78,13 @@ UnresolvedReasonAtRuntime = Literal[
     "not_in_any_applied_identities_served",
 ]
 # What each provider's identifier says of the category of the resource it names, as a category the contract knows (None
-# for one it does not). One entry per provider.
-CATEGORY_OF_IDENTITY: Mapping[str, Callable[[str], str | None]] = MappingProxyType({"aws": resource_type_of_arn})
-# The account and the region each provider's identifier names, each None when it names none. One entry per provider.
+# for one it does not).
+CATEGORY_OF_IDENTITY: Mapping[str, Callable[[str], str | None]] = MappingProxyType(
+    {name: provider.category_of_identity for name, provider in CLOUD_PROVIDERS.items()}
+)
+# The account and the region each provider's identifier names, each None when it names none.
 ACCOUNT_AND_REGION_OF_IDENTITY: Mapping[str, Callable[[str], tuple[str | None, str | None]]] = MappingProxyType(
-    {"aws": account_and_region_of_arn}
+    {name: provider.account_and_region_of_identity for name, provider in CLOUD_PROVIDERS.items()}
 )
 MATCHED: Final = "matched_by_identifier"
 UNRESOLVED: Final = "unresolved"

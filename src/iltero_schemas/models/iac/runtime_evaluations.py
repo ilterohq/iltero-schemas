@@ -64,7 +64,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.iac.resolved_resources import ResolvedResources
-    from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
+    from iltero_schemas.models.iac.scanner_reports.deployed_resources_reading import DeployedResourcesReading
 
 __all__ = [
     "AssertionCheck",
@@ -242,10 +242,11 @@ class AssertionDocumentNotGiven:
         return [(f"{EVALUATION_PLACE}.{index}.assertion", ASSERTION_NOT_GIVEN) for index in self._indexes]
 
 
-def reading_names(reading: ProwlerReading) -> set[tuple[str, str, str]] | None:
+def reading_names(reading: DeployedResourcesReading) -> set[tuple[str, str, str]] | None:
     """The identities the reading names, by key, or None when one is no identifier of its provider."""
     try:
-        return {identity_key(read_identity_named(reading.covers.provider, arn)) for arn in reading.resource_arns}
+        provider = reading.covers.provider
+        return {identity_key(read_identity_named(provider, name)) for name in reading.resource_identifiers}
     except ValidationError:
         return None
 
@@ -271,7 +272,7 @@ def check_without_a_subject(
     car: CAR,
     change: IacRuntimeCheck,
     target: Target,
-    reading: ProwlerReading | None,
+    reading: DeployedResourcesReading | None,
     assertion_id: str,
     unread: Sequence[UnreadEntry] | None,
 ) -> ListedEvaluationsCheck:
@@ -358,7 +359,7 @@ class _EvaluatorUnavailableForSelected(Mapping[str | None, Statuses]):
 def check_undecided(
     car: CAR,
     change: IacRuntimeCheck,
-    reading: ProwlerReading | None,
+    reading: DeployedResourcesReading | None,
     first: AssuranceEvent,
     files: KeptFiles,
     unread: Sequence[UnreadEntry] | None,

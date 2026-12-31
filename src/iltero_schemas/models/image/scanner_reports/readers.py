@@ -29,6 +29,7 @@ from iltero_schemas.models.image.scanner_reports.trivy import (
     kept_trivy_image_report,
     read_trivy_image_report,
 )
+from iltero_schemas.models.image.scanner_rules.variants import IMAGE_SCANNER_RULES
 from iltero_schemas.models.image.scanner_tools import ImageScannerTool
 from iltero_schemas.models.image.sent_document_limits import KEPT_SCANNER_REPORT_LIMITS
 from iltero_schemas.redaction.common.policy import RedactionPolicy
@@ -103,10 +104,11 @@ def read_kept_image_report(
     if reader is None:
         raise ReportError("the document is not a kept report of a scanner of a container image")
     report = reader.read(document)
-    if isinstance(report, GrypeReport):
+    embedded = IMAGE_SCANNER_RULES[report.tool].embedded_manifest(report)
+    if embedded is not None:
         try:
             platform_manifest_of(
-                decoded(report.manifest, "the kept report's manifest"),
+                decoded(embedded, "the kept report's manifest"),
                 policy,
                 "the manifest the kept Grype report holds",
             )

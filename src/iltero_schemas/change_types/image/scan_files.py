@@ -27,11 +27,11 @@ from iltero_schemas.models.image.platform_manifest import (
 )
 from iltero_schemas.models.image.scan_outcome import ToolScan
 from iltero_schemas.models.image.scanner_reports.common import ReportError
-from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
 from iltero_schemas.models.image.scanner_reports.readers import KeptReportAlreadyRead, read_kept_image_report
-from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
-from iltero_schemas.models.image.scanner_reports.trivy_database import read_trivy_database_metadata
-from iltero_schemas.models.image.scanner_tools import TRIVY, ImageScannerTool
+from iltero_schemas.models.image.scanner_reports.variants import KeptImageReport
+from iltero_schemas.models.image.scanner_rules.variants import IMAGE_SCANNER_RULES
+from iltero_schemas.models.image.scanner_tools import ImageScannerTool
+from iltero_schemas.models.image.scanner_traits import IMAGE_SCANNER_TRAITS
 from iltero_schemas.models.image.vulnerability_findings_input import FindingsMarker, PlatformImageFindings, part_dump
 from iltero_schemas.models.image.vulnerability_scans import (
     JAVA_DATABASE,
@@ -117,7 +117,7 @@ def _database_problem(database: VulnerabilityDatabase, schema_version: str, buil
 
 def tool_scan_of(
     tool: ImageScannerTool,
-    report: TrivyReport | GrypeReport,
+    report: KeptImageReport,
     manifest: PlatformManifest | None,
     counts: PackageCounts | None,
     databases: Sequence[VulnerabilityDatabase],
@@ -127,7 +127,8 @@ def tool_scan_of(
     """The scan by ``tool`` as ``scan_outcome`` reads it: a Trivy scan with the build times ``databases`` state, a Grype
     scan with none, since its report names its own database's; ``package_counts_refused`` when the reader refused the
     package list given beside a Grype report."""
-    built = {database.database: database.built for database in databases if tool == TRIVY}
+    names_its_own = IMAGE_SCANNER_TRAITS[tool].report_names_its_database
+    built = {database.database: database.built for database in databases if not names_its_own}
     stated = [built.get(role) for role in (VULNERABILITY_DATABASE, JAVA_DATABASE)]
     vulnerability, java = (value if isinstance(value, str) else None for value in stated)
     return ToolScan(tool, report, manifest, counts, vulnerability, java, False, package_counts_refused)
@@ -157,7 +158,7 @@ class ScanReader:
         held = self._held(field, ref)
         return held if isinstance(held, bytes) and len(held) == ref.size_bytes else None
 
-    def report(self, ref: EvidenceRef, where: str) -> TrivyReport | GrypeReport | None:
+    def report(self, ref: EvidenceRef, where: str) -> KeptImageReport | None:
         """The kept report of ``ref``, read; None, noting why, when it is not given or does not read. The kept files
         may hold it as the ``KeptReportAlreadyRead`` that ``check_sent_document`` gave, which counts only when its
         digest, size and policy are the entry's and the record's; any other is not given."""
@@ -201,17 +202,18 @@ class ScanReader:
             self.problems.append((where, str(error)))
             return None
 
-    def databases(
-        self, databases: Sequence[VulnerabilityDatabase], report: TrivyReport | GrypeReport, where: str
-    ) -> bool:
+    def databases(self, databases: Sequence[VulnerabilityDatabase], report: KeptImageReport, where: str) -> bool:
         """Whether ``databases``, those a scan names, are those its kept files name: a Grype database is its report's, a
         Trivy database its kept metadata file's when it names one; False when such a metadata file does not read."""
+        rules = IMAGE_SCANNER_RULES[report.tool]
         held = True
         for number, database in enumerate(databases):
             at = f"{where}.databases.{number}"
-            if isinstance(report, GrypeReport):
-                stated = (report.database.schema_version, report.database.built)
-            elif database.metadata_evidence_ref is not None:
+            stated = rules.database_of_report(report)
+            if stated is None:
+                read_metadata = rules.read_database_metadata
+                if database.metadata_evidence_ref is None or read_metadata is None:
+                    continue
                 ref = self.refs[database.metadata_evidence_ref]
                 data = self._given("vulnerability_database_metadata", ref)
                 if data is None:
@@ -219,14 +221,11 @@ class ScanReader:
                     held = False
                     continue
                 try:
-                    metadata = read_trivy_database_metadata(data, size_bytes=ref.size_bytes, named_digest=ref.digest)
+                    stated = read_metadata(data, ref.size_bytes, ref.digest)
                 except ReportError as error:
                     self.problems.append((f"{at}.metadata_evidence_ref", str(error)))
                     held = False
                     continue
-                stated = (str(metadata.schema_version), metadata.built)
-            else:
-                continue
             if _database_problem(database, *stated):
                 self.problems.append((at, OTHER_DATABASE))
         return held

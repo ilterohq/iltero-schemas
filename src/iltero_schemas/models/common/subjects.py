@@ -28,7 +28,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.vocabulary import SCHEME_UNIT
 from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
-from iltero_schemas.models.providers.aws import SCHEME_AWS_ARN
+from iltero_schemas.models.providers.registry import CLOUD_PROVIDERS
 
 __all__ = [
     "ADDRESS_IDENTITY_SCHEMES",
@@ -43,9 +43,8 @@ __all__ = [
 
 # The schemes a resource's address is written in: every IaC tool's.
 ADDRESS_IDENTITY_SCHEMES = frozenset(ADDRESS_SCHEMES.values())
-# The schemes a resource's cloud identity is written in: each cloud provider's primary identifier. A new provider adds
-# its scheme here, so its cloud identities are held to the same rules.
-CLOUD_IDENTITY_SCHEMES = frozenset({SCHEME_AWS_ARN})
+# The schemes a resource's cloud identity is written in: each cloud provider's primary identifier.
+CLOUD_IDENTITY_SCHEMES = frozenset(provider.identity_scheme for provider in CLOUD_PROVIDERS.values())
 # The stages that read resources from the cloud, where a resource no IaC tool manages may be a subject.
 CLOUD_STAGES = frozenset({Stage.RUNTIME.value})
 
